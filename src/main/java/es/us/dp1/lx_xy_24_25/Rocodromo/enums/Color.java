@@ -1,5 +1,5 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.enums;
 
 public enum Color {
-    PURPLE, RED, YELLOW, GREEN, BLUE
+    PURPLE, RED, ORANGE, GREEN, BLUE
 }
