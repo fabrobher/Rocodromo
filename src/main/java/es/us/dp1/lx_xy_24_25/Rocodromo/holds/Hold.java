@@ -33,6 +33,15 @@ public class Hold extends BaseEntity {
     @Column(name = "is_there_a_player")
     Boolean isThereAPlayer;
 
+    @NotNull
+    @Column(name = "position_x")
+    Double position_x;
+
+    @NotNull
+    @Column(name = "position_y")
+    Double position_y;
+
+
 
 
 
