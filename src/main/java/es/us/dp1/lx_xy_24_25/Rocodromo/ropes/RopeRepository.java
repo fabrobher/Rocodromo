@@ -1,6 +1,7 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.ropes;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.jpa.repository.Query;
@@ -19,6 +20,10 @@ public interface RopeRepository extends CrudRepository<Rope, Integer> {
     @Query("SELECT r FROM Rope r WHERE r.ropeColor =?1")
     List<Rope> findByRopeColor(Color ropeColor) throws DataAccessException;
     
+
+    @Query("SELECT r FROM Rope r WHERE r.id =?1")
+    Optional<Rope> findByRopeId(Integer id)throws DataAccessException;
+
 
     
 }

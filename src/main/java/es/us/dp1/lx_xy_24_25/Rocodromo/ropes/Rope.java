@@ -8,8 +8,8 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -32,9 +32,9 @@ public class Rope extends BaseEntity{
     Color ropeColor;
 
     @NotNull
-    @Min(1)
-    @Max(4)
-    Integer length;
+    @DecimalMin("1.0")
+    @DecimalMax("4.0")
+    Double length;
 
     @NotNull
     @Column(name = "is_carabinered")
