@@ -143,44 +143,74 @@ INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_
 
 
 -- Twenty Ropes
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (1, 'Rope-1', 'RED', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (2, 'Rope-2', 'RED', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (3, 'Rope-3', 'RED', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (4, 'Rope-4', 'RED', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (1, 'Rope-1', 'RED', 1.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (2, 'Rope-2', 'RED', 2.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (3, 'Rope-3', 'RED', 3.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (4, 'Rope-4', 'RED', 4.0);
 
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (5, 'Rope-5', 'ORANGE', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (6, 'Rope-6', 'ORANGE', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (7, 'Rope-7', 'ORANGE', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (8, 'Rope-8', 'ORANGE', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (5, 'Rope-5', 'ORANGE', 1.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (6, 'Rope-6', 'ORANGE', 2.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (7, 'Rope-7', 'ORANGE', 3.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (8, 'Rope-8', 'ORANGE', 4.0);
 
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (9, 'Rope-9', 'GREEN', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (10, 'Rope-10', 'GREEN', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (11, 'Rope-11', 'GREEN', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (12, 'Rope-12', 'GREEN', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (9, 'Rope-9', 'GREEN', 1.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (10, 'Rope-10', 'GREEN', 2.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (11, 'Rope-11', 'GREEN', 3.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (12, 'Rope-12', 'GREEN', 4.0);
 
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (13, 'Rope-13', 'BLUE', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (14, 'Rope-14', 'BLUE', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (15, 'Rope-15', 'BLUE', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (16, 'Rope-16', 'BLUE', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (13, 'Rope-13', 'BLUE', 1.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (14, 'Rope-14', 'BLUE', 2.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (15, 'Rope-15', 'BLUE', 3.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (16, 'Rope-16', 'BLUE', 4.0);
 
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (17, 'Rope-17', 'PURPLE', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (18, 'Rope-18', 'PURPLE', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (19, 'Rope-19', 'PURPLE', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabinered) VALUES (20, 'Rope-20', 'PURPLE', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (17, 'Rope-17', 'PURPLE', 1.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (18, 'Rope-18', 'PURPLE', 2.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (19, 'Rope-19', 'PURPLE', 3.0);
+INSERT INTO ropes(id, name, rope_color, length) VALUES (20, 'Rope-20', 'PURPLE', 4.0);
 
 -- Twelve Stages
-INSERT INTO stages(id,name) VALUES (1,'Stage-1');
-INSERT INTO stages(id,name) VALUES (2,'Stage-2');
-INSERT INTO stages(id,name) VALUES (3,'Stage-3');
-INSERT INTO stages(id,name) VALUES (4,'Stage-4');
-INSERT INTO stages(id,name) VALUES (5,'Stage-5');
-INSERT INTO stages(id,name) VALUES (6,'Stage-6');
-INSERT INTO stages(id,name) VALUES (7,'Stage-7');
-INSERT INTO stages(id,name) VALUES (8,'Stage-8');
-INSERT INTO stages(id,name) VALUES (9,'Stage-9');
-INSERT INTO stages(id,name) VALUES (10,'Stage-10');
-INSERT INTO stages(id,name) VALUES (11,'Stage-11');
-INSERT INTO stages(id,name) VALUES (12,'Stage-12');
+-- Insertar los 12 Stages (solo id, name y level)
+INSERT INTO stages (id, name, level) VALUES (1, 'Stage-1', 1);
+INSERT INTO stages (id, name, level) VALUES (2, 'Stage-2', 1);
+INSERT INTO stages (id, name, level) VALUES (3, 'Stage-3', 1);
+INSERT INTO stages (id, name, level) VALUES (4, 'Stage-4', 1);
+INSERT INTO stages (id, name, level) VALUES (5, 'Stage-5', 2);
+INSERT INTO stages (id, name, level) VALUES (6, 'Stage-6', 2);
+INSERT INTO stages (id, name, level) VALUES (7, 'Stage-7', 2);
+INSERT INTO stages (id, name, level) VALUES (8, 'Stage-8', 2);
+INSERT INTO stages (id, name, level) VALUES (9, 'Stage-9', 3);
+INSERT INTO stages (id, name, level) VALUES (10, 'Stage-10', 3);
+INSERT INTO stages (id, name, level) VALUES (11, 'Stage-11', 3);
+INSERT INTO stages (id, name, level) VALUES (12, 'Stage-12', 3);
+
+-- Colores bottom
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (1, 'RED'), (1, 'GREEN');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (2, 'ORANGE'), (2, 'PURPLE');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (3, 'GREEN'), (3, 'PURPLE');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (4, 'RED'), (4, 'ORANGE');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (5, 'ORANGE'), (5, 'RED'), (5, 'PURPLE');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (6, 'RED'), (6, 'ORANGE');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (7, 'RED'), (7, 'BLUE');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (8, 'BLUE'), (8, 'GREEN');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (9, 'PURPLE'), (9, 'ORANGE');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (10, 'RED'), (10, 'BLUE');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (11, 'PURPLE'), (11, 'RED');
+INSERT INTO stage_bottom_colors (stage_id, color) VALUES (12, 'RED'), (12, 'ORANGE');
+
+-- Colores top
+INSERT INTO stage_top_colors (stage_id, color) VALUES (1, 'BLUE'), (1, 'PURPLE');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (2, 'BLUE'), (2, 'RED');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (3, 'ORANGE'), (3, 'RED'), (3, 'BLUE');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (4, 'BLUE'), (4, 'GREEN');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (5, 'BLUE'), (5, 'PURPLE');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (6, 'GREEN'), (6, 'ORANGE');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (7, 'PURPLE'), (7, 'GREEN');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (8, 'ORANGE'), (8, 'RED');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (9, 'GREEN'), (9, 'BLUE');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (10, 'GREEN'), (10, 'ORANGE');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (11, 'GREEN');
+INSERT INTO stage_top_colors (stage_id, color) VALUES (12, 'PURPLE'), (12, 'BLUE');
+
 
 -- Each stage has 7 holds
 INSERT INTO stages_holds(stage_id,holds_id) VALUES (1,1);
