@@ -36,7 +36,12 @@ public class StageService {
         return stage.isEmpty() ? null: stage.get();
     }
 
-    
+    @Transactional(readOnly = true)
+    public List<Stage> getAllStagesByLevel(Integer level) {
+        return stageRepository.findAllStagesByLevel(level);
+    }
+
+
     @Transactional
     public Stage save(Stage s) {
         return stageRepository.save(s);

@@ -21,5 +21,8 @@ public interface  StageRepository extends CrudRepository<Stage, Integer> {
     @Query("SELECT s FROM Stage s WHERE s.id =?1")
     Optional<Stage> findStageById(Integer id)throws DataAccessException;
 
+    @Query("SELECT s FROM Stage s WHERE s.level =?1")
+    List<Stage> findAllStagesByLevel(Integer level)throws DataAccessException;
+
 
 }
