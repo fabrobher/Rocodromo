@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import '../App.css';
 import '../static/css/home/home.css'; 
 import tokenService from '../services/token.service';
-import useFetchState from '../hooks/useFetchState';
-
+import useFetchState from '../util/useFetchState';
 const jwt = tokenService.getLocalAccessToken();
 
 export default function CurrentUser(){
