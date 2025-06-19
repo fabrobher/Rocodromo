@@ -143,30 +143,30 @@ INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_
 
 
 -- Twenty Ropes
-INSERT INTO ropes(id, name, rope_color, length) VALUES (1, 'Rope-1', 'RED', 1.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (2, 'Rope-2', 'RED', 2.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (3, 'Rope-3', 'RED', 3.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (4, 'Rope-4', 'RED', 4.0);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (1, 'Rope-1', 'RED', 1.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (2, 'Rope-2', 'RED', 2.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (3, 'Rope-3', 'RED', 3.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (4, 'Rope-4', 'RED', 4.0, false);
 
-INSERT INTO ropes(id, name, rope_color, length) VALUES (5, 'Rope-5', 'ORANGE', 1.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (6, 'Rope-6', 'ORANGE', 2.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (7, 'Rope-7', 'ORANGE', 3.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (8, 'Rope-8', 'ORANGE', 4.0);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (5, 'Rope-5', 'ORANGE', 1.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (6, 'Rope-6', 'ORANGE', 2.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (7, 'Rope-7', 'ORANGE', 3.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (8, 'Rope-8', 'ORANGE', 4.0, false);
 
-INSERT INTO ropes(id, name, rope_color, length) VALUES (9, 'Rope-9', 'GREEN', 1.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (10, 'Rope-10', 'GREEN', 2.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (11, 'Rope-11', 'GREEN', 3.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (12, 'Rope-12', 'GREEN', 4.0);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (9, 'Rope-9', 'GREEN', 1.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (10, 'Rope-10', 'GREEN', 2.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (11, 'Rope-11', 'GREEN', 3.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (12, 'Rope-12', 'GREEN', 4.0, false);
 
-INSERT INTO ropes(id, name, rope_color, length) VALUES (13, 'Rope-13', 'BLUE', 1.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (14, 'Rope-14', 'BLUE', 2.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (15, 'Rope-15', 'BLUE', 3.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (16, 'Rope-16', 'BLUE', 4.0);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (13, 'Rope-13', 'BLUE', 1.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (14, 'Rope-14', 'BLUE', 2.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (15, 'Rope-15', 'BLUE', 3.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (16, 'Rope-16', 'BLUE', 4.0, false);
 
-INSERT INTO ropes(id, name, rope_color, length) VALUES (17, 'Rope-17', 'PURPLE', 1.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (18, 'Rope-18', 'PURPLE', 2.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (19, 'Rope-19', 'PURPLE', 3.0);
-INSERT INTO ropes(id, name, rope_color, length) VALUES (20, 'Rope-20', 'PURPLE', 4.0);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (17, 'Rope-17', 'PURPLE', 1.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (18, 'Rope-18', 'PURPLE', 2.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (19, 'Rope-19', 'PURPLE', 3.0, false);
+INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (20, 'Rope-20', 'PURPLE', 4.0, false);
 
 -- Twelve Stages
 -- Insertar los 12 Stages (solo id, name y level)

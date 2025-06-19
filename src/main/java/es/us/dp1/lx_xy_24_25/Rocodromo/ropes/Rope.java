@@ -5,6 +5,7 @@ import java.util.List;
 import es.us.dp1.lx_xy_24_25.Rocodromo.carabiners.Carabiner;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -38,6 +39,10 @@ public class Rope extends BaseEntity{
     @DecimalMin("1.0")
     @DecimalMax("4.0")
     Double length;
+
+    @NotNull
+    @Column(name = "is_Carabined")
+    Boolean isCarabined;
 
     @OneToMany
     List<Carabiner> carabiners;
