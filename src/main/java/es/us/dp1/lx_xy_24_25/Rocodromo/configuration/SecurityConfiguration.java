@@ -62,6 +62,7 @@ public class SecurityConfiguration {
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-resources/**")).permitAll()						
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/oups")).permitAll()
+			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/currentuser")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/auth/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/v3/api-docs/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui.html")).permitAll()
