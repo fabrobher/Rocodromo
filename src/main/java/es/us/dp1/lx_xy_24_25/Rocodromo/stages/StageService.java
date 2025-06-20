@@ -12,12 +12,13 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.holds.HoldRepository;
 @Service
 public class StageService {
 
-    @Autowired
+    
     public StageRepository stageRepository;
 
-    @Autowired
+    
     public HoldRepository  holdRepository;
-
+    
+    @Autowired
     public StageService(StageRepository stageRepository, HoldRepository holdRepository) {
         this.stageRepository = stageRepository;
         this.holdRepository = holdRepository;
@@ -32,9 +33,14 @@ public class StageService {
     @Transactional(readOnly = true)
     public Stage getStageById(Integer id ){
         Optional<Stage> stage = stageRepository.findById(id);
-
         return stage.isEmpty() ? null: stage.get();
     }
+
+    @Transactional(readOnly = true)
+    public List<Stage> getAllStagesByLevel(Integer level) {
+        return stageRepository.findAllStagesByLevel(level);
+    }
+
 
     @Transactional
     public Stage save(Stage s) {

@@ -10,9 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CarabinerService {
     
-    @Autowired
+   
     public CarabinerRepository carabinerRepository;
 
+    @Autowired
     public CarabinerService(CarabinerRepository carabinerRepository) {
         this.carabinerRepository = carabinerRepository;
     }
