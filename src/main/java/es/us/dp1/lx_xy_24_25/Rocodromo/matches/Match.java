@@ -39,7 +39,7 @@ public class Match extends NamedEntity{
     List<User> users;
     
     @ManyToOne
-    User owner;
+    User creator;
 
     
     
