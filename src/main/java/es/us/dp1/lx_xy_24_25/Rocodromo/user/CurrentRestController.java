@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.auth.payload.response.MessageResponse;
 import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.services.UserDetailsImpl;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/v1/currentuser")
@@ -38,4 +40,10 @@ public class CurrentRestController {
         return new ResponseEntity<MessageResponse>(new MessageResponse(currentUserInfo), HttpStatus.OK);
 
     }
+
+    @GetMapping("path")
+    public String getMethodName(@RequestParam String param) {
+        return new String();
+    }
+    
 }
