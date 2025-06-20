@@ -39,24 +39,106 @@ _Recuerde que este es un diagrama conceptual, y por tanto no se incluyen los tip
 Ej:
 
 ```mermaid
+
 classDiagram
-    note "From Duck till Zebra"
-    Animal <|-- Duck
-    note for Duck "can fly\ncan swim\ncan dive\ncan help in debugging"
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : age
-    Animal : gender
-    class Duck{
-        beakColor        
-    }
-    class Fish{
-       sizeInFeet
-    }
-    class Zebra{
-        is_wild
+    %% Clases principales
+    class Match {
+        code
+        startDate
+        endDate
+        isPublic
         
     }
+
+    class User {
+        username
+        password
+        authority
+        email
+        numero
+        isSticked
+        playerState
+    }
+
+
+    class Stage {
+        name
+        bottomColors
+        topColors
+        level
+    }
+
+    class Hold {
+        name
+        holdColor
+        isThereAPlayer
+        position_x
+        position_y
+
+    }
+
+    class Carabiner{
+        name
+    }
+    class Rope{
+        name
+        ropeColor
+        length
+        isCarabined
+    }
+
+
+    class Color {
+        <<enumeration>>
+        PURPLE
+        RED 
+        YELLOW 
+        GREEN 
+        BLUE   
+    }
+
+    class PlayerActions {
+        <<enumeration>>
+        PREPARING
+        CLIMBING 
+        WAITING   
+    }
+
+
+
+
+    class GameBoard {
+    }
+
+
+    
+
+
+
+    %% Relaciones  Gameboard 
+    GameBoard "1" --* "1..20" Rope :  contiene
+    GameBoard "1" --* "0..8"  Carabiner:  contiene
+    GameBoard "1" --* "1..6" Stage :  contiene
+    
+    %% Relaciones Match
+    Match "1" --> "2..*" User : juega
+    Match "1" --*"1" GameBoard : tiene
+    Match "1..*" -- >"1" User : crea
+
+    %% Relaciones Hold
+    Hold "1" <|--|> "1" User : ocupa
+
+    %% Relaciones Stage
+    Stage "1" --* "1..7" Hold :  tiene
+
+    %% Realaciones Rope
+    Rope "1" --* "0..*" Carabiner :  tiene
+
+
+    %% Relaciones User
+    User "1" --o "0..3" Rope: tiene
+    User "1" --o "0..*" Carabiner: tiene
+    
 ```
 _Si vuestro diagrama se vuelve demasiado complejo, siempre podéis crear varios diagramas para ilustrar todos los conceptos del dominio. Por ejemplo podríais crear un diagrama para cada uno de los módulos que quereis abordar. La única limitación es que hay que ser coherente entre unos diagramas y otros si nos referimos a las mismas clases_
 
