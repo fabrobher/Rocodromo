@@ -87,6 +87,11 @@ classDiagram
         isCarabined
     }
 
+    class Section{
+        level
+
+    }
+
 
     class Color {
         <<enumeration>>
@@ -118,15 +123,17 @@ classDiagram
     %% Relaciones  Gameboard 
     GameBoard "1" --* "1..20" Rope :  contiene
     GameBoard "1" --* "0..8"  Carabiner:  contiene
-    GameBoard "1" --* "1..6" Stage :  contiene
+    GameBoard "1" --* "1..3" Section :  contiene
     
     %% Relaciones Match
     Match "1" --> "2..*" User : juega
     Match "1" --*"1" GameBoard : tiene
-    Match "1..*" -- >"1" User : crea
 
     %% Relaciones Hold
     Hold "1" <|--|> "1" User : ocupa
+
+    %% Relaciones Section
+    Section "1" --* "1..2" Stage :  tiene
 
     %% Relaciones Stage
     Stage "1" --* "1..7" Hold :  tiene
@@ -138,6 +145,8 @@ classDiagram
     %% Relaciones User
     User "1" --o "0..3" Rope: tiene
     User "1" --o "0..*" Carabiner: tiene
+    User "1..*" -- >"1" Match : crea
+
     
 ```
 _Si vuestro diagrama se vuelve demasiado complejo, siempre podéis crear varios diagramas para ilustrar todos los conceptos del dominio. Por ejemplo podríais crear un diagrama para cada uno de los módulos que quereis abordar. La única limitación es que hay que ser coherente entre unos diagramas y otros si nos referimos a las mismas clases_
