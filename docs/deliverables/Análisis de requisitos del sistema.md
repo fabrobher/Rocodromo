@@ -1,24 +1,58 @@
 # Documento de análisis de requisitos del sistema
 
-_Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._ 
-
 ## Introducción
 
-_En esta sección debes describir de manera general cual es la funcionalidad del proyecto a rasgos generales. ¿Qué valor puede aportar? ¿Qué objetivos pretendemos alcanzar con su implementación? ¿Cuántos jugadores pueden intervenir en una partida como máximo y como mínimo? ¿Cómo se desarrolla normalmente una partida?¿Cuánto suelen durar?¿Cuando termina la partida?¿Cuantos puntos gana cada jugador o cual es el criterio para elegir al vencedor?_
+El proyecto Rocódromo es un juego de mesa competitivo que simula una carrera de escalada deportiva entre varios jugadores. Su principal funcionalidad es ofrecer una experiencia lúdica y estratégica en la que los participantes deben gestionar recursos (cuerdas y mosquetones) para ascender lo más alto posible por una pared modular construida con tramos intercambiables.
+
+Este juego aporta valor como herramienta de entretenimiento para niños y adultos, fomentando la planificación táctica, la gestión de recursos y la toma de decisiones bajo presión. Además, su mecánica accesible permite partidas rápidas, lo que lo convierte en una excelente opción para sesiones breves de juego.
+
+## Objetivos de la implementación
+
+- Simular la experiencia de una competición de escalada.
+- Diseñar un sistema de juego dinámico, accesible y rejugable.
+- Promover la interacción entre jugadores y fomentar la estrategia.
+- Implementar un flujo de partida sólido y sincronizado para varios jugadores, asegurando la coherencia del estado del juego.
+- Integrar medidas de trazabilidad, fiabilidad y seguridad para garantizar el correcto funcionamiento en entornos multiusuario.
+- Aplicar patrones de diseño, separación por capas y repositorios.
+
+
+## Número de jugadores permitidos
+
+- **Mínimo:** 2 jugadores.  
+- **Máximo:** 4 jugadores.
+
+## Desarrollo típico de una partida
+
+1. **Inicio:** cada jugador comienza en la base de la pared de escalada.
+2. **Turnos:** en su turno, un jugador puede:
+   - Prepararse (obtener cuerdas para escalar).
+   - Escalar (utilizar las cuerdas para ascender por secciones del rocódromo).
+3. **Avance:** los jugadores escalan una pared compuesta por tres niveles (fácil, medio y difícil).
+4. **Plantarse:** el primer jugador que llega a la cima puede decidir “plantarse”.
+5. **Última ronda:** el resto de jugadores juega una última vez.
+
+## Duración estimada de las partidas
+
+- La duración media de una partida es de 10 minutos, aunque puede variar ligeramente según el número de jugadores y su experiencia.
+
+## Condiciones de finalización de la partida
+
+- La partida finaliza cuando un jugador se ha “plantado” tras llegar a la cima, y el resto de jugadores ha completado su último turno.
+
+## Criterios de victoria
+
+- El jugador que haya alcanzado la presa más alta al finalizar la partida será el vencedor.
+- En caso de empate, se puede considerar como criterio secundario el número de turnos empleados o los recursos restantes (cuerdas).
+
+
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
 
 ## Tipos de Usuarios / Roles
 
-< Nombre Rol >: < Breve descripción del rol >
+**Jugador:** Usuario que participa en una partida de Rocódromo. Puede preparar su turno, escalar en la pared y tomar decisiones estratégicas. Cada jugador controla un escalador con el objetivo de llegar lo más alto posible.
 
-_Ej1: Propietario: Dueño de una o varias mascota que viene a la clínica para mantenerla sana y cuidar de su salud._
-
-_Ej2: Veterinario: Profesional de la salud animal con titulación universitaria homologada, está registrado en la clínica y se encarga de realizar diagnósticos y recetar tratamientos. Además mantiene actualizado el vademécum._
-
-_Ej3: Administrador: Dueño de la clínica que se encarga de dar de alta veterinarios y gestionar la información registrada en la aplicación de la clínica._
-
-
+**Administrador:** Usuario con permisos especiales que puede gestionar el sistema de juego. Se encarga de crear nuevas partidas, supervisar su correcto desarrollo y reiniciar el estado del sistema si es necesario.
 
 ## Historias de Usuario
 
@@ -33,10 +67,10 @@ _Os recomentamos usar la siguiente plantilla de contenidos que usa un formato ta
 
 
 ## Diagrama conceptual del sistema
-_En esta sección debe proporcionar un diagrama UML de clases que describa el modelo de datos a implementar en la aplicación. Este diagrama estará anotado con las restricciones simples (de formato/patrón, unicidad, obligatoriedad, o valores máximos y mínimos) de los datos a gestionar por la aplicación. _
 
-_Recuerde que este es un diagrama conceptual, y por tanto no se incluyen los tipos de los atributos, ni clases específicas de librerías o frameworks, solamente los conceptos del dominio/juego que pretendemos implementar_
-Ej:
+A continuación se muestra el diagrama de clases conceptual del proyecto *Rocódromo*, que representa los elementos principales del dominio del juego y sus relaciones.
+
+
 
 ```mermaid
 
@@ -149,11 +183,9 @@ classDiagram
 
     
 ```
-_Si vuestro diagrama se vuelve demasiado complejo, siempre podéis crear varios diagramas para ilustrar todos los conceptos del dominio. Por ejemplo podríais crear un diagrama para cada uno de los módulos que quereis abordar. La única limitación es que hay que ser coherente entre unos diagramas y otros si nos referimos a las mismas clases_
 
-_Puede usar la herramienta de modelado que desee para generar sus diagramas de clases. Para crear el diagrama anterior nosotros hemos usado un lenguaje textual y librería para la generación de diagramas llamada Mermaid_
 
-_Si deseais usar esta herramienta para generar vuestro(s) diagramas con esta herramienta os proporcionamos un [enlace a la documentación oficial de la sintaxis de diagramas de clases de _ermaid](https://mermaid.js.org/syntax/classDiagram.html)_
+
 
 ## Reglas de Negocio
 ### R-< X > < Nombre Regla de negocio >
