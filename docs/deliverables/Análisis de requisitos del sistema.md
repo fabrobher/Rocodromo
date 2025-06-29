@@ -58,13 +58,72 @@ Este juego aporta valor como herramienta de entretenimiento para niños y adulto
 
 A continuación se definen  todas las historias de usuario a implementar:
 _Os recomentamos usar la siguiente plantilla de contenidos que usa un formato tabular:_
- ### HU-(ISSUE#ID): Nombre ([Enlace a la Issue asociada a la historia de usuario]()
-|Descripción de la historia siguiendo el esquema:  "Como <rol> quiero que el sistema <funcionalidad>  para poder <objetivo/beneficio>."| 
+
+ ### HU-01: Visualizar reserva de cuerdas ([Enlace a la Issue asociada a la historia de usuario]()
+|Como jugador, quiero visualizar la reserva de cuerdas ordenadas por color y longitud, para facilitar mi elección.| 
 |-----|
 |Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema|
-|Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
+|Al abrir el menú de cuerdas, se muestra un panel con columnas por color y orden descendente de longitud; se puede seleccionar una cuerda haciendo clic sobre ella. |
 
+### HU-02: Seleccionar acción del turno ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema me permita elegir entre preparar una cuerda o escalar para adaptar mi estrategia.|
+|-----|
+|![Mockup acciones](mockups/hu-2.png)|
+|Se muestran dos botones: 'Preparar cuerda' y 'Escalar'. Al pulsar uno, se activa la funcionalidad correspondiente.|
 
+### HU-03: Gestionar inventario de cuerdas ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema me permita gestionar el inventario de cuerdas para decidir cuáles conservar o devolver.|
+|-----|
+|![Mockup inventario](mockups/hu-3.png)|
+|El jugador ve un panel con las 3 cuerdas actuales, puede hacer clic en una para descartarla si quiere recoger una nueva.|
+
+### HU-04: Obtener cuerda más larga pagando mosquetones ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema me permita pagar mosquetones para obtener una cuerda más larga y así planificar mejor mis movimientos.|
+|-----|
+|![Mockup mosquetones](mockups/hu-4.png)|
+|El jugador hace clic en la cuerda deseada y el sistema le pregunta si quiere gastar X mosquetones para obtenerla. Confirma o cancela.|
+
+### HU-05: Declarar presa destino ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema me permita declarar una presa destino sin medir distancias para mantener la experiencia original.|
+|-----|
+|![Mockup presa](mockups/hu-5.png)|
+|El jugador selecciona una presa en la pared como destino. No se muestra distancia; se valida al confirmar.|
+
+### HU-06: Validar escalada antes del movimiento ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema valide si una cuerda es válida para escalar antes de mover al personaje para evitar movimientos inválidos.|
+|-----|
+|![Mockup validación](mockups/hu-6.png)|
+|Tras seleccionar origen y destino, el sistema comprueba color y longitud antes de permitir mover al escalador.|
+
+### HU-07: Mostrar motivo de fallo de escalada ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema me indique por qué ha fallado una escalada para entender la regla aplicada.|
+|-----|
+|![Mockup fallo](mockups/hu-7.png)|
+|Si la escalada falla, se muestra un mensaje emergente explicando si fue por longitud, color o presa ocupada.|
+
+### HU-08: Realizar múltiples escaladas por turno ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema me permita hacer varias escaladas si tengo cuerdas disponibles para maximizar mi progreso.|
+|-----|
+|![Mockup múltiples movimientos](mockups/hu-8.png)|
+|Después de una escalada válida, si hay cuerdas, el botón 'Escalar otra vez' aparece hasta que se usen las 3 posibles.|
+
+### HU-9: Impedir ocupar presa ya ocupada ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema impida mover mi escalador a una presa ocupada para respetar las reglas de espacio.|
+|-----|
+|![Mockup ocupada](mockups/hu-10.png)|
+|Al intentar seleccionar una presa ya ocupada, el sistema lo bloquea y muestra un mensaje indicando que está ocupada.|
+
+### HU-10: Plantarse al llegar al nivel superior ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema me permita decidir cuándo plantarme al llegar al nivel superior para poder desencadenar el final de la partida estratégicamente.|
+|-----|
+|![Mockup plantarse](mockups/hu-10.png)|
+|El jugador pulsa un botón 'Plantarse' visible solo cuando su escalador está en el tercer nivel. Esto activa el final de partida.|
+
+### HU-11: Igualar turnos al final de partida ([Enlace a la Issue asociada a la historia de usuario]())
+|Como jugador quiero que el sistema garantice que todos los jugadores jueguen el mismo número de turnos tras el final para que la partida sea justa.|
+|-----|
+|![Mockup turnos finales](mockups/hu-11.png)|
+|El sistema lleva la cuenta de los turnos y, tras el plantado de un jugador, permite que el resto juegue una última ronda antes de declarar al ganador.|
 
 ## Diagrama conceptual del sistema
 
