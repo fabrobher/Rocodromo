@@ -165,6 +165,7 @@ classDiagram
         name
         holdColor
         isThereAPlayer
+        isTargetHold
         position_x
         position_y
 
@@ -247,15 +248,62 @@ classDiagram
 
 
 ## Reglas de Negocio
-### R-< X > < Nombre Regla de negocio >
-_< Descripción de la restricción a imponer >_
 
-_Ej:_ 
-### R1 – Diagnósticos imposibles
-El diagnóstico debe estar asociado a una enfermedad que es compatible con el tipo de mascota de su visita relacionada. Por ejemplo, no podemos establecer como enfermedad diagnosticada una otitis cuando la visita está asociada a una mascota que es un pez, porque éstos no tienen orejas ni oídos (y por tanto no será uno de los tipos de mascota asociados a la enfermedad otitis en el vademecum).
+### R-01 Preparación del rocódromo
+_La pared del rocódromo debe construirse con 6 tramos colocados en 3 niveles._
 
-…
+### R-02 Distribución de niveles
+_Cada nivel consta de exactamente 2 tramos._
 
-_Muchas de las reglas del juego se transformarán en nuestro caso en reglas de negocio, por ejemplo, “la carta X solo podrá jugarse en la ronda Y si en la ronda anterior se jugó la carta Z”, o “en caso de que un jugador quede eliminado el turno cambia de sentido”_
+### R-03 Organización de cuerdas
+_Las cuerdas están agrupadas por color y ordenadas por longitud._
+
+### R-04 Acciones por turno
+_Cada jugador puede realizar solo una acción por turno: preparar o escalar._
+
+### R-05 Límite de escaladas por turno
+_Un jugador puede realizar un máximo de 3 escaladas por turno, siempre que tenga cuerdas disponibles._
+
+### R-06 Límite de preparación
+_La acción de preparar solo permite obtener una cuerda por turno._
+
+### R-07 Límite de inventario
+_Un jugador solo puede almacenar un máximo de 3 cuerdas._
+
+### R-08 Gestión de inventario lleno
+_Si un jugador intenta tomar una nueva cuerda con el inventario lleno, debe devolver una previamente._
+
+### R-09 Cuerda más corta disponible
+_El jugador solo puede tomar la cuerda más corta del color deseado._
+
+### R-10 Pago por cuerda más larga
+_El jugador puede pagar un mosquetón por cada cuerda más corta que desea omitir._
+
+### R-11 Coincidencia de color
+_La cuerda usada debe coincidir en color con la sección de la presa destino._
+
+### R-12 Longitud suficiente
+_La cuerda debe tener longitud suficiente para alcanzar la presa destino desde la presa origen._
+
+### R-13 Validación de escalada
+_La escalada es válida solo si se cumple longitud, color y ausencia de bloqueo._
+
+### R-14 Compensación por fallo
+_Si el jugador falla una escalada y no es el más alto, puede tomar una cuerda como compensación._
+
+### R-15 Ocupación de presas
+_No se puede mover a una presa ya ocupada por otro jugador._
+
+### R-16 Paso por presas ocupadas
+_Se permite trazar cuerdas por presas ocupadas, pero no terminar en ellas._
+
+### R-17 Plantarse
+_Un jugador puede plantarse voluntariamente al llegar al tercer nivel._
+
+### R-18 Turnos iguales tras plantarse
+_Todos los jugadores deben jugar el mismo número de turnos después de que alguien se plante._
+
+### R-19 Determinar ganador
+_El ganador es el jugador que finaliza más alto en la pared._
 
 
