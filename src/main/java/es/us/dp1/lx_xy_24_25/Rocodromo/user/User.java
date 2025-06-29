@@ -40,7 +40,7 @@ public class User extends BaseEntity {
 
 
 	@OneToMany
-	List<Rope> ropes;
+	List<Rope> ropesInventory;
 
 	@OneToMany
 	List<Carabiner> carabiners;
@@ -79,6 +79,11 @@ public class User extends BaseEntity {
 				cond = true;
 		}
 		return cond;
+	}
+
+	// Se usa este atributo derivado para saber si el usuario tiene el inventario de cuerdas lleno
+	public boolean hasFullRopeInventory() {
+    	return ropesInventory.size() == 3;
 	}
 
 	

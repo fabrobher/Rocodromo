@@ -36,6 +36,11 @@ public class Hold extends BaseEntity {
     Boolean isThereAPlayer;
 
     @NotNull
+    @Column(name = "is_target_hold")
+    Boolean isTargetHold;
+
+
+    @NotNull
     @Column(name = "position_x")
     Double position_x;
 

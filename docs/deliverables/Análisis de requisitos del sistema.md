@@ -58,13 +58,72 @@ Este juego aporta valor como herramienta de entretenimiento para niños y adulto
 
 A continuación se definen  todas las historias de usuario a implementar:
 _Os recomentamos usar la siguiente plantilla de contenidos que usa un formato tabular:_
- ### HU-(ISSUE#ID): Nombre ([Enlace a la Issue asociada a la historia de usuario]()
-|Descripción de la historia siguiendo el esquema:  "Como <rol> quiero que el sistema <funcionalidad>  para poder <objetivo/beneficio>."| 
+
+ ### HU-01: Visualizar reserva de cuerdas ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605609&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C342))
+|Como jugador, quiero visualizar la reserva de cuerdas ordenadas por color y longitud, para facilitar mi elección.| 
 |-----|
 |Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema|
-|Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
+|Al abrir el menú de cuerdas, se muestra un panel con columnas por color y orden descendente de longitud; se puede seleccionar una cuerda haciendo clic sobre ella. |
 
+### HU-02: Seleccionar acción del turno ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605636&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C343))
+|Como jugador quiero que el sistema me permita elegir entre preparar una cuerda o escalar para adaptar mi estrategia.|
+|-----|
+|![Mockup acciones](mockups/hu-2.png)|
+|Se muestran dos botones: 'Preparar cuerda' y 'Escalar'. Al pulsar uno, se activa la funcionalidad correspondiente.|
 
+### HU-03: Gestionar inventario de cuerdas ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605808&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C344))
+|Como jugador quiero que el sistema me permita gestionar el inventario de cuerdas para decidir cuáles conservar o devolver.|
+|-----|
+|![Mockup inventario](mockups/hu-3.png)|
+|El jugador ve un panel con las 3 cuerdas actuales, puede hacer clic en una para descartarla si quiere recoger una nueva.|
+
+### HU-04: Obtener cuerda más larga pagando mosquetones ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605853&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C345))
+|Como jugador quiero que el sistema me permita pagar mosquetones para obtener una cuerda más larga y así planificar mejor mis movimientos.|
+|-----|
+|![Mockup mosquetones](mockups/hu-4.png)|
+|El jugador hace clic en la cuerda deseada y el sistema le pregunta si quiere gastar X mosquetones para obtenerla. Confirma o cancela.|
+
+### HU-05: Declarar presa destino ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605872&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C346))
+|Como jugador quiero que el sistema me permita declarar una presa destino sin medir distancias para mantener la experiencia original.|
+|-----|
+|![Mockup presa](mockups/hu-5.png)|
+|El jugador selecciona una presa en la pared como destino. No se muestra distancia; se valida al confirmar.|
+
+### HU-06: Validar escalada antes del movimiento ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605970&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C347))
+|Como jugador quiero que el sistema valide si una cuerda es válida para escalar antes de mover al personaje para evitar movimientos inválidos.|
+|-----|
+|![Mockup validación](mockups/hu-6.png)|
+|Tras seleccionar origen y destino, el sistema comprueba color y longitud antes de permitir mover al escalador.|
+
+### HU-07: Mostrar motivo de fallo de escalada ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605982&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C348))
+|Como jugador quiero que el sistema me indique por qué ha fallado una escalada para entender la regla aplicada.|
+|-----|
+|![Mockup fallo](mockups/hu-7.png)|
+|Si la escalada falla, se muestra un mensaje emergente explicando si fue por longitud, color o presa ocupada.|
+
+### HU-08: Realizar múltiples escaladas por turno ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606008&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C349))
+|Como jugador quiero que el sistema me permita hacer varias escaladas si tengo cuerdas disponibles para maximizar mi progreso.|
+|-----|
+|![Mockup múltiples movimientos](mockups/hu-8.png)|
+|Después de una escalada válida, si hay cuerdas, el botón 'Escalar otra vez' aparece hasta que se usen las 3 posibles.|
+
+### HU-9: Impedir ocupar presa ya ocupada ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606401&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C350))
+|Como jugador quiero que el sistema impida mover mi escalador a una presa ocupada para respetar las reglas de espacio.|
+|-----|
+|![Mockup ocupada](mockups/hu-10.png)|
+|Al intentar seleccionar una presa ya ocupada, el sistema lo bloquea y muestra un mensaje indicando que está ocupada.|
+
+### HU-10: Plantarse al llegar al nivel superior ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606464&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C351))
+|Como jugador quiero que el sistema me permita decidir cuándo plantarme al llegar al nivel superior para poder desencadenar el final de la partida estratégicamente.|
+|-----|
+|![Mockup plantarse](mockups/hu-10.png)|
+|El jugador pulsa un botón 'Plantarse' visible solo cuando su escalador está en el tercer nivel. Esto activa el final de partida.|
+
+### HU-11: Igualar turnos al final de partida ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606503&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C352))
+|Como jugador quiero que el sistema garantice que todos los jugadores jueguen el mismo número de turnos tras el final para que la partida sea justa.|
+|-----|
+|![Mockup turnos finales](mockups/hu-11.png)|
+|El sistema lleva la cuenta de los turnos y, tras el plantado de un jugador, permite que el resto juegue una última ronda antes de declarar al ganador.|
 
 ## Diagrama conceptual del sistema
 
@@ -106,6 +165,7 @@ classDiagram
         name
         holdColor
         isThereAPlayer
+        isTargetHold
         position_x
         position_y
 
@@ -188,15 +248,62 @@ classDiagram
 
 
 ## Reglas de Negocio
-### R-< X > < Nombre Regla de negocio >
-_< Descripción de la restricción a imponer >_
 
-_Ej:_ 
-### R1 – Diagnósticos imposibles
-El diagnóstico debe estar asociado a una enfermedad que es compatible con el tipo de mascota de su visita relacionada. Por ejemplo, no podemos establecer como enfermedad diagnosticada una otitis cuando la visita está asociada a una mascota que es un pez, porque éstos no tienen orejas ni oídos (y por tanto no será uno de los tipos de mascota asociados a la enfermedad otitis en el vademecum).
+### R-01 Preparación del rocódromo
+_La pared del rocódromo debe construirse con 6 tramos colocados en 3 niveles._
 
-…
+### R-02 Distribución de niveles
+_Cada nivel consta de exactamente 2 tramos._
 
-_Muchas de las reglas del juego se transformarán en nuestro caso en reglas de negocio, por ejemplo, “la carta X solo podrá jugarse en la ronda Y si en la ronda anterior se jugó la carta Z”, o “en caso de que un jugador quede eliminado el turno cambia de sentido”_
+### R-03 Organización de cuerdas
+_Las cuerdas están agrupadas por color y ordenadas por longitud._
+
+### R-04 Acciones por turno
+_Cada jugador puede realizar solo una acción por turno: preparar o escalar._
+
+### R-05 Límite de escaladas por turno
+_Un jugador puede realizar un máximo de 3 escaladas por turno, siempre que tenga cuerdas disponibles._
+
+### R-06 Límite de preparación
+_La acción de preparar solo permite obtener una cuerda por turno._
+
+### R-07 Límite de inventario
+_Un jugador solo puede almacenar un máximo de 3 cuerdas._
+
+### R-08 Gestión de inventario lleno
+_Si un jugador intenta tomar una nueva cuerda con el inventario lleno, debe devolver una previamente._
+
+### R-09 Cuerda más corta disponible
+_El jugador solo puede tomar la cuerda más corta del color deseado._
+
+### R-10 Pago por cuerda más larga
+_El jugador puede pagar un mosquetón por cada cuerda más corta que desea omitir._
+
+### R-11 Coincidencia de color
+_La cuerda usada debe coincidir en color con la sección de la presa destino._
+
+### R-12 Longitud suficiente
+_La cuerda debe tener longitud suficiente para alcanzar la presa destino desde la presa origen._
+
+### R-13 Validación de escalada
+_La escalada es válida solo si se cumple longitud, color y ausencia de bloqueo._
+
+### R-14 Compensación por fallo
+_Si el jugador falla una escalada y no es el más alto, puede tomar una cuerda como compensación._
+
+### R-15 Ocupación de presas
+_No se puede mover a una presa ya ocupada por otro jugador._
+
+### R-16 Paso por presas ocupadas
+_Se permite trazar cuerdas por presas ocupadas, pero no terminar en ellas._
+
+### R-17 Plantarse
+_Un jugador puede plantarse voluntariamente al llegar al tercer nivel._
+
+### R-18 Turnos iguales tras plantarse
+_Todos los jugadores deben jugar el mismo número de turnos después de que alguien se plante._
+
+### R-19 Determinar ganador
+_El ganador es el jugador que finaliza más alto en la pared._
 
 
