@@ -32,112 +32,112 @@ INSERT INTO carabiners(id,name) VALUES(8,'Carabiner-8');
 -- ### Seven Holds Per Stage ###################################
 
 -- STAGE 1 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (1, 'Stage-1-Hold-1', 'RED', false, 1.0, 1.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (2, 'Stage-1-Hold-2', 'ORANGE', false, 2.0, 1.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (3, 'Stage-1-Hold-3', 'GREEN', false, 3.0, 1.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (4, 'Stage-1-Hold-4', 'BLUE', false, 4.0, 1.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (5, 'Stage-1-Hold-5', 'PURPLE', false, 5.0, 1.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (6, 'Stage-1-Hold-6', 'PURPLE', false, 6.0, 1.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (7, 'Stage-1-Hold-7', 'BLUE', false, 7.0, 1.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (1, 'Stage-1-Hold-1', 'RED', false, false, 1.0, 1.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (2, 'Stage-1-Hold-2', 'ORANGE', false, false, 2.0, 1.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (3, 'Stage-1-Hold-3', 'GREEN', false, false, 3.0, 1.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (4, 'Stage-1-Hold-4', 'BLUE', false, false, 4.0, 1.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (5, 'Stage-1-Hold-5', 'PURPLE', false, false, 5.0, 1.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (6, 'Stage-1-Hold-6', 'PURPLE', false, false, 6.0, 1.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (7, 'Stage-1-Hold-7', 'BLUE', false, false, 7.0, 1.0);
 
 -- STAGE 2 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (8, 'Stage-2-Hold-1', 'ORANGE', false, 1.0, 2.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (9, 'Stage-2-Hold-2', 'ORANGE', false, 2.0, 2.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (10, 'Stage-2-Hold-3', 'PURPLE', false, 3.0, 2.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (11, 'Stage-2-Hold-4', 'BLUE', false, 4.0, 2.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (12, 'Stage-2-Hold-5', 'PURPLE', false, 5.0, 2.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (13, 'Stage-2-Hold-6', 'RED', false, 6.0, 2.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (14, 'Stage-2-Hold-7', 'BLUE', false, 7.0, 2.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (8, 'Stage-2-Hold-1', 'ORANGE', false, false, 1.0, 2.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (9, 'Stage-2-Hold-2', 'ORANGE', false, false, 2.0, 2.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (10, 'Stage-2-Hold-3', 'PURPLE', false, false, 3.0, 2.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (11, 'Stage-2-Hold-4', 'BLUE', false, false, 4.0, 2.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (12, 'Stage-2-Hold-5', 'PURPLE', false, false, 5.0, 2.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (13, 'Stage-2-Hold-6', 'RED', false, false, 6.0, 2.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (14, 'Stage-2-Hold-7', 'BLUE', false, false, 7.0, 2.0);
 
 -- STAGE 3 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (15, 'Stage-3-Hold-1', 'GREEN', false, 1.0, 3.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (16, 'Stage-3-Hold-2', 'PURPLE', false, 2.0, 3.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (17, 'Stage-3-Hold-3', 'GREEN', false, 3.0, 3.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (18, 'Stage-3-Hold-4', 'ORANGE', false, 4.0, 3.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (19, 'Stage-3-Hold-5', 'RED', false, 5.0, 3.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (20, 'Stage-3-Hold-6', 'ORANGE', false, 6.0, 3.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (21, 'Stage-3-Hold-7', 'BLUE', false, 7.0, 3.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (15, 'Stage-3-Hold-1', 'GREEN', false, false, 1.0, 3.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (16, 'Stage-3-Hold-2', 'PURPLE', false, false, 2.0, 3.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (17, 'Stage-3-Hold-3', 'GREEN', false, false, 3.0, 3.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (18, 'Stage-3-Hold-4', 'ORANGE', false, false, 4.0, 3.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (19, 'Stage-3-Hold-5', 'RED', false, false, 5.0, 3.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (20, 'Stage-3-Hold-6', 'ORANGE', false, false, 6.0, 3.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (21, 'Stage-3-Hold-7', 'BLUE', false, false, 7.0, 3.0);
 
 -- STAGE 4 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (22, 'Stage-4-Hold-1', 'RED', false, 1.0, 4.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (23, 'Stage-4-Hold-2', 'ORANGE', false, 2.0, 4.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (24, 'Stage-4-Hold-3', 'BLUE', false, 3.0, 4.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (25, 'Stage-4-Hold-4', 'GREEN', false, 4.0, 4.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (26, 'Stage-4-Hold-5', 'RED', false, 5.0, 4.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (27, 'Stage-4-Hold-6', 'BLUE', false, 6.0, 4.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (28, 'Stage-4-Hold-7', 'GREEN', false, 7.0, 4.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (22, 'Stage-4-Hold-1', 'RED', false, false, 1.0, 4.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (23, 'Stage-4-Hold-2', 'ORANGE', false, false, 2.0, 4.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (24, 'Stage-4-Hold-3', 'BLUE', false, false, 3.0, 4.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (25, 'Stage-4-Hold-4', 'GREEN', false, false, 4.0, 4.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (26, 'Stage-4-Hold-5', 'RED', false, false, 5.0, 4.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (27, 'Stage-4-Hold-6', 'BLUE', false, false, 6.0, 4.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (28, 'Stage-4-Hold-7', 'GREEN', false, false, 7.0, 4.0);
 
 -- STAGE 5 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (29, 'Stage-5-Hold-1', 'RED', false, 1.0, 5.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (30, 'Stage-5-Hold-2', 'PURPLE', false, 2.0, 5.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (31, 'Stage-5-Hold-3', 'ORANGE', false, 3.0, 5.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (32, 'Stage-5-Hold-4', 'PURPLE', false, 4.0, 5.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (33, 'Stage-5-Hold-5', 'RED', false, 5.0, 5.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (34, 'Stage-5-Hold-6', 'BLUE', false, 6.0, 5.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (35, 'Stage-5-Hold-7', 'BLUE', false, 7.0, 5.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (29, 'Stage-5-Hold-1', 'RED', false, false, 1.0, 5.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (30, 'Stage-5-Hold-2', 'PURPLE', false, false, 2.0, 5.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (31, 'Stage-5-Hold-3', 'ORANGE', false, false, 3.0, 5.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (32, 'Stage-5-Hold-4', 'PURPLE', false, false, 4.0, 5.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (33, 'Stage-5-Hold-5', 'RED', false, false, 5.0, 5.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (34, 'Stage-5-Hold-6', 'BLUE', false, false, 6.0, 5.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (35, 'Stage-5-Hold-7', 'BLUE', false, false, 7.0, 5.0);
 
 -- STAGE 6 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (36, 'Stage-6-Hold-1', 'RED', false, 1.0, 6.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (37, 'Stage-6-Hold-2', 'ORANGE', false, 2.0, 6.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (38, 'Stage-6-Hold-3', 'RED', false, 3.0, 6.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (39, 'Stage-6-Hold-4', 'ORANGE', false, 4.0, 6.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (40, 'Stage-6-Hold-5', 'PURPLE', false, 5.0, 6.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (41, 'Stage-6-Hold-6', 'GREEN', false, 6.0, 6.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (42, 'Stage-6-Hold-7', 'GREEN', false, 7.0, 6.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (36, 'Stage-6-Hold-1', 'RED', false, false, 1.0, 6.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (37, 'Stage-6-Hold-2', 'ORANGE', false, false, 2.0, 6.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (38, 'Stage-6-Hold-3', 'RED', false, false, 3.0, 6.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (39, 'Stage-6-Hold-4', 'ORANGE', false, false, 4.0, 6.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (40, 'Stage-6-Hold-5', 'PURPLE', false, false, 5.0, 6.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (41, 'Stage-6-Hold-6', 'GREEN', false, false, 6.0, 6.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (42, 'Stage-6-Hold-7', 'GREEN', false, false, 7.0, 6.0);
 
 -- STAGE 7 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (43, 'Stage-7-Hold-1', 'BLUE', false, 1.0, 7.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (44, 'Stage-7-Hold-2', 'RED', false, 2.0, 7.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (45, 'Stage-7-Hold-3', 'BLUE', false, 3.0, 7.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (46, 'Stage-7-Hold-4', 'RED', false, 4.0, 7.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (47, 'Stage-7-Hold-5', 'PURPLE', false, 5.0, 7.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (48, 'Stage-7-Hold-6', 'GREEN', false, 6.0, 7.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (49, 'Stage-7-Hold-7', 'PURPLE', false, 7.0, 7.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (43, 'Stage-7-Hold-1', 'BLUE', false, false, 1.0, 7.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (44, 'Stage-7-Hold-2', 'RED', false, false, 2.0, 7.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (45, 'Stage-7-Hold-3', 'BLUE', false, false, 3.0, 7.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (46, 'Stage-7-Hold-4', 'RED', false, false, 4.0, 7.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (47, 'Stage-7-Hold-5', 'PURPLE', false, false, 5.0, 7.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (48, 'Stage-7-Hold-6', 'GREEN', false, false, 6.0, 7.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (49, 'Stage-7-Hold-7', 'PURPLE', false, false, 7.0, 7.0);
 
 -- STAGE 8 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (50, 'Stage-8-Hold-1', 'GREEN', false, 1.0, 8.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (51, 'Stage-8-Hold-2', 'BLUE', false, 2.0, 8.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (52, 'Stage-8-Hold-3', 'GREEN', false, 3.0, 8.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (53, 'Stage-8-Hold-4', 'ORANGE', false, 4.0, 8.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (54, 'Stage-8-Hold-5', 'RED', false, 5.0, 8.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (55, 'Stage-8-Hold-6', 'RED', false, 6.0, 8.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (56, 'Stage-8-Hold-7', 'ORANGE', false, 7.0, 8.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (50, 'Stage-8-Hold-1', 'GREEN', false, false, 1.0, 8.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (51, 'Stage-8-Hold-2', 'BLUE', false, false, 2.0, 8.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (52, 'Stage-8-Hold-3', 'GREEN', false, false, 3.0, 8.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (53, 'Stage-8-Hold-4', 'ORANGE', false, false, 4.0, 8.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (54, 'Stage-8-Hold-5', 'RED', false, false, 5.0, 8.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (55, 'Stage-8-Hold-6', 'RED', false, false, 6.0, 8.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (56, 'Stage-8-Hold-7', 'ORANGE', false, false, 7.0, 8.0);
 
 -- STAGE 9 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (57, 'Stage-9-Hold-1', 'PURPLE', false, 1.0, 9.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (58, 'Stage-9-Hold-2', 'ORANGE', false, 2.0, 9.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (59, 'Stage-9-Hold-3', 'GREEN', false, 3.0, 9.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (60, 'Stage-9-Hold-4', 'ORANGE', false, 4.0, 9.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (61, 'Stage-9-Hold-5', 'BLUE', false, 5.0, 9.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (62, 'Stage-9-Hold-6', 'BLUE', false, 6.0, 9.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (63, 'Stage-9-Hold-7', 'GREEN', false, 7.0, 9.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (57, 'Stage-9-Hold-1', 'PURPLE', false, false, 1.0, 9.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (58, 'Stage-9-Hold-2', 'ORANGE', false, false, 2.0, 9.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (59, 'Stage-9-Hold-3', 'GREEN', false, false, 3.0, 9.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (60, 'Stage-9-Hold-4', 'ORANGE', false, false, 4.0, 9.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (61, 'Stage-9-Hold-5', 'BLUE', false, false, 5.0, 9.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (62, 'Stage-9-Hold-6', 'BLUE', false, false, 6.0, 9.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (63, 'Stage-9-Hold-7', 'GREEN', false, false, 7.0, 9.0);
 
 -- STAGE 10 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (64, 'Stage-10-Hold-1', 'BLUE', false, 1.0, 10.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (65, 'Stage-10-Hold-2', 'RED', false, 2.0, 10.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (66, 'Stage-10-Hold-3', 'RED', false, 3.0, 10.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (67, 'Stage-10-Hold-4', 'BLUE', false, 4.0, 10.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (68, 'Stage-10-Hold-5', 'ORANGE', false, 5.0, 10.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (69, 'Stage-10-Hold-6', 'GREEN', false, 6.0, 10.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (70, 'Stage-10-Hold-7', 'ORANGE', false, 7.0, 10.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (64, 'Stage-10-Hold-1', 'BLUE', false, false, 1.0, 10.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (65, 'Stage-10-Hold-2', 'RED', false, false, 2.0, 10.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (66, 'Stage-10-Hold-3', 'RED', false, false, 3.0, 10.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (67, 'Stage-10-Hold-4', 'BLUE', false, false, 4.0, 10.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (68, 'Stage-10-Hold-5', 'ORANGE', false, false, 5.0, 10.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (69, 'Stage-10-Hold-6', 'GREEN', false, false, 6.0, 10.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (70, 'Stage-10-Hold-7', 'ORANGE', false, false, 7.0, 10.0);
 
 -- STAGE 11 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (71, 'Stage-11-Hold-1', 'RED', false, 1.0, 11.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (72, 'Stage-11-Hold-2', 'PURPLE', false, 2.0, 11.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (73, 'Stage-11-Hold-3', 'BLUE', false, 3.0, 11.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (74, 'Stage-11-Hold-4', 'PURPLE', false, 4.0, 11.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (75, 'Stage-11-Hold-5', 'GREEN', false, 5.0, 11.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (76, 'Stage-11-Hold-6', 'GREEN', false, 6.0, 11.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (77, 'Stage-11-Hold-7', 'GREEN', false, 7.0, 11.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (71, 'Stage-11-Hold-1', 'RED', false, false, 1.0, 11.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (72, 'Stage-11-Hold-2', 'PURPLE', false, false, 2.0, 11.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (73, 'Stage-11-Hold-3', 'BLUE', false, false, 3.0, 11.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (74, 'Stage-11-Hold-4', 'PURPLE', false, false, 4.0, 11.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (75, 'Stage-11-Hold-5', 'GREEN', false, false, 5.0, 11.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (76, 'Stage-11-Hold-6', 'GREEN', false, false, 6.0, 11.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (77, 'Stage-11-Hold-7', 'GREEN', false, false, 7.0, 11.0);
 
 -- STAGE 12 -
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (78, 'Stage-12-Hold-1', 'ORANGE', false, 1.0, 12.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (79, 'Stage-12-Hold-2', 'ORANGE', false, 2.0, 12.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (80, 'Stage-12-Hold-3', 'RED', false, 3.0, 12.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (81, 'Stage-12-Hold-4', 'RED', false, 4.0, 12.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (82, 'Stage-12-Hold-5', 'PURPLE', false, 5.0, 12.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (83, 'Stage-12-Hold-6', 'BLUE', false, 6.0, 12.0);
-INSERT INTO holds(id, name, hold_color, is_there_a_player, position_x, position_y) VALUES (84, 'Stage-12-Hold-7', 'PURPLE', false, 7.0, 12.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (78, 'Stage-12-Hold-1', 'ORANGE', false, false, 1.0, 12.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (79, 'Stage-12-Hold-2', 'ORANGE', false, false, 2.0, 12.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (80, 'Stage-12-Hold-3', 'RED', false, false, 3.0, 12.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (81, 'Stage-12-Hold-4', 'RED', false, false, 4.0, 12.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (82, 'Stage-12-Hold-5', 'PURPLE', false, false, 5.0, 12.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (83, 'Stage-12-Hold-6', 'BLUE', false, false, 6.0, 12.0);
+INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, position_x, position_y) VALUES (84, 'Stage-12-Hold-7', 'PURPLE', false, false, 7.0, 12.0);
 
 -- #########################################################################
 
