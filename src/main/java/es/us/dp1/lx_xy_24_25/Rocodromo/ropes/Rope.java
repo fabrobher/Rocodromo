@@ -37,10 +37,6 @@ public class Rope extends BaseEntity{
     Double length;
 
     @NotNull
-    @Column(name = "is_Carabined")
-    Boolean isCarabined;
-
-    @NotNull
     @Column(name = "number_carabiners")
     Integer numberCarabiners;
 
