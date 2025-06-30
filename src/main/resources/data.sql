@@ -1,21 +1,19 @@
 -- One admin user, named admin1 with passwor 4dm1n and authority admin
 INSERT INTO authorities(id,authority) VALUES (1,'ADMIN');
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (1,'admin1','$2a$10$nMmTWAhPTqXqLDJTag3prumFrAJpsYtroxf0ojesFYq0k4PmcbWUS',1,false);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (1, 'admin1', '$2a$10$nMmTWAhPTqXqLDJTag3prumFrAJpsYtroxf0ojesFYq0k4PmcbWUS', 'admin1@email.com', 600000001, 1);
 
 -- Ten player users, named player1 with passwor 0wn3r
 INSERT INTO authorities(id,authority) VALUES (2,'PLAYER');
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (4,'player1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (5,'player2','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (6,'player3','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (7,'player4','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (8,'player5','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (9,'player6','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (10,'player7','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (11,'player8','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (12,'player9','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (13,'player10','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-
-
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (4, 'player1', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player1@email.com', 600000002, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (5, 'player2', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player2@email.com', 600000003, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (6, 'player3', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player3@email.com', 600000004, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (7, 'player4', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player4@email.com', 600000005, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (8, 'player5', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player5@email.com', 600000006, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (9, 'player6', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player6@email.com', 600000007, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (10, 'player7', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player7@email.com', 600000008, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (11, 'player8', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player8@email.com', 600000009, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (12, 'player9', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player9@email.com', 600000010, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (13, 'player10', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player10@email.com', 600000011, 2);
 
 
 
