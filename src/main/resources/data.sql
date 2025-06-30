@@ -1,31 +1,19 @@
 -- One admin user, named admin1 with passwor 4dm1n and authority admin
 INSERT INTO authorities(id,authority) VALUES (1,'ADMIN');
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (1,'admin1','$2a$10$nMmTWAhPTqXqLDJTag3prumFrAJpsYtroxf0ojesFYq0k4PmcbWUS',1,false);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (1, 'admin1', '$2a$10$nMmTWAhPTqXqLDJTag3prumFrAJpsYtroxf0ojesFYq0k4PmcbWUS', 'admin1@email.com', 600000001, 1);
 
 -- Ten player users, named player1 with passwor 0wn3r
 INSERT INTO authorities(id,authority) VALUES (2,'PLAYER');
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (4,'player1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (5,'player2','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (6,'player3','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (7,'player4','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (8,'player5','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (9,'player6','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (10,'player7','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (11,'player8','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (12,'player9','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-INSERT INTO appusers(id,username,password,authority,is_sticked) VALUES (13,'player10','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
-
---  Eight carabiners 
-
-INSERT INTO carabiners(id,name) VALUES(1,'Carabiner-1');
-INSERT INTO carabiners(id,name) VALUES(2,'Carabiner-2');
-INSERT INTO carabiners(id,name) VALUES(3,'Carabiner-3');
-INSERT INTO carabiners(id,name) VALUES(4,'Carabiner-4');
-INSERT INTO carabiners(id,name) VALUES(5,'Carabiner-5');
-INSERT INTO carabiners(id,name) VALUES(6,'Carabiner-6');
-INSERT INTO carabiners(id,name) VALUES(7,'Carabiner-7');
-INSERT INTO carabiners(id,name) VALUES(8,'Carabiner-8');
-
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (4, 'player1', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player1@email.com', 600000002, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (5, 'player2', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player2@email.com', 600000003, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (6, 'player3', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player3@email.com', 600000004, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (7, 'player4', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player4@email.com', 600000005, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (8, 'player5', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player5@email.com', 600000006, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (9, 'player6', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player6@email.com', 600000007, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (10, 'player7', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player7@email.com', 600000008, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (11, 'player8', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player8@email.com', 600000009, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (12, 'player9', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player9@email.com', 600000010, 2);
+INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (13, 'player10', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player10@email.com', 600000011, 2);
 
 
 
@@ -143,30 +131,31 @@ INSERT INTO holds(id, name, hold_color, is_there_a_player, is_target_hold, posit
 
 
 -- Twenty Ropes
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (1, 'Rope-1', 'RED', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (2, 'Rope-2', 'RED', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (3, 'Rope-3', 'RED', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (4, 'Rope-4', 'RED', 4.0, false);
+-- Twenty Ropes (length incrementado en 0.25 por decision de diseño para que se pueda escalar siempre)
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (1, 'Rope-1', 'RED', 1.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (2, 'Rope-2', 'RED', 2.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (3, 'Rope-3', 'RED', 3.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (4, 'Rope-4', 'RED', 4.25, 0);
 
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (5, 'Rope-5', 'ORANGE', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (6, 'Rope-6', 'ORANGE', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (7, 'Rope-7', 'ORANGE', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (8, 'Rope-8', 'ORANGE', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (5, 'Rope-5', 'ORANGE', 1.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (6, 'Rope-6', 'ORANGE', 2.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (7, 'Rope-7', 'ORANGE', 3.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (8, 'Rope-8', 'ORANGE', 4.25, 0);
 
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (9, 'Rope-9', 'GREEN', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (10, 'Rope-10', 'GREEN', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (11, 'Rope-11', 'GREEN', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (12, 'Rope-12', 'GREEN', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (9, 'Rope-9', 'GREEN', 1.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (10, 'Rope-10', 'GREEN', 2.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (11, 'Rope-11', 'GREEN', 3.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (12, 'Rope-12', 'GREEN', 4.25, 0);
 
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (13, 'Rope-13', 'BLUE', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (14, 'Rope-14', 'BLUE', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (15, 'Rope-15', 'BLUE', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (16, 'Rope-16', 'BLUE', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (13, 'Rope-13', 'BLUE', 1.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (14, 'Rope-14', 'BLUE', 2.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (15, 'Rope-15', 'BLUE', 3.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (16, 'Rope-16', 'BLUE', 4.25, 0);
 
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (17, 'Rope-17', 'PURPLE', 1.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (18, 'Rope-18', 'PURPLE', 2.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (19, 'Rope-19', 'PURPLE', 3.0, false);
-INSERT INTO ropes(id, name, rope_color, length, is_carabined) VALUES (20, 'Rope-20', 'PURPLE', 4.0, false);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (17, 'Rope-17', 'PURPLE', 1.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (18, 'Rope-18', 'PURPLE', 2.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (19, 'Rope-19', 'PURPLE', 3.25, 0);
+INSERT INTO ropes(id, name, rope_color, length, number_carabiners) VALUES (20, 'Rope-20', 'PURPLE', 4.25, 0);
 
 -- Twelve Stages
 -- Insertar los 12 Stages (solo id, name y level)

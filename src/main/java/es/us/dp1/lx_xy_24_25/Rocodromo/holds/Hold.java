@@ -2,7 +2,7 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.holds;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
-import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -48,9 +48,9 @@ public class Hold extends BaseEntity {
     @Column(name = "position_y")
     Double position_y;
 
-    // Modelo bidireccional con User
+    // Modelo bidireccional con Player
     @OneToOne(mappedBy = "currentHold")
-    private User occupiedBy;
+    private Player occupiedBy;
 
 
 

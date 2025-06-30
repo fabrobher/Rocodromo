@@ -6,6 +6,7 @@ import java.util.List;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.NamedEntity;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToMany;
@@ -40,6 +41,9 @@ public class Match extends NamedEntity{
     
     @ManyToOne
     User creator;
+
+    @ManyToMany
+    List<Player> players;
 
     
     
