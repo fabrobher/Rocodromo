@@ -2,7 +2,6 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.user;
 
 import java.util.List;
 
-import es.us.dp1.lx_xy_24_25.Rocodromo.carabiners.Carabiner;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
@@ -42,8 +41,7 @@ public class User extends BaseEntity {
 	@OneToMany
 	List<Rope> ropesInventory;
 
-	@OneToMany
-	List<Carabiner> carabiners;
+	Integer numbercarabiners;
 
 	@Valid
     @Enumerated(EnumType.STRING)
