@@ -19,6 +19,7 @@ public class HoldService {
         this.holdRepository = holdRepository;
     }
 
+    // GETS--------------------------------------------------------------------------------
     @Transactional(readOnly = true)
     public Iterable<Hold> getAllHolds()throws DataAccessException{
         return holdRepository.findAll();
@@ -30,7 +31,7 @@ public class HoldService {
         return h.isEmpty()?null:h.get();
     }
 
-    
+    // SAVE--------------------------------------------------------------------------------
     @Transactional
     public Hold save(Hold hold) throws DataAccessException {
         holdRepository.save(hold);
@@ -44,7 +45,7 @@ public class HoldService {
 		return save(toUpdate);
 	}
 
-
+    // FUNCTIONS--------------------------------------------------------------------------------
     @Transactional
     public Double distanceBetweenHold(Integer holdId1, Integer holdId2) throws DataAccessException {
 

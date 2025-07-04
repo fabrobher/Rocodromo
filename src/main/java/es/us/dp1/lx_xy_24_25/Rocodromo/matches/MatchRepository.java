@@ -17,5 +17,8 @@ public interface MatchRepository extends CrudRepository<Match,Integer> {
     @Query("SELECT m FROM Match m WHERE m.id =?1")
     Optional<Match> findMatchById(Integer id)throws DataAccessException;
 
+    @Query("SELECT c FROM Match c WHERE c.code =?1")
+    Match findByCode(String code);
+
 
 }

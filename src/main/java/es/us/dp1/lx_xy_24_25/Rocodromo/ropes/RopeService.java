@@ -22,6 +22,7 @@ public class RopeService {
     }
     
 
+    // GETS--------------------------------------------------------------------------------
     @Transactional(readOnly = true)
 	public Collection<Rope> findAll() {
 		return (List<Rope>) ropeRepository.findAll();
@@ -32,18 +33,18 @@ public class RopeService {
 		return ropeRepository.findByRopeId(id).orElseThrow(() -> new ResourceNotFoundException("Rope", "ID", id));
 	}
 
+     @Transactional(readOnly = true)
+    public List<Rope> findRopesByColor(Color ropeColor) {
+        return ropeRepository.findByRopeColor(ropeColor);
+    }
+
+    // SAVE--------------------------------------------------------------------------------
     @Transactional
     public Rope save(Rope r) {
         return ropeRepository.save(r);
     }
 
-    
-
-    @Transactional(readOnly = true)
-    public List<Rope> findRopesByColor(Color ropeColor) {
-        return ropeRepository.findByRopeColor(ropeColor);
-    }
-
+    // DELETE--------------------------------------------------------------------------------
     @Transactional
     public void delete(Integer id) {
         ropeRepository.deleteById(id);
