@@ -1,6 +1,8 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.sections;
 
 
+import org.jpatterns.gof.BuilderPattern;
+
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.stages.Stage;
 import jakarta.persistence.Entity;
@@ -16,6 +18,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "sections")
+@BuilderPattern.Product // Indica que esta clase es un producto del patrón de diseño Builder
 public class Section extends BaseEntity {
 
     @NotNull

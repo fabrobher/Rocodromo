@@ -2,6 +2,8 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.players;
 
 import java.util.List;
 
+import org.jpatterns.gof.BuilderPattern;
+
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
@@ -23,6 +25,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "players")
+@BuilderPattern.Product // Indica que esta clase es un producto del patrón de diseño Builder
 public class Player extends BaseEntity {
 
 	@Column(unique = true)
@@ -31,7 +34,7 @@ public class Player extends BaseEntity {
 	@OneToMany
 	List<Rope> ropesInventory;
 
-	Integer numbercarabiners;
+	Integer numberCarabiners;
 
 	@Valid
     @Enumerated(EnumType.STRING)
@@ -45,11 +48,16 @@ public class Player extends BaseEntity {
 
 	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hol
 	@NotNull
-	Boolean isSticked;
+	boolean isSticked;
 
 	// Se usa este atributo derivado para saber si el usuario tiene el inventario de cuerdas lleno
 	public boolean hasFullRopeInventory() {
     	return ropesInventory.size() == 3;
+	}
+
+	// Se usa este atributo derivado para saber si el jugador es su turno actual
+	public boolean isActive(){
+		return playerState == PlayerActions.CLIMBING || playerState == PlayerActions.PREPARING;
 	}
 
 	

@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardRepository;
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserRepository;
 import jakarta.validation.Valid;
 
 @Service
@@ -19,11 +21,14 @@ public class MatchService {
 
     private GameboardRepository gameboardRepository;
 
+    private UserRepository userRepository;
+
 
     @Autowired
-    public MatchService(MatchRepository matchRepository, GameboardRepository gameboardRepository){
+    public MatchService(MatchRepository matchRepository, GameboardRepository gameboardRepository,UserRepository userRepository) {
         this.matchRepository = matchRepository;
         this.gameboardRepository = gameboardRepository;
+        this.userRepository = userRepository;
     }
 
     // GETS--------------------------------------------------------------------------------
@@ -42,6 +47,11 @@ public class MatchService {
     public Match getMatchByCode(String code) {
         Match m = matchRepository.findByCode(code);
         return m;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> getMatchesByCreator(User creator) {
+        return matchRepository.findByCreator(creator);
     }
 
     // SAVE--------------------------------------------------------------------------------

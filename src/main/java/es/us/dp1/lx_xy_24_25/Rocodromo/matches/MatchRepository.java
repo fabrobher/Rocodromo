@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
+
 @Repository
 public interface MatchRepository extends CrudRepository<Match,Integer> {
     
@@ -19,6 +21,9 @@ public interface MatchRepository extends CrudRepository<Match,Integer> {
 
     @Query("SELECT c FROM Match c WHERE c.code =?1")
     Match findByCode(String code);
+
+    List<Match> findByCreator(User creator);
+
 
 
 }
