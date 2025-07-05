@@ -12,8 +12,6 @@ public interface StageBuilder {
 
     StageBuilder withName(String name);
     // StageBuilder withHolds(List<Hold> holds); Sef inicializan ya en el Concrete Stage
-    StageBuilder withBottomColors(List<Color> bottomColors);
-    StageBuilder withTopColors(List<Color> topColors);
     StageBuilder withLevel(Integer level);
     Stage build();
     

@@ -16,98 +16,111 @@ public class Stage2Builder extends AbstractStageBuilder {
     public Stage build() {
         Stage stage = new Stage();
         stage.setName(name);
-        stage.setBottomColors(bottomColors);
-        stage.setTopColors(topColors);
         stage.setLevel(level);
+        initializeColors(stage); 
         initializeHoldsStage2(stage);
         return stage;
     }
 
+    // Método para inicializar los colores automáticamente
+    private void initializeColors(Stage stage) {
+        // Inicializar bottomColors automáticamente
+        stage.setBottomColors(new ArrayList<>());
+        stage.getBottomColors().add(Color.ORANGE);
+        stage.getBottomColors().add(Color.PURPLE);
 
-    public void initializeHoldsStage2(Stage stage) {
-    if (stage.getHolds() == null) {
-        stage.setHolds(new ArrayList<>());
+        // Inicializar topColors automáticamente
+        stage.setTopColors(new ArrayList<>());
+        stage.getTopColors().add(Color.BLUE);
+        stage.getTopColors().add(Color.RED);
     }
 
-    // Stage 2
 
-    Hold hold1 = new ConcreteHoldBuilder()
-                            .withName("Stage-2-Hold-1")
-                            .withIsTargetHold(false)
-                            .withIsThereAPlayer(false)
-                            .withPositionX(1.0)
-                            .withPositionY(2.0)
-                            .withHoldColor(Color.ORANGE)
-                            .build();
+    // Método para inicializar los holds
+    public void initializeHoldsStage2(Stage stage) {
+        if (stage.getHolds() == null) {
+            stage.setHolds(new ArrayList<>());
+        }
 
-    stage.getHolds().add(hold1);
+        // Stage 2
 
-    Hold hold2 = new ConcreteHoldBuilder()
-                            .withName("Stage-2-Hold-2")
-                            .withIsTargetHold(false)
-                            .withIsThereAPlayer(false)
-                            .withPositionX(2.0)
-                            .withPositionY(2.0)
-                            .withHoldColor(Color.ORANGE)
-                            .build();
+        Hold hold1 = new ConcreteHoldBuilder()
+                                .withName("Stage-2-Hold-1")
+                                .withIsTargetHold(false)
+                                .withIsThereAPlayer(false)
+                                .withPositionX(1.0)
+                                .withPositionY(2.0)
+                                .withHoldColor(Color.ORANGE)
+                                .build();
 
-    stage.getHolds().add(hold2);
+        stage.getHolds().add(hold1);
 
-    Hold hold3 = new ConcreteHoldBuilder()
-                            .withName("Stage-2-Hold-3")
-                            .withIsTargetHold(false)
-                            .withIsThereAPlayer(false)
-                            .withPositionX(3.0)
-                            .withPositionY(2.0)
-                            .withHoldColor(Color.PURPLE)
-                            .build();
+        Hold hold2 = new ConcreteHoldBuilder()
+                                .withName("Stage-2-Hold-2")
+                                .withIsTargetHold(false)
+                                .withIsThereAPlayer(false)
+                                .withPositionX(2.0)
+                                .withPositionY(2.0)
+                                .withHoldColor(Color.ORANGE)
+                                .build();
 
-    stage.getHolds().add(hold3);
+        stage.getHolds().add(hold2);
 
-    Hold hold4 = new ConcreteHoldBuilder()
-                            .withName("Stage-2-Hold-4")
-                            .withIsTargetHold(false)
-                            .withIsThereAPlayer(false)
-                            .withPositionX(4.0)
-                            .withPositionY(2.0)
-                            .withHoldColor(Color.BLUE)
-                            .build();
+        Hold hold3 = new ConcreteHoldBuilder()
+                                .withName("Stage-2-Hold-3")
+                                .withIsTargetHold(false)
+                                .withIsThereAPlayer(false)
+                                .withPositionX(3.0)
+                                .withPositionY(2.0)
+                                .withHoldColor(Color.PURPLE)
+                                .build();
 
-    stage.getHolds().add(hold4);
+        stage.getHolds().add(hold3);
 
-    Hold hold5 = new ConcreteHoldBuilder()
-                            .withName("Stage-2-Hold-5")
-                            .withIsTargetHold(false)
-                            .withIsThereAPlayer(false)
-                            .withPositionX(5.0)
-                            .withPositionY(2.0)
-                            .withHoldColor(Color.PURPLE)
-                            .build();
+        Hold hold4 = new ConcreteHoldBuilder()
+                                .withName("Stage-2-Hold-4")
+                                .withIsTargetHold(false)
+                                .withIsThereAPlayer(false)
+                                .withPositionX(4.0)
+                                .withPositionY(2.0)
+                                .withHoldColor(Color.BLUE)
+                                .build();
 
-    stage.getHolds().add(hold5);
+        stage.getHolds().add(hold4);
 
-    Hold hold6 = new ConcreteHoldBuilder()
-                            .withName("Stage-2-Hold-6")
-                            .withIsTargetHold(false)
-                            .withIsThereAPlayer(false)
-                            .withPositionX(6.0)
-                            .withPositionY(2.0)
-                            .withHoldColor(Color.RED)
-                            .build();
+        Hold hold5 = new ConcreteHoldBuilder()
+                                .withName("Stage-2-Hold-5")
+                                .withIsTargetHold(false)
+                                .withIsThereAPlayer(false)
+                                .withPositionX(5.0)
+                                .withPositionY(2.0)
+                                .withHoldColor(Color.PURPLE)
+                                .build();
 
-    stage.getHolds().add(hold6);
+        stage.getHolds().add(hold5);
 
-    Hold hold7 = new ConcreteHoldBuilder()
-                            .withName("Stage-2-Hold-7")
-                            .withIsTargetHold(false)
-                            .withIsThereAPlayer(false)
-                            .withPositionX(7.0)
-                            .withPositionY(2.0)
-                            .withHoldColor(Color.BLUE)
-                            .build();
+        Hold hold6 = new ConcreteHoldBuilder()
+                                .withName("Stage-2-Hold-6")
+                                .withIsTargetHold(false)
+                                .withIsThereAPlayer(false)
+                                .withPositionX(6.0)
+                                .withPositionY(2.0)
+                                .withHoldColor(Color.RED)
+                                .build();
 
-    stage.getHolds().add(hold7);
-}
+        stage.getHolds().add(hold6);
+
+        Hold hold7 = new ConcreteHoldBuilder()
+                                .withName("Stage-2-Hold-7")
+                                .withIsTargetHold(false)
+                                .withIsThereAPlayer(false)
+                                .withPositionX(7.0)
+                                .withPositionY(2.0)
+                                .withHoldColor(Color.BLUE)
+                                .build();
+
+        stage.getHolds().add(hold7);
+    }
 
 
 

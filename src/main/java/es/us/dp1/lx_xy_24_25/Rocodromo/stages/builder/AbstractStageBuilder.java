@@ -8,8 +8,6 @@ public abstract class AbstractStageBuilder implements StageBuilder {
 
     protected String name;
     // protected List<Hold> holds; // Sef inicializan ya en el Concrete Stage
-    protected List<Color> bottomColors;
-    protected List<Color> topColors;
     protected Integer level;
 
     @Override
@@ -18,17 +16,6 @@ public abstract class AbstractStageBuilder implements StageBuilder {
         return this;
     }
 
-    @Override
-    public StageBuilder withBottomColors(List<Color> bottomColors) {
-        this.bottomColors = bottomColors;
-        return this;
-    }
-
-    @Override
-    public StageBuilder withTopColors(List<Color> topColors) {
-        this.topColors = topColors;
-        return this;
-    }
 
     @Override
     public StageBuilder withLevel(Integer level) {

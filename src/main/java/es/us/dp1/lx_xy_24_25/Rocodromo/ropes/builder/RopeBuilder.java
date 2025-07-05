@@ -10,7 +10,6 @@ public interface RopeBuilder {
     RopeBuilder withName(String name);
     RopeBuilder withColor(Color ropeColor);
     RopeBuilder withLength(Double length);
-    RopeBuilder withNumberCarabiners(Integer numberCarabiners);
     Rope build();
 
     

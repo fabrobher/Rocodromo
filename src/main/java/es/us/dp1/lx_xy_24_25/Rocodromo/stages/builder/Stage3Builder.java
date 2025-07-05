@@ -16,11 +16,24 @@ public class Stage3Builder extends AbstractStageBuilder {
     public Stage build() {
         Stage stage = new Stage();
         stage.setName(name);
-        stage.setBottomColors(bottomColors);
-        stage.setTopColors(topColors);
         stage.setLevel(level);
+        initializeColors(stage); 
         initializeHoldsStage3(stage);
         return stage;
+    }
+
+    // Método para inicializar los colores automáticamente
+    private void initializeColors(Stage stage) {
+        // Inicializar bottomColors automáticamente
+        stage.setBottomColors(new ArrayList<>());
+        stage.getBottomColors().add(Color.GREEN);
+        stage.getBottomColors().add(Color.PURPLE);
+
+        // Inicializar topColors automáticamente
+        stage.setTopColors(new ArrayList<>());
+        stage.getTopColors().add(Color.ORANGE);
+        stage.getTopColors().add(Color.RED);
+        stage.getTopColors().add(Color.BLUE);
     }
 
     public void initializeHoldsStage3(Stage stage) {

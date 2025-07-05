@@ -13,7 +13,7 @@ public class ConcreteRopeBuilder extends AbstractRopeBuilder {
         rope.setName(name);
         rope.setRopeColor(ropeColor);
         rope.setLength(length);
-        rope.setNumberCarabiners(numberCarabiners);
+        rope.setNumberCarabiners(0);
         return rope;
     }
 
