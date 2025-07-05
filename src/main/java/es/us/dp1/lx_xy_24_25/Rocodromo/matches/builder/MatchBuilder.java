@@ -4,8 +4,7 @@ import java.time.LocalDateTime;
 
 import org.jpatterns.gof.BuilderPattern;
 
-import com.fasterxml.jackson.databind.deser.DataFormatReaders.Match;
-
+import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 
 @BuilderPattern.Builder

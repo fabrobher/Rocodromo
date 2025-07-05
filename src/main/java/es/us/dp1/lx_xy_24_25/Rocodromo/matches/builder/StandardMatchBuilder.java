@@ -2,6 +2,8 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 import org.jpatterns.gof.BuilderPattern;
 
@@ -14,6 +16,19 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.players.builder.ConcretePlayerBuilder;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.builder.ConcreteRopeBuilder;
 import es.us.dp1.lx_xy_24_25.Rocodromo.sections.Section;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.Stage;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage10Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage11Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage12Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage1Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage2Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage3Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage4Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage5Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage6Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage7Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage8Builder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.builder.Stage9Builder;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 
 @BuilderPattern.ConcreteBuilder(participants = {Match.class})
@@ -38,12 +53,18 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
     public void initializeMatch(Match match) {
         // Create a new ChessBoard for the match
         Gameboard gameBoard = new Gameboard();
+
         //Initialize the player creator
         initializePlayers(match.getCreator(), match);
         // Initialize the ropes on the gameboard
         initializeRopes(gameBoard);
+        // Initialize the sections on the gameboard
+        initializeSections(gameBoard);
+
+
         // Associate the ChessBoard with the match
         match.setGameboard(gameBoard);
+        
         // Set the start time for the match; this could be the current time or the provided time
         if(startDate!=null)
             match.setStartDate(startDate);
@@ -150,19 +171,81 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
 
     }
 
-
     public void initializeSections(Gameboard gameboard) {
-        if(gameboard.getSections()==null)
-            gameboard.setSections(new ArrayList<Section>());
-        else    gameboard.getSections().clear();
+        boolean isValid = false;  // Controlar que las secciones sean válidas
 
-        
+        // Bucle que intentará crear las secciones hasta que no haya colores repetidos
+        while (!isValid) {
+            // Inicializar la lista de secciones
+            if (gameboard.getSections() == null) {
+                gameboard.setSections(new ArrayList<Section>());
+            } else {
+                gameboard.getSections().clear();  // Limpiar las secciones existentes
+            }
 
-        if (gameboard.getSections().size() < 3) {
-            throw new IllegalStateException("El gameboard debe tener al menos 3 secciones, pero tiene " + gameboard.getSections().size());
+            // Lista de 12 stages disponibles
+            List<Stage> stageBuilders = new ArrayList<>();
+            stageBuilders.add(new Stage1Builder().withName("Stage1").build());
+            stageBuilders.add(new Stage2Builder().withName("Stage2").build());
+            stageBuilders.add(new Stage3Builder().withName("Stage3").build());
+            stageBuilders.add(new Stage4Builder().withName("Stage4").build());
+            stageBuilders.add(new Stage5Builder().withName("Stage5").build());
+            stageBuilders.add(new Stage6Builder().withName("Stage6").build());
+            stageBuilders.add(new Stage7Builder().withName("Stage7").build());
+            stageBuilders.add(new Stage8Builder().withName("Stage8").build());
+            stageBuilders.add(new Stage9Builder().withName("Stage9").build());
+            stageBuilders.add(new Stage10Builder().withName("Stage10").build());
+            stageBuilders.add(new Stage11Builder().withName("Stage11").build());
+            stageBuilders.add(new Stage12Builder().withName("Stage12").build());
+
+            Random random = new Random();
+
+            // Crear 3 secciones con Stages aleatorios
+            for (int i = 0; i < 3; i++) {
+                Section section = new Section();
+                section.setLevel(i + 1);  // Establecemos el nivel de la sección
+
+                // Elegir un Stage aleatorio de la lista de stages
+                int randomStageIndex = random.nextInt(stageBuilders.size());  // Elegir aleatoriamente un índice entre 0 y 11
+                Stage stage = stageBuilders.get(randomStageIndex);  // Obtener el Stage aleatorio
+                stageBuilders.remove(randomStageIndex);  // Eliminar el Stage seleccionado para evitar duplicados
+
+                section.setStageLeft(stage);  // Asignar el Stage izquierdo
+                section.setStageRight(stage);  // Asignar el Stage derecho
+
+                gameboard.getSections().add(section);  // Añadir la sección al gameboard
+            }
+
+            // Verificar que el número de secciones sea al menos 3
+            if (gameboard.getSections().size() < 3) {
+                continue;  // Si no hay al menos 3 secciones, intentamos de nuevo
+            }
+
+            // Validar que no haya colores repetidos entre las secciones consecutivas
+            isValid = validateColorsBetweenSections(gameboard);  // Si es válido, isValid se convierte en true
+        }
+    }
+
+    // Validación de colores entre secciones consecutivas
+    private boolean validateColorsBetweenSections(Gameboard gameboard) {
+        List<Section> sections = gameboard.getSections();
+
+        for (int i = 0; i < sections.size() - 1; i++) {
+            Section currentSection = sections.get(i);
+            Section nextSection = sections.get(i + 1);
+
+            // Comprobar si los colores de topColors de la sección actual coinciden con bottomColors de la siguiente
+            if (currentSection.getStageLeft().getTopColors().stream().anyMatch(nextSection.getStageLeft().getBottomColors()::contains)) {
+                return false;  // Hay una coincidencia de colores entre el nivel actual y el siguiente
+            }
+
+            // Comprobar si los colores de bottomColors de la sección actual coinciden con topColors de la siguiente
+            if (currentSection.getStageLeft().getBottomColors().stream().anyMatch(nextSection.getStageLeft().getTopColors()::contains)) {
+                return false;  // Hay una coincidencia de colores entre el nivel actual y el siguiente
+            }
         }
 
-
+        return true;  // No hay coincidencias de colores, es válido
     }
 
 
