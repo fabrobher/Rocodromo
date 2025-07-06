@@ -1,5 +1,7 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.ropes;
 
+import org.jpatterns.gof.BuilderPattern;
+
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
 import jakarta.persistence.Column;
@@ -20,6 +22,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "ropes")
+@BuilderPattern.Product // Indica que esta clase es un producto del patrón de diseño Builder
 public class Rope extends BaseEntity{
 
     @NotNull

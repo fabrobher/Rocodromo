@@ -2,6 +2,8 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.stages;
 
 import java.util.List;
 
+import org.jpatterns.gof.BuilderPattern;
+
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
@@ -27,6 +29,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "stages")
+@BuilderPattern.Product // Indica que esta clase es un producto del patrón de diseño Builder
+
 public class Stage extends BaseEntity{
 
     @NotNull

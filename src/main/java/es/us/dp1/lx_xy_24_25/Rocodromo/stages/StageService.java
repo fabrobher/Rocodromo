@@ -24,7 +24,7 @@ public class StageService {
         this.holdRepository = holdRepository;
     }
 
-
+    // GETS--------------------------------------------------------------------------------
     @Transactional(readOnly = true)
     public List<Stage> getAllStages() {
         return stageRepository.findAll();
@@ -41,7 +41,7 @@ public class StageService {
         return stageRepository.findAllStagesByLevel(level);
     }
 
-
+    // SAVE--------------------------------------------------------------------------------
     @Transactional
     public Stage save(Stage s) {
         return stageRepository.save(s);
