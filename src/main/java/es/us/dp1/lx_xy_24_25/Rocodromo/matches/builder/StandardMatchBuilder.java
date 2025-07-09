@@ -34,7 +34,6 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 @BuilderPattern.ConcreteBuilder(participants = {Match.class})
 public class StandardMatchBuilder extends AbstractMatchBuilder{
 
-
     @Override
     public Match build() {
         Match match = new Match();
@@ -43,6 +42,12 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         match.setCode(code);
         match.setStartDate(startDate);
         match.setIsPublic(isPublic);
+
+        if (name == null || name.isBlank()) throw new IllegalStateException("Match name is required");
+        if (code == null || code.isBlank()) throw new IllegalStateException("Match code is required");
+        if (creator == null) throw new IllegalStateException("Match creator is required");
+        if (isPublic == null) throw new IllegalStateException("Match visibility is required");
+
         initializeMatch(match);
         return match;
     }
@@ -60,9 +65,7 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         initializeRopes(gameBoard);
         // Initialize the sections on the gameboard
         initializeSections(gameBoard);
-
-
-        // Associate the ChessBoard with the match
+        // Associate the GameBoard with the match
         match.setGameboard(gameBoard);
         
         // Set the start time for the match; this could be the current time or the provided time
@@ -116,52 +119,60 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
             Rope greenRope = new ConcreteRopeBuilder()
                                     .withName("Green Rope " + (i + 1))
                                     .withColor(Color.GREEN)
-                                    .withLength(i+1.5) 
+                                    .withLength(i+1.5)
+                                    .withNumberCarabiners(0)
                                     .build();
             gameboard.getRopes().add(greenRope);
         }
         
         // Ropes Purple
         for(int i= 0; i<4 ; i++){
-            Rope greenRope = new ConcreteRopeBuilder()
+            Rope purpleRope = new ConcreteRopeBuilder()
                                     .withName("Purple Rope " + (i + 1))
                                     .withColor(Color.PURPLE)
-                                    .withLength(i+1.5) 
+                                    .withLength(i+1.5)
+                                    .withNumberCarabiners(0)
                                     .build();
-            gameboard.getRopes().add(greenRope);
+            
+            gameboard.getRopes().add(purpleRope);
         }
         
         // Red Purple
 
         for(int i= 0; i<4 ; i++){
-            Rope greenRope = new ConcreteRopeBuilder()
+            Rope redRope = new ConcreteRopeBuilder()
                                     .withName("Red Rope " + (i + 1))
                                     .withColor(Color.RED)
-                                    .withLength(i+1.5) 
+                                    .withLength(i+1.5)
+                                    .withNumberCarabiners(0)
                                     .build();
-            gameboard.getRopes().add(greenRope);
+                                    
+            gameboard.getRopes().add(redRope);
         }
 
         // Orange Purple
 
         for(int i= 0; i<4 ; i++){
-            Rope greenRope = new ConcreteRopeBuilder()
+            Rope orangeRope = new ConcreteRopeBuilder()
                                     .withName("Orange Rope " + (i + 1))
                                     .withColor(Color.ORANGE)
-                                    .withLength(i+1.5) 
+                                    .withLength(i+1.5)
+                                    .withNumberCarabiners(0)
                                     .build();
-            gameboard.getRopes().add(greenRope);
+            gameboard.getRopes().add(orangeRope);
         }
 
         // Blue Purple
 
         for(int i= 0; i<4 ; i++){
-            Rope greenRope = new ConcreteRopeBuilder()
+            Rope blueRope = new ConcreteRopeBuilder()
                                     .withName("Blue Rope " + (i + 1))
                                     .withColor(Color.BLUE)
                                     .withLength(i+1.5) 
+                                    .withNumberCarabiners(0)
                                     .build();
-            gameboard.getRopes().add(greenRope);
+
+            gameboard.getRopes().add(blueRope);
         }
 
         // Validación: Comprobar si hay 20 cuerdas
@@ -205,13 +216,19 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                 Section section = new Section();
                 section.setLevel(i + 1);  // Establecemos el nivel de la sección
 
-                // Elegir un Stage aleatorio de la lista de stages
-                int randomStageIndex = random.nextInt(stageBuilders.size());  // Elegir aleatoriamente un índice entre 0 y 11
-                Stage stage = stageBuilders.get(randomStageIndex);  // Obtener el Stage aleatorio
-                stageBuilders.remove(randomStageIndex);  // Eliminar el Stage seleccionado para evitar duplicados
+                // Elegir dos Stages aleatorios diferentes de la lista
+                int randomStageIndex1 = random.nextInt(stageBuilders.size());  // Índice aleatorio para el Stage izquierdo
+                Stage stageLeft = stageBuilders.remove(randomStageIndex1);  // Obtener y eliminar el Stage
 
-                section.setStageLeft(stage);  // Asignar el Stage izquierdo
-                section.setStageRight(stage);  // Asignar el Stage derecho
+                int randomStageIndex2 = random.nextInt(stageBuilders.size());  // Índice aleatorio para el Stage derecho
+                Stage stageRight = stageBuilders.remove(randomStageIndex2);  // Obtener y eliminar el segundo Stage
+
+                // Asignar el nivel de la sección a ambos Stages
+                stageLeft.setLevel(section.getLevel());
+                stageRight.setLevel(section.getLevel());
+
+                section.setStageLeft(stageLeft);  // Asignar el Stage izquierdo
+                section.setStageRight(stageRight);  // Asignar el Stage derecho
 
                 gameboard.getSections().add(section);  // Añadir la sección al gameboard
             }
@@ -226,27 +243,36 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         }
     }
 
+
     // Validación de colores entre secciones consecutivas
     private boolean validateColorsBetweenSections(Gameboard gameboard) {
         List<Section> sections = gameboard.getSections();
 
         for (int i = 0; i < sections.size() - 1; i++) {
-            Section currentSection = sections.get(i);
-            Section nextSection = sections.get(i + 1);
+            Section current = sections.get(i);
+            Section next = sections.get(i + 1);
 
-            // Comprobar si los colores de topColors de la sección actual coinciden con bottomColors de la siguiente
-            if (currentSection.getStageLeft().getTopColors().stream().anyMatch(nextSection.getStageLeft().getBottomColors()::contains)) {
-                return false;  // Hay una coincidencia de colores entre el nivel actual y el siguiente
+            // Comprobar si los colores de topColors de la sección actual coinciden con bottomColors de la siguiente (StageLeft)
+            // o si los bottomColors de la actual coinciden con los topColors de la siguiente
+            if (hasColorConflict(current.getStageLeft(), next.getStageLeft())) {
+                return false;  // Hay una coincidencia de colores entre el nivel actual y el siguiente en el StageLeft
             }
 
-            // Comprobar si los colores de bottomColors de la sección actual coinciden con topColors de la siguiente
-            if (currentSection.getStageLeft().getBottomColors().stream().anyMatch(nextSection.getStageLeft().getTopColors()::contains)) {
-                return false;  // Hay una coincidencia de colores entre el nivel actual y el siguiente
+            // Comprobar si los colores de topColors de la sección actual coinciden con bottomColors de la siguiente (StageRight)
+            // o si los bottomColors de la actual coinciden con los topColors de la siguiente
+            if (hasColorConflict(current.getStageRight(), next.getStageRight())) {
+                return false;  // Hay una coincidencia de colores entre el nivel actual y el siguiente en el StageRight
             }
         }
 
         return true;  // No hay coincidencias de colores, es válido
     }
+
+    private boolean hasColorConflict(Stage current, Stage next) {
+        return current.getTopColors().stream().anyMatch(next.getBottomColors()::contains)
+            || current.getBottomColors().stream().anyMatch(next.getTopColors()::contains);
+    }
+
 
 
     

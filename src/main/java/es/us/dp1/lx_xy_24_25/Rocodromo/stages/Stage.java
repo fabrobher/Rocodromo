@@ -7,6 +7,7 @@ import org.jpatterns.gof.BuilderPattern;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -14,6 +15,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
@@ -39,7 +41,12 @@ public class Stage extends BaseEntity{
     String name;
 
     @NotNull
-    @OneToMany
+    @OneToMany(cascade = CascadeType.PERSIST)
+    @JoinTable(
+        name = "stages_holds",
+        joinColumns = @JoinColumn(name = "stage_id"),
+        inverseJoinColumns = @JoinColumn(name = "holds_id")
+    )
     List<Hold> holds;
 
     @ElementCollection(targetClass = Color.class)

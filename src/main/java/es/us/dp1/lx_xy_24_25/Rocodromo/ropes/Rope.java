@@ -36,7 +36,7 @@ public class Rope extends BaseEntity{
 
     @NotNull
     @DecimalMin("1.0")
-    @DecimalMax("4.0")
+    @DecimalMax("5.5")
     Double length;
 
     @NotNull

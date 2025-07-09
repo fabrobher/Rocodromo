@@ -8,7 +8,7 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
-import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -28,10 +28,9 @@ import lombok.Setter;
 @BuilderPattern.Product // Indica que esta clase es un producto del patrón de diseño Builder
 public class Player extends BaseEntity {
 
-	@Column(unique = true)
 	String username;
 
-	@OneToMany
+	@OneToMany(cascade = CascadeType.PERSIST) // Al guardar un Player, también se guarden automáticamente las cuerdas asociadas.
 	List<Rope> ropesInventory;
 
 	Integer numberCarabiners;
@@ -41,7 +40,7 @@ public class Player extends BaseEntity {
     PlayerActions playerState;
 
 	// Modelo bidireccional con Hold
-	@OneToOne
+	@OneToOne(cascade = CascadeType.PERSIST)
 	@JoinColumn(name = "current_hold", unique = true)
 	private Hold currentHold;
 

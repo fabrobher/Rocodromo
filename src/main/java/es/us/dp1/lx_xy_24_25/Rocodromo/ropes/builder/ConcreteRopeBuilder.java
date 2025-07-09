@@ -13,7 +13,12 @@ public class ConcreteRopeBuilder extends AbstractRopeBuilder {
         rope.setName(name);
         rope.setRopeColor(ropeColor);
         rope.setLength(length);
-        rope.setNumberCarabiners(0);
+
+        // Establecer número de mosquetones por defecto si no se indicó
+        if (numberCarabiners == null) {
+            numberCarabiners = 0; // Valor por defecto
+        }
+        rope.setNumberCarabiners(numberCarabiners);
         return rope;
     }
 

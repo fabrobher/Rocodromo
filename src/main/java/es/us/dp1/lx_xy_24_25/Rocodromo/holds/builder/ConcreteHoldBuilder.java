@@ -13,7 +13,7 @@ public class ConcreteHoldBuilder extends AbstractHoldBuilder {
         hold.setName(name);
         hold.setHoldColor(holdColor);
         hold.setIsThereAPlayer(isThereAPlayer);
-        hold.setIsTargetHold(isTargetHold);
+        hold.setIsTargetHold(false);
         hold.setPosition_x(positionX);
         hold.setPosition_y(positionY);
         hold.setOccupiedBy(occupiedBy);

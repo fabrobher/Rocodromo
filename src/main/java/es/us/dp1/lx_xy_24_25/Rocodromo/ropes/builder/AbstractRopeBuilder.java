@@ -7,6 +7,7 @@ public abstract class AbstractRopeBuilder implements RopeBuilder{
     protected String name;
     protected Color ropeColor;
     protected Double length;
+    protected Integer numberCarabiners;
 
     @Override
     public RopeBuilder withName(String name) {
@@ -23,6 +24,11 @@ public abstract class AbstractRopeBuilder implements RopeBuilder{
     @Override
     public RopeBuilder withLength(Double length) {
         this.length = length;
+        return this;
+    }
+
+     public RopeBuilder withNumberCarabiners(Integer numberCarabiners) {
+        this.numberCarabiners = numberCarabiners;
         return this;
     }
 

@@ -4,19 +4,23 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/matches")
@@ -61,18 +65,17 @@ public class MatchController {
 
 
 
-    @PostMapping
-    public ResponseEntity<Match> createMatch(@RequestParam(name="cloneMatch", required=false) Integer cloneMatchId) {
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch(@RequestBody @Valid Match match) {
         
         User user=userService.findCurrentUser();
         if(user==null)
             throw new BadCredentialsException("We could not find the current user");
-        Match match=null;
-        if(cloneMatchId!=null)   // We create a match for the user as a copy or the match with the given ID   
-            match=matchService.cloneMatch(getMatch(cloneMatchId),user); 
-        else                               // We create a new match for the user
-            match= matchService.initializeMatch(user);                
-        return ResponseEntity.ok(match);
+        
+        match= matchService.initializeMatch(user, match.getName(), match.getCode(), match.getIsPublic());
+
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
     }
 
 

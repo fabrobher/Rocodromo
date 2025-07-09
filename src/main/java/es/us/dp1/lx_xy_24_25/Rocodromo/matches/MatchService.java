@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.MatchType;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder.MatchBuilderDirector;
+import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.RopeRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserRepository;
 import jakarta.validation.Valid;
@@ -28,15 +29,19 @@ public class MatchService {
 
     private UserRepository userRepository;
 
+    private RopeRepository ropeRepository;
+
     
 
 
     @Autowired
-    public MatchService(MatchRepository matchRepository,MatchBuilderDirector builder, GameboardRepository gameboardRepository,UserRepository userRepository) {
+    public MatchService(MatchRepository matchRepository,MatchBuilderDirector builder, GameboardRepository gameboardRepository,UserRepository userRepository,
+    RopeRepository ropeRepository) {
         this.matchRepository = matchRepository;
         this.builder = builder;
         this.gameboardRepository = gameboardRepository;
         this.userRepository = userRepository;
+        this.ropeRepository = ropeRepository ;
     }
 
     // GETS--------------------------------------------------------------------------------
@@ -83,19 +88,24 @@ public class MatchService {
 
     // CREATE--------------------------------------------------------------------------------
    @Transactional
-    public Match initializeMatch(User user) {
+    public Match initializeMatch(User user, String name, String code, Boolean isPublic) {
         
         Match result = builder.ofType(MatchType.Standard)
-                                    .withCreator(user)                                    
+                                    .withCreator(user)
+                                    .withName(name)
+                                    .withCode(code)
+                                    .withPublic(isPublic)                                  
                                     .build();
         result=save(result);
         return result;
     }
 
+    /* 
     @Transactional
     public Match cloneMatch(Match match, User user) {        
         return initializeMatch(user);
     }
+    */
 
 
 
