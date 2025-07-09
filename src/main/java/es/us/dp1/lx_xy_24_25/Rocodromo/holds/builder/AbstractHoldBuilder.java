@@ -30,13 +30,7 @@ public abstract class AbstractHoldBuilder implements HoldBuilder {
         this.isThereAPlayer = isThereAPlayer;
         return this;
     }
-
-    @Override
-    public HoldBuilder withIsTargetHold(Boolean isTargetHold) {
-        this.isTargetHold = isTargetHold;
-        return this;
-    }
-
+    
     @Override
     public HoldBuilder withPositionX(Double positionX) {
         this.positionX = positionX;

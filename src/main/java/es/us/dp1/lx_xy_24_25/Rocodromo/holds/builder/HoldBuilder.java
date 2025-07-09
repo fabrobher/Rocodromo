@@ -11,7 +11,6 @@ public interface HoldBuilder {
     HoldBuilder withName(String name);
     HoldBuilder withHoldColor(Color holdColor);
     HoldBuilder withIsThereAPlayer( Boolean isThereAPlayer);
-    HoldBuilder withIsTargetHold(Boolean isTargetHold);
     HoldBuilder withPositionX(Double positionX);
     HoldBuilder withPositionY(Double positionY);
     HoldBuilder withOccupiedBy(Player occupiedBy);

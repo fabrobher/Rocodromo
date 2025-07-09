@@ -1,0 +1,24 @@
+.transparent-table {
+    background-color: white;
+  }
+
+.eye-button {
+  background-color: red; /* Color rojo */
+  border: none; /* Sin borde */
+  border-radius: 50%; /* Forma circular */
+  width: 50px; /* Tamaño del botón */
+  height: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+  
+.eye-button i {
+  color: white; /* Ojo blanco */
+  font-size: 24px; /* Tamaño del icono */
+}
+  
+.eye-button:hover {
+  background-color: darkred; /* Cambio de color al pasar el ratón */
+}

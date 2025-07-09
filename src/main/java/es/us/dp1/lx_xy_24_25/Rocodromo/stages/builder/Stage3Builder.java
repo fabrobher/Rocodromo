@@ -45,7 +45,6 @@ public class Stage3Builder extends AbstractStageBuilder {
 
         Hold hold1 = new ConcreteHoldBuilder()
                                 .withName("Stage-3-Hold-1")
-                                .withIsTargetHold(false)
                                 .withIsThereAPlayer(false)
                                 .withPositionX(1.0)
                                 .withPositionY(3.0)
@@ -56,7 +55,6 @@ public class Stage3Builder extends AbstractStageBuilder {
 
         Hold hold2 = new ConcreteHoldBuilder()
                                 .withName("Stage-3-Hold-2")
-                                .withIsTargetHold(false)
                                 .withIsThereAPlayer(false)
                                 .withPositionX(2.0)
                                 .withPositionY(3.0)
@@ -67,7 +65,6 @@ public class Stage3Builder extends AbstractStageBuilder {
 
         Hold hold3 = new ConcreteHoldBuilder()
                                 .withName("Stage-3-Hold-3")
-                                .withIsTargetHold(false)
                                 .withIsThereAPlayer(false)
                                 .withPositionX(3.0)
                                 .withPositionY(3.0)
@@ -78,7 +75,6 @@ public class Stage3Builder extends AbstractStageBuilder {
 
         Hold hold4 = new ConcreteHoldBuilder()
                                 .withName("Stage-3-Hold-4")
-                                .withIsTargetHold(false)
                                 .withIsThereAPlayer(false)
                                 .withPositionX(4.0)
                                 .withPositionY(3.0)
@@ -89,7 +85,6 @@ public class Stage3Builder extends AbstractStageBuilder {
 
         Hold hold5 = new ConcreteHoldBuilder()
                                 .withName("Stage-3-Hold-5")
-                                .withIsTargetHold(false)
                                 .withIsThereAPlayer(false)
                                 .withPositionX(5.0)
                                 .withPositionY(3.0)
@@ -100,7 +95,6 @@ public class Stage3Builder extends AbstractStageBuilder {
 
         Hold hold6 = new ConcreteHoldBuilder()
                                 .withName("Stage-3-Hold-6")
-                                .withIsTargetHold(false)
                                 .withIsThereAPlayer(false)
                                 .withPositionX(6.0)
                                 .withPositionY(3.0)
@@ -111,7 +105,6 @@ public class Stage3Builder extends AbstractStageBuilder {
 
         Hold hold7 = new ConcreteHoldBuilder()
                                 .withName("Stage-3-Hold-7")
-                                .withIsTargetHold(false)
                                 .withIsThereAPlayer(false)
                                 .withPositionX(7.0)
                                 .withPositionY(3.0)

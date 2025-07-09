@@ -1,19 +1,20 @@
-import React from "react";
-import { Route, Routes } from "react-router-dom";
 import jwt_decode from "jwt-decode";
 import { ErrorBoundary } from "react-error-boundary";
+import { Route, Routes } from "react-router-dom";
+import UserEditAdmin from "./admin/users/UserEditAdmin";
+import UserListAdmin from "./admin/users/UserListAdmin";
 import AppNavbar from "./AppNavbar";
-import Home from "./home";
-import PrivateRoute from "./privateRoute";
-import Register from "./auth/register";
 import Login from "./auth/login";
 import Logout from "./auth/logout";
-import PlanList from "./public/plan";
-import tokenService from "./services/token.service";
-import UserListAdmin from "./admin/users/UserListAdmin";
-import UserEditAdmin from "./admin/users/UserEditAdmin";
-import SwaggerDocs from "./public/swagger";
+import Register from "./auth/register";
+import Home from "./home";
 import CurrentUser from "./home/currentuser";
+import CreateMatch from "./match/CreateMatch";
+import MatchListing from "./match/MatchListing";
+import PrivateRoute from "./privateRoute";
+import PlanList from "./public/plan";
+import SwaggerDocs from "./public/swagger";
+import tokenService from "./services/token.service";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -37,7 +38,7 @@ function App() {
   }
 
   let adminRoutes = <></>;
-  let ownerRoutes = <></>;
+  let playerRoutes = <></>;
   let userRoutes = <></>;
   let vetRoutes = <></>;
   let publicRoutes = <></>;
@@ -47,13 +48,16 @@ function App() {
       adminRoutes = (
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
-          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />          
+          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
+          <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
         </>)
     }
     if (role === "PLAYER") {
-      ownerRoutes = (
+      playerRoutes = (
         <>
-          
+          <Route path="/matches" element={<MatchListing />} />
+          <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
+
         </>)
     }    
   })
@@ -70,6 +74,8 @@ function App() {
         {/* <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} /> */}        
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
+        {/*<Route path="/matches" element={<MatchListing />} />*/}
+
       </>
     )
   }
@@ -83,11 +89,13 @@ function App() {
           <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/currentuser" element={<CurrentUser />} />
+          <Route path="/matches" element={<MatchListing />} />
+
           
           {publicRoutes}
           {userRoutes}
           {adminRoutes}
-          {ownerRoutes}
+          {playerRoutes}
           {vetRoutes}
         </Routes>
       </ErrorBoundary>
