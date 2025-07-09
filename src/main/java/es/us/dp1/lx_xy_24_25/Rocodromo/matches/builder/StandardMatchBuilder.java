@@ -98,6 +98,7 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
 
         // Crear un nuevo jugador
         Player player = new ConcretePlayerBuilder()
+                            .withUser(creator)
                             .withUsername(username)
                             .withRopesInventory(new ArrayList<>())
                             .withNumberCarabiners(2)

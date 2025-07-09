@@ -5,6 +5,7 @@ import java.util.List;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 
 public abstract class AbstractPlayerBuilder implements PlayerBuilder {
 
@@ -14,6 +15,8 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
     protected PlayerActions playerState;
     protected Hold currentHold;
     protected boolean isSticked;
+
+    protected User user;
 
     @Override
     public PlayerBuilder withUsername(String username) {
@@ -49,5 +52,12 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
         this.isSticked = isSticked;
         return this;
     }
+
+    @Override
+    public PlayerBuilder withUser(User user) {
+        this.user = user;
+        return this;
+    }
+
     
 }
