@@ -4,12 +4,14 @@ import org.jpatterns.gof.BuilderPattern;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 
+
 @BuilderPattern.ConcreteBuilder(participants = {Player.class})
 public class ConcretePlayerBuilder extends AbstractPlayerBuilder {
 
     @Override
     public Player build() {
         Player player = new Player();
+        player.setUser(user);
         player.setUsername(username);
         player.setRopesInventory(ropesInventory);
         player.setNumberCarabiners(numberCarabiners);

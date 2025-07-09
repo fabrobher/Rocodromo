@@ -4,15 +4,19 @@ import java.util.List;
 
 import org.jpatterns.gof.BuilderPattern;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -27,6 +31,11 @@ import lombok.Setter;
 @Table(name = "players")
 @BuilderPattern.Product // Indica que esta clase es un producto del patrón de diseño Builder
 public class Player extends BaseEntity {
+
+	@ManyToOne
+	@JoinColumn(name = "user_id", nullable = false) // Relación con User, un Player pertenece a un User
+	@JsonBackReference("user-player") // Evita la recursividad infinita al serializar/deserializar
+	User user;
 
 	String username;
 

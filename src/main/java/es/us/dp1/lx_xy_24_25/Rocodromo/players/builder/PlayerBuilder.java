@@ -8,6 +8,7 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 
 @BuilderPattern.Builder
 public interface PlayerBuilder {
@@ -17,6 +18,7 @@ public interface PlayerBuilder {
     PlayerBuilder withPlayerState(PlayerActions playerState);
     PlayerBuilder withCurrentHold(Hold currentHold);
     PlayerBuilder withSticked(boolean isSticked);
+    PlayerBuilder withUser(User user);
     Player build();
     
 }
