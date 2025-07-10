@@ -4,7 +4,28 @@
 
 ## Introducción
 
-_En esta sección debes describir de manera general cual es la funcionalidad del proyecto a rasgos generales. ¿Qué valor puede aportar? ¿Qué objetivos pretendemos alcanzar con su implementación? ¿Cuántos jugadores pueden intervenir en una partida como máximo y como mínimo? ¿Cómo se desarrolla normalmente una partida?¿Cuánto suelen durar?¿Cuando termina la partida?¿Cuantos puntos gana cada jugador o cual es el criterio para elegir al vencedor?_
+El sistema desarrollado permite gestionar partidas de un juego de escalada deportiva en rocódromo, donde los jugadores deben avanzar por un tablero vertical formado por secciones, tramos y presas de diferentes colores. Este proyecto tiene como objetivo simular digitalmente la experiencia de una partida de escalada estratégica, aportando valor tanto desde el punto de vista lúdico como educativo.
+
+Con su implementación se pretende ofrecer un sistema robusto y automatizado para crear, personalizar y controlar partidas entre múltiples jugadores, validando reglas internas del juego y ofreciendo una experiencia interactiva y competitiva.
+
+### Objetivos del sistema
+- Generar automáticamente un tablero válido según reglas específicas (como no repetir colores entre niveles).
+- Gestionar dinámicamente el turno de cada jugador y el progreso de la partida.
+- Evaluar y decidir el final del juego de forma automática.
+- Facilitar el seguimiento del estado de cada jugador: su posición, sus cuerdas, su estado de escalada, etc.
+
+### Participantes y desarrollo de la partida
+Una partida puede jugarse entre un mínimo de **2 jugadores** y un máximo de **4 jugadores**, cada uno representado por un objeto `Player` asociado a un `User`.
+
+El desarrollo de la partida consiste en turnos alternos en los que los jugadores escalan el muro del rocódromo utilizando sus cuerdas disponibles y tomando decisiones sobre si continuar, descansar o "plantarse" (`ToStick`). El muro está dividido en tres niveles, y cada nivel tiene dos secciones con tramos (`Stages`) configurados automáticamente al crear la partida.
+
+### Duración y finalización
+La duración de una partida depende del número de jugadores y de sus decisiones estratégicas, pero suele concluir en aproximadamente **10 a 15 minutos**.
+
+La partida termina cuando **todos los jugadores han decidido plantarse** o **no pueden continuar escalando por falta de recursos o posiciones válidas**.
+
+### Criterio de victoria
+El vencedor es el jugador que **ha escalado más alto** en el muro, determinado por su nivel alcanzado y posición final. En caso de empate, se pueden considerar criterios adicionales como el uso de cuerdas o el número de presas alcanzadas.
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
 
