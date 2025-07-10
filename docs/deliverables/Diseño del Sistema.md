@@ -165,7 +165,6 @@ La estructura típica por entidad es:
 *Ventajas alcanzadas al aplicar el patrón*
 
 - Separa completamente las responsabilidades entre presentación, negocio y persistencia.
-
 - Permite reutilizar la lógica de negocio desde distintas interfaces (por ejemplo, REST o test).
 - Facilita la escritura de tests unitarios e integración gracias al desacoplamiento.
 - Cumple con los principios SOLID, especialmente el de responsabilidad única (SRP).
@@ -212,7 +211,6 @@ public class Hold extends BaseEntity {
 
 Con solo unas pocas anotaciones, se generan automáticamente:
 - Todos los getters y setters
-
 - Métodos `equals`, `hashCode`, `toString` (si se incluyen)
 - Un constructor vacío y/o completo (si se añaden `@NoArgsConstructor` y `@AllArgsConstructor`)
 - Opcionalmente un `builder()` si se añade `@Builder`
@@ -220,7 +218,6 @@ Con solo unas pocas anotaciones, se generan automáticamente:
 *Ventajas alcanzadas al aplicar el patrón
 
 - Elimina la necesidad de escribir código repetitivo.
-
 - Mejora la legibilidad del modelo de dominio.
 - Facilita el mantenimiento y reduce el riesgo de errores humanos.
 - Integra fácilmente con frameworks como JPA, Spring, y jpatterns.
@@ -270,7 +267,6 @@ Aquí `Hold`:
 *Ventajas alcanzadas al aplicar JPA*
 
 - El modelo de dominio se convierte automáticamente en el modelo de base de datos.
-
 - Se evita escribir manualmente sentencias SQL para las operaciones básicas (CRUD).
 - Las relaciones entre objetos se reflejan directamente como relaciones entre tablas (`@OneToOne`, `@ManyToOne`, etc.).
 - Se mejora la mantenibilidad al centralizar la lógica de persistencia con las entidades.
@@ -295,7 +291,6 @@ Especificar las distintas alternativas que se evaluaron antes de seleccionar el 
 Describir porqué se escogió la solución adoptada. Si se considera oportuno puede hacerse en función de qué  ventajas/inconvenientes de cada una de las soluciones consideramos más importantes.
 Os recordamos que la decisión sobre cómo implementar las distintas reglas de negocio, cómo informar de los errores en el frontend, y qué datos devolver u obtener a través de las APIs y cómo personalizar su representación en caso de que sea necesario son decisiones de diseño relevantes.
 
-_Ejemplos de uso de la plantilla con otras decisiones de diseño:_
 
 ### Decisión 1: Generación automática del tablero al iniciar la partida
 
@@ -321,7 +316,7 @@ Era necesario implementar una funcionalidad que permitiera que, al iniciar una n
 
 • Aumenta la complejidad del cliente.
 
-
+---
 *Alternativa B*: Generar el `GameBoard` dentro del servicio `MatchService`, justo al inicializar una partida.
 
 *Ventajas:*
@@ -336,6 +331,7 @@ Era necesario implementar una funcionalidad que permitiera que, al iniciar una n
 
 • Introduce cierta lógica dentro del backend que puede crecer en complejidad si no se abstrae adecuadamente.
 
+---
 
 *Alternativa C*: Crear una clase `GameBoardBuilder` o usar el patrón Builder para encapsular toda la lógica de generación automática y delegarla desde `StandardMatchBuilder`.
 
@@ -358,6 +354,45 @@ Era necesario implementar una funcionalidad que permitiera que, al iniciar una n
 Seleccionamos la **Alternativa C**, encapsulando la lógica de generación automática del tablero dentro del patrón Builder (`GameBoardBuilder`), invocado desde `StandardMatchBuilder` al crear un `Match`. Esta solución permite que cada partida tenga automáticamente su tablero generado según las reglas de negocio (sin colores repetidos entre niveles, con cuerdas y secciones consistentes), sin necesidad de intervención del usuario.
 
 Además, nos permite mantener la responsabilidad de construcción bien separada del servicio de negocio y preparar el sistema para posibles futuras reglas (dificultad, escenarios, tableros personalizados…). Esta opción cumple la separación de responsabilidades, mejora la mantenibilidad y hace que la lógica de generación sea testeable y extensible.
+
+
+### Decisión 2: Modelado del rocódromo mediante secciones para diferenciar niveles
+
+#### Descripción del problema:
+
+Al modelar el tablero de juego (rocódromo), era necesario representar la estructura vertical de forma que se pudieran gestionar correctamente las reglas asociadas a los colores de los tramos (`Stages`) en cada nivel. El problema surge porque en el juego se establece que no puede haber coincidencia de colores entre la parte superior de un tramo y la parte inferior del siguiente nivel. Por tanto, se necesitaba una forma clara y estructurada de diferenciar los distintos niveles del rocódromo para validar estas condiciones.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Modelar directamente el `GameBoard` como una lista plana de `Stages`.*
+
+*Ventajas:*
+- Modelo más simple a nivel de estructura de datos.
+- Menor número de clases.
+
+*Inconvenientes:*
+- Dificulta la validación de reglas por nivel.
+- Se pierde la agrupación lógica de `Stages` en secciones de juego.
+- Se complica la generación automática controlada por nivel.
+
+---
+*Alternativa B: Introducir una clase intermedia `Section` que agrupe 2 `Stages` y contenga información del nivel.*
+
+*Ventajas:*
+- Se modela explícitamente la estructura jerárquica del rocódromo.
+- Facilita las validaciones entre niveles (colores en top/bottom).
+- Mejora la mantenibilidad y legibilidad del código.
+- Permite extender la lógica por sección si fuera necesario (ej. zonas especiales).
+
+*Inconvenientes:*
+- Requiere una clase adicional y relaciones nuevas.
+- Introduce un nivel más en el modelo de datos.
+
+#### Justificación de la solución adoptada:
+
+Se seleccionó la **Alternativa B**, implementando la clase `Section` como parte del modelo del `GameBoard`. Cada sección representa un nivel vertical e incluye dos tramos (`StageLeft` y `StageRight`). Esto permite organizar el rocódromo en tres niveles claros y facilita la validación de colores entre los `Stages` de secciones consecutivas. También mejora la comprensión del tablero y permite construirlo o visualizarlo como una estructura ordenada.
+
+La solución adoptada ha demostrado ser eficaz tanto para la generación automática del tablero como para las comprobaciones internas del juego, y prepara el sistema para posibles ampliaciones del modelo (por ejemplo, validaciones por dificultad o tipo de zona).
 
 ## Refactorizaciones aplicadas
 
