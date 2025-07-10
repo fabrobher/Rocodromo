@@ -361,24 +361,58 @@ Además, nos permite mantener la responsabilidad de construcción bien separada 
 
 ## Refactorizaciones aplicadas
 
-Si ha hecho refactorizaciones en su código, puede documentarlas usando el siguiente formato:
+### Refactorización 1: Simplificación del modelo eliminando la clase `Carabiner`
 
-### Refactorización X: 
-En esta refactorización añadimos un mapa de parámtros a la partida para ayudar a personalizar la información precalculada de la que partimos en cada fase del juego.
+En esta refactorización se ha eliminado la clase `Carabiner` como entidad independiente y se ha reemplazado por un atributo entero (`numberCarabiners`) en las clases `Player` y `Rope`.
+
 #### Estado inicial del código
-```Java 
-class Animal
-{
+
+```java
+@Entity
+public class Rope {
+    ...
+    @OneToMany
+    private List<Carabiner> carabiners;
 }
-``` 
-_Puedes añadir información sobre el lenguaje concreto en el que está escrito el código para habilitar el coloreado de sintaxis tal y como se especifica en [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
+```
+
+```java
+@Entity
+public class Player {
+    ...
+    @OneToMany
+    private List<Carabiner> ownedCarabiners;
+}
+```
 
 #### Estado del código refactorizado
 
+```java
+@Entity
+public class Rope {
+    ...
+    private Integer numberCarabiners;
+}
 ```
-código fuente en java, jsx o javascript
+
+```java
+@Entity
+public class Player {
+    ...
+    private Integer numberCarabiners;
+}
 ```
+
 #### Problema que nos hizo realizar la refactorización
-_Ej: Era difícil añadir información para implementar la lógica de negocio en cada una de las fases del juego (en nuestro caso varía bastante)_
+
+La clase `Carabiner` no aportaba un comportamiento propio ni contenía atributos adicionales relevantes. Su presencia solo complicaba el modelo de dominio y la gestión de relaciones sin justificar una entidad separada. Además, para la lógica del juego era suficiente con conocer el número de mosquetones que posee cada jugador o que incluye una cuerda.
+
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
-_Ej: Ahora podemos añadir arbitrariamente los datos que nos hagan falta al contexto de la partida para que sea más sencillo llevar a cabo los turnos y jugadas_
+
+- Simplifica el modelo de datos eliminando una entidad innecesaria.
+- Reduce el número de relaciones y consultas a la base de datos.
+- Hace más eficiente y directa la gestión del inventario de cuerdas y jugadores.
+- Facilita el desarrollo de lógica relacionada con la disponibilidad de mosquetones.
+- Mejora la claridad del dominio eliminando ruido conceptual.
+
+Esta refactorización favorece el principio KISS (*Keep It Simple, Stupid*) al evitar una complejidad innecesaria y mantiene el modelo alineado con la lógica real del juego.
