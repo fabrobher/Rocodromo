@@ -54,7 +54,7 @@ public class Player extends BaseEntity {
 	private Hold currentHold;
 
 
-	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hol
+	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hold
 	@NotNull
 	boolean isSticked;
 

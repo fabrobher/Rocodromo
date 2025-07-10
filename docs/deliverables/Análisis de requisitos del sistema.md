@@ -146,11 +146,9 @@ classDiagram
     class User {
         username
         password
-        authority
         email
-        numero
-        isSticked
-        playerState
+        number
+        authority
     }
 
 
@@ -171,20 +169,30 @@ classDiagram
 
     }
 
-    class Carabiner{
-        name
-    }
     class Rope{
         name
         ropeColor
         length
-        isCarabined
+        numberCarabiners
+        
     }
 
     class Section{
         level
 
     }
+
+
+    class GameBoard {
+    }
+
+    class Player{
+        username
+        playerState
+        isSticked
+    }
+
+
 
 
     class Color {
@@ -200,31 +208,24 @@ classDiagram
         <<enumeration>>
         PREPARING
         CLIMBING 
-        WAITING   
+        WAITING
+        ACTIVE
+        INACTIVE
     }
-
-
-
-
-    class GameBoard {
-    }
-
-
-    
 
 
 
     %% Relaciones  Gameboard 
     GameBoard "1" --* "1..20" Rope :  contiene
-    GameBoard "1" --* "0..8"  Carabiner:  contiene
     GameBoard "1" --* "1..3" Section :  contiene
     
     %% Relaciones Match
-    Match "1" --> "2..*" User : juega
+    Match "1" --* "1..4" Player : tiene
     Match "1" --*"1" GameBoard : tiene
+    Match "1" --> "1..4" Player : crea
 
     %% Relaciones Hold
-    Hold "1" <|--|> "1" User : ocupa
+    Hold "0..1"<-- "0..1" Player : está en
 
     %% Relaciones Section
     Section "1" --* "1..2" Stage :  tiene
@@ -232,14 +233,16 @@ classDiagram
     %% Relaciones Stage
     Stage "1" --* "1..7" Hold :  tiene
 
-    %% Realaciones Rope
-    Rope "1" --* "0..*" Carabiner :  tiene
+    %% Relaciones Rope
 
 
     %% Relaciones User
-    User "1" --o "0..3" Rope: tiene
-    User "1" --o "0..*" Carabiner: tiene
-    User "1..*" -- >"1" Match : crea
+    User "1" -- >"0..*" Match : crea
+    User "1" *-- "0..*" Player: juega con
+
+    %% Relaciones Player
+    Player "1" --o "0..3" Rope: tiene
+    Player "1" --> "1" User : pertenece a
 
     
 ```
