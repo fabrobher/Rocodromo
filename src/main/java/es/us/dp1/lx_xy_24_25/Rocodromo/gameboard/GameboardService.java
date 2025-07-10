@@ -17,7 +17,7 @@ public class GameboardService {
         this.gameboardRepository = gameboardRepository;
     }
     
-
+    // GETS--------------------------------------------------------------------------------
     @Transactional(readOnly = true)
     public Gameboard findGameboardById(Integer id)throws DataAccessException{
         Optional<Gameboard> b = gameboardRepository.findGameboardById(id);

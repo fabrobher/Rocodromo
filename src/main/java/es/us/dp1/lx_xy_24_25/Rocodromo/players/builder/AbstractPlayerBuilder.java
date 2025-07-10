@@ -1,0 +1,63 @@
+package es.us.dp1.lx_xy_24_25.Rocodromo.players.builder;
+
+import java.util.List;
+
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
+import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
+
+public abstract class AbstractPlayerBuilder implements PlayerBuilder {
+
+    protected String username;
+    protected List<Rope> ropesInventory;
+    protected Integer numberCarabiners;
+    protected PlayerActions playerState;
+    protected Hold currentHold;
+    protected boolean isSticked;
+
+    protected User user;
+
+    @Override
+    public PlayerBuilder withUsername(String username) {
+        this.username = username;
+        return this;
+    }
+
+    @Override
+    public PlayerBuilder withRopesInventory(List<Rope> ropesInventory) {
+        this.ropesInventory = ropesInventory;
+        return this;
+    }
+
+    @Override
+    public PlayerBuilder withNumberCarabiners(Integer numberCarabiners) {
+        this.numberCarabiners = numberCarabiners;
+        return this;
+    }
+
+    public PlayerBuilder withPlayerState(PlayerActions playerState) {
+        this.playerState = playerState;
+        return this;
+    }
+
+    @Override
+    public PlayerBuilder withCurrentHold(Hold currentHold) {
+        this.currentHold = currentHold;
+        return this;
+    }
+
+    @Override
+    public PlayerBuilder withSticked(boolean isSticked) {
+        this.isSticked = isSticked;
+        return this;
+    }
+
+    @Override
+    public PlayerBuilder withUser(User user) {
+        this.user = user;
+        return this;
+    }
+
+    
+}

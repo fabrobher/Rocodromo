@@ -1,0 +1,30 @@
+package es.us.dp1.lx_xy_24_25.Rocodromo.players;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface PlayerRepository extends CrudRepository<Player, Integer> {
+
+    @Query("SELECT p FROM Player p")
+    List<Player> findAll();
+
+    @Query("SELECT p FROM Player p WHERE p.id =?1")
+    Optional<Player> findByPlayerId(Integer id)throws DataAccessException;
+
+
+    @Query("SELECT p FROM Player p WHERE p.username =?1")
+    Optional<Player> findByPlayerName(String username)throws DataAccessException;
+
+    
+
+
+
+
+    
+}

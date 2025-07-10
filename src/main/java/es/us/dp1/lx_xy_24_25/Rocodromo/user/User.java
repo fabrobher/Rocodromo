@@ -2,21 +2,17 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.user;
 
 import java.util.List;
 
-import es.us.dp1.lx_xy_24_25.Rocodromo.carabiners.Carabiner;
-import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
-import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
-import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,29 +35,6 @@ public class User extends BaseEntity {
     Integer number;
 
 
-	@OneToMany
-	List<Rope> ropes;
-
-	@OneToMany
-	List<Carabiner> carabiners;
-
-	@Valid
-    @Enumerated(EnumType.STRING)
-    PlayerActions playerState;
-
-	// Modelo bidireccional con Hold
-	@OneToOne
-	@JoinColumn(name = "current_hold", unique = true)
-	private Hold currentHold;
-
-
-	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hol
-	@NotNull
-	Boolean isSticked;
-
-
-	
-
 	@NotNull
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "authority")
@@ -80,6 +53,12 @@ public class User extends BaseEntity {
 		}
 		return cond;
 	}
+
+	// Relación con Player, un User puede tener varios Players
+	// Al eliminar un User, se eliminan los Players asociados
+	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+	@JsonManagedReference("user-player")	// Evita la recursividad infinita al serializar/deserializar
+	private List<Player> players;
 
 	
 
