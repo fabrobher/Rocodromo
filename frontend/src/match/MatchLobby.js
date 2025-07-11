@@ -272,11 +272,11 @@ export default function Lobby() {
                 <div
                   className="player-status"
                   style={{
-                    color: player.playerStatus ? "blue" : "red", // Azul para Ready, rojo para Not Ready
+                    color: player.playerState === 'READY' ? "blue" : "red", // Azul para Ready, rojo para Not Ready
                     fontWeight: "bold",
                   }}
                 >
-                  {player.playerStatus ? "Listo" : "No Listo"}
+                  {player.playerState === 'READY' ? "Listo" : "No Listo"}
                 </div>
               </div>
             ))

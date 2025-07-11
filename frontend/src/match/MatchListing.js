@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button, ButtonGroup, Pagination, PaginationItem, PaginationLink, Table } from 'reactstrap';
 import JoinModal from "../components/modal/JoinModal";
 import tokenService from "../services/token.service";
-
+import '../static/css/auth/authPage.css';
 import '../static/css/matches/matchListing.css';
 
 import getErrorModal from "../util/getErrorModal";
@@ -131,7 +131,7 @@ export default function MatchListing() {
     const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
     return (
-        <div className="auth-page-container">
+        <div className="auth-page-container" >
             <h1 className="custom-title">
                 PARTIDAS
             </h1>

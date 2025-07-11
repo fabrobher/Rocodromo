@@ -11,31 +11,14 @@
   align-self: center;
 }
 
-.online-friends-container {
-  margin-top: 20px;
-  padding: 10px;
-  background-color: #f4f4f4;
-  border-radius: 10px;
-  text-align: center;
-}
 
-.online-friends-list {
-  list-style: none;
-  padding: 0;
-}
 
-.online-friend {
-  font-weight: bold;
-  color: green;
-  padding: 5px 0;
-}
 
 
 .welcome-div {
   /* TODO: Hacer que esté pegado al borde superior*/
   width: 100%;
-  margin-top: 20px;
-  color: darkred;
+  color: rgb(0, 109, 139);
 }
 
 .players-div {
@@ -70,7 +53,7 @@
 .waitingText-div {
   margin-top: 20px;
   font-size: 15px;
-  color: darkred;
+  color: rgb(179, 68, 68);
 }
 
 .buttons-div {
