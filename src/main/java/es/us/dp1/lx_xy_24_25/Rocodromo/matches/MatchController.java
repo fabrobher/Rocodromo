@@ -1,5 +1,6 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.matches;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -10,12 +11,14 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
@@ -79,6 +82,36 @@ public class MatchController {
     }
 
 
+    @GetMapping("/code/{code}")
+    public ResponseEntity<Match> getMatchByCode(@PathVariable("code") String code) {
+        Match match = matchService.getMatchByCode(code);
+        if (match == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        // Forzar la carga de usuarios si es una relación LAZY
+        match.getPlayers().size(); // Esto inicializa la relación si es LAZY
+        return ResponseEntity.ok(match);
+    }
+
+
+
+    @PutMapping("/start/{code}")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<String> startMatch(@PathVariable("code") String code) {
+        // Buscar el match por el código
+        Match match = matchService.getMatchByCode(code);
+
+        if (match == null) {
+            throw new ResourceNotFoundException("Match not found with code: " + code);
+        }
+
+        // Cambiar el estado del match a PLAYING
+        match.setStatusGame(StatusGame.NOT_STARTED);
+        match.setStartDate(LocalDateTime.now()); // Establecer la hora de inicio
+        matchService.save(match); // Guardar los cambios
+
+        return ResponseEntity.ok("Match status updated to PLAYING");
+    }
 
 
 

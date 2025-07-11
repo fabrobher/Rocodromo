@@ -6,12 +6,16 @@ import java.util.List;
 
 import org.jpatterns.gof.BuilderPattern;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.NamedEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
@@ -40,6 +44,13 @@ public class Match extends NamedEntity{
 
     Boolean isPublic;
 
+    @Enumerated(EnumType.STRING)
+    StatusGame statusGame;
+
+
+    Boolean result;
+
+
     @OneToOne(cascade = CascadeType.PERSIST) // Al guardar un match tambien se guarda el Gameboard asociado
     Gameboard gameboard;
 
@@ -51,6 +62,11 @@ public class Match extends NamedEntity{
 
     @ManyToMany(cascade = CascadeType.PERSIST)
     List<Player> players;
+
+    @OneToOne
+    @JoinColumn(name = "current_turn_player_id")
+    Player currentTurnPlayer;
+
 
     
     

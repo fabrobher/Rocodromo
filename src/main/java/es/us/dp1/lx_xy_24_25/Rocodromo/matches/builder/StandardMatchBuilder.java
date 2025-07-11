@@ -1,6 +1,5 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -9,6 +8,7 @@ import org.jpatterns.gof.BuilderPattern;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
@@ -42,6 +42,9 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         match.setCode(code);
         match.setStartDate(startDate);
         match.setIsPublic(isPublic);
+        match.setStatusGame(status);
+        match.setResult(result);
+        match.setCurrentTurnPlayer(currentTurnPlayer);
 
         if (name == null || name.isBlank()) throw new IllegalStateException("Match name is required");
         if (code == null || code.isBlank()) throw new IllegalStateException("Match code is required");
@@ -69,18 +72,22 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         match.setGameboard(gameBoard);
         
         // Set the start time for the match; this could be the current time or the provided time
-        if(startDate!=null)
+        /*if(startDate!=null)
             match.setStartDate(startDate);
         else
-            match.setStartDate(LocalDateTime.now());
+        */
 
+        match.setStatusGame(StatusGame.NOT_STARTED);
+        match.setResult(false); // Default result is false (not finished)
+        match.setStartDate(null);
         match.setEndDate(null);
+        match.setCurrentTurnPlayer(null);
 
         if(match.getUsers() == null) {
             match.setUsers(new ArrayList<User>());
             match.getUsers().add(creator);
         }
-        else match.getUsers().clear();
+        else match.getUsers().clear(); // Clear existing users if any
     }
 
 

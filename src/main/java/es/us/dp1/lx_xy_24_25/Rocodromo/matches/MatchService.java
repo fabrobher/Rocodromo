@@ -94,7 +94,7 @@ public class MatchService {
                                     .withCreator(user)
                                     .withName(name)
                                     .withCode(code)
-                                    .withPublic(isPublic)                                  
+                                    .withPublic(isPublic)
                                     .build();
         result=save(result);
         return result;

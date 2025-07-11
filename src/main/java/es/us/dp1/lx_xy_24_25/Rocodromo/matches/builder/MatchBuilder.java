@@ -4,7 +4,9 @@ import java.time.LocalDateTime;
 
 import org.jpatterns.gof.BuilderPattern;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 
 @BuilderPattern.Builder
@@ -12,7 +14,10 @@ public interface MatchBuilder {
     MatchBuilder withCreator(User creator);
     MatchBuilder withCode(String code);
     MatchBuilder withStart(LocalDateTime startDate);        
-    MatchBuilder withName(String ame); 
-    MatchBuilder withPublic(Boolean isPublic);       
+    MatchBuilder withName(String name); 
+    MatchBuilder withPublic(Boolean isPublic);
+    MatchBuilder withStatus(StatusGame status);
+    MatchBuilder withResult(Boolean result);
+    MatchBuilder withCurrentPayerTurn(Player currentTurnPlayer);
     Match build();
 }
