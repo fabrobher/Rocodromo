@@ -11,6 +11,7 @@ import Home from "./home";
 import CurrentUser from "./home/currentuser";
 import CreateMatch from "./match/CreateMatch";
 import MatchListing from "./match/MatchListing";
+import MatchLobby from "./match/MatchLobby";
 import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
 import SwaggerDocs from "./public/swagger";
@@ -50,6 +51,8 @@ function App() {
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
           <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
           <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
+          <Route path="/matches/:code/lobby" element={<PrivateRoute><MatchLobby /></PrivateRoute>} />
+
         </>)
     }
     if (role === "PLAYER") {
@@ -57,6 +60,8 @@ function App() {
         <>
           <Route path="/matches" element={<MatchListing />} />
           <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
+          <Route path="/matches/:code/lobby" element={<PrivateRoute><MatchLobby /></PrivateRoute>} />
+
 
         </>)
     }    

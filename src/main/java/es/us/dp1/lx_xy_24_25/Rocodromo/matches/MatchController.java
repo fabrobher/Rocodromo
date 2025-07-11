@@ -1,8 +1,13 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.matches;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,13 +19,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.TooManyPlayersInMatchException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerService;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.builder.ConcretePlayerBuilder;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
 import jakarta.validation.Valid;
@@ -35,26 +44,26 @@ public class MatchController {
 
     private final UserService userService;
 
+    private final PlayerService playerService;
+
 
 
 
     @Autowired
     public MatchController( MatchService matchService,
             GameboardService gameboardService,
-            UserService userService) {
+            UserService userService,
+            PlayerService playerService) {
         this.matchService = matchService;
         this.gameboardService = gameboardService;
         this.userService = userService;
+        this.playerService = playerService;
     }
 
-    @GetMapping()
-    public List<Match> getMatches(@RequestParam(name="ownerId", required=false) Integer ownerId) {        
-        User user=null;
-        if(ownerId==null)
-            user=userService.findCurrentUser();
-        else if(ownerId>0)
-            user=userService.findUser(ownerId);
-        return matchService.getMatchesByCreator(user);
+    // GETS--------------------------------------------------------------------------------
+    @GetMapping
+    public List<Match> getAllMatches() {
+        return matchService.getAllMatches();
     }
 
     @GetMapping("/{id}")
@@ -63,22 +72,6 @@ public class MatchController {
         if(!match.isPresent())
             throw new ResourceNotFoundException("Unable to find match with ID:"+matchdId);
         return match.get();
-    }
-
-
-
-
-    @PostMapping("/create")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Match> createMatch(@RequestBody @Valid Match match) {
-        
-        User user=userService.findCurrentUser();
-        if(user==null)
-            throw new BadCredentialsException("We could not find the current user");
-        
-        match= matchService.initializeMatch(user, match.getName(), match.getCode(), match.getIsPublic());
-
-        return new ResponseEntity<>(match, HttpStatus.CREATED);
     }
 
 
@@ -94,7 +87,22 @@ public class MatchController {
     }
 
 
+    // POST--------------------------------------------------------------------------------
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Match> createMatch(@RequestBody @Valid Match match) {
+        
+        User user=userService.findCurrentUser();
+        if(user==null)
+            throw new BadCredentialsException("We could not find the current user");
+        
+        match= matchService.initializeMatch(user, match.getName(), match.getCode(), match.getIsPublic());
 
+        return new ResponseEntity<>(match, HttpStatus.CREATED);
+    }
+
+
+    // PUT--------------------------------------------------------------------------------
     @PutMapping("/start/{code}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<String> startMatch(@PathVariable("code") String code) {
@@ -105,13 +113,77 @@ public class MatchController {
             throw new ResourceNotFoundException("Match not found with code: " + code);
         }
 
-        // Cambiar el estado del match a PLAYING
-        match.setStatusGame(StatusGame.NOT_STARTED);
+        // Cambiar el estado del match a In Progress
+        match.setStatusGame(StatusGame.IN_PROGRESS);
         match.setStartDate(LocalDateTime.now()); // Establecer la hora de inicio
-        matchService.save(match); // Guardar los cambios
+        matchService.saveMatch(match); // Guardar los cambios
 
         return ResponseEntity.ok("Match status updated to PLAYING");
     }
+    
+
+    @PutMapping("/{code}/addPlayer")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Map<String, Object>> addPlayerToMatch(@PathVariable("code") String code) {
+        Match match = matchService.getMatchByCode(code);
+        if (match == null) {
+            throw new ResourceNotFoundException("Match not found");
+        }
+
+        User user = userService.findCurrentUser();
+        if (user == null || user.getId() == null) {
+            throw new ResourceNotFoundException("User not found or invalid");
+        }
+
+        // Verificar si ya está unido
+        boolean alreadyJoined = match.getPlayers().stream()
+            .anyMatch(p -> p.getUser() != null && p.getUser().getId().equals(user.getId()));
+        if (alreadyJoined) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Collections.singletonMap("message", "User is already part of this match"));
+        }
+
+        if (match.getPlayers().size() >= 4) {
+            throw new TooManyPlayersInMatchException("Too many players in the match");
+        }
+         
+        // Crear y configurar el nuevo Player
+        Player newPlayer = new ConcretePlayerBuilder()
+                .withUsername(user.getUsername())
+                .withRopesInventory(new ArrayList<>())
+                .withNumberCarabiners(0)
+                .withPlayerState(PlayerActions.WAITING)
+                .withCurrentHold(null)
+                .withSticked(false)
+                .withUser(user)
+                .build();
+        
+        playerService.savePlayer(newPlayer); // Guardar el nuevo jugador
+
+        // Relacionar player con el match (ManyToMany)
+        match.getPlayers().add(newPlayer);
+        
+        // Asociar usuario al match si no está ya
+        if (!match.getUsers().contains(user)) {
+            match.getUsers().add(user);
+        }
+        
+        // Guardar el match (y en cascada el player, si está configurado)
+        matchService.saveMatch(match);
+
+        // Preparar respuesta
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Player added to match successfully");
+        response.put("usernames", match.getPlayers().stream()
+                .map(Player::getUsername)
+                .collect(Collectors.toList()));
+        response.put("players", match.getPlayers());
+
+        return ResponseEntity.ok(response);
+    }
+
+
 
 
 

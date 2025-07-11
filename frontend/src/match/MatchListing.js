@@ -2,7 +2,7 @@ import jwt_decode from 'jwt-decode';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, ButtonGroup, Pagination, PaginationItem, PaginationLink, Table } from 'reactstrap';
-// import JoinModal from "../components/JoinModal";
+import JoinModal from "../components/modal/JoinModal";
 import tokenService from "../services/token.service";
 
 import '../static/css/matches/matchListing.css';
@@ -19,7 +19,6 @@ export default function MatchListing() {
     const [username, setUsername] = useState("");
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedMatch, setSelectedMatch] = useState(null);
-    const [invitations, setInvitations] = useState([]);
     const [role, setRole] = useState("");
 
 
@@ -78,70 +77,48 @@ export default function MatchListing() {
         }
     };
 
-    const handleJoinMatch = (matchCode, invitationId) => {
-        fetch(`/api/v1/matches/${matchCode}/addUser`, {
+
+
+    const handleJoin = (match) => {
+        const alreadyJoined = match.users?.some((u) => u.username === username);
+        console.log("Estado actual de los usuarios en el match:", match.users);
+
+        if (alreadyJoined) {
+            // Ya está unido → solo navegar
+            navigate(`/matches/${match.code}/lobby`);
+            return;
+        }
+
+        // No está unido → llamar al backend
+        fetch(`/api/v1/matches/${match.code}/addPlayer`, {
             method: "PUT",
             headers: {
                 Authorization: `Bearer ${jwt}`,
                 "Content-Type": "application/json",
             },
         })
-        .then((response) => response.json())
+        .then((response) => {
+            if (!response.ok) {
+                return response.json().then((err) => {
+                    throw new Error(err.message || "Failed to join match");
+                });
+            }
+            return response.json();
+        })
         .then((data) => {
             console.log("Player added to match:", data);
+    
             localStorage.setItem("actualMatch", JSON.stringify(data));
-            window.location.href = `/matches/${matchCode}/lobby`;
-        })
-        .then(() => {
-            fetch(`/api/v1/social/invite/accept/${invitationId}`, {
-                method: "PUT",
-                headers: {
-                    Authorization: `Bearer ${jwt}`,
-                    "Content-Type": "application/json",
-                },
-            })
-            .then((response) => response.json())
-            
-            .catch((error) => {
-                console.error("Error joining match:", error);
-            });
+            navigate(`/matches/${match.code}/lobby`);
         })
         .catch((error) => {
-            console.error("Error accepting invitation:", error);
+            console.error("Error joining match:", error);
+            setMessage(error.message);
+            setVisible(true);
         });
     };
 
 
-    
-
-
-    const handleJoin = (match) => {
-        fetch(`/api/v1/matches/${match.code}/addUser`, {
-            method: "PUT",
-            headers: {
-                Authorization: `Bearer ${jwt}`,
-                "Content-Type": "application/json",
-            },
-        })
-            .then((response) => {
-                if (!response.ok) {
-                    return response.json().then((err) => {
-                        throw new Error(err.message);
-                    });
-                }
-                return response.json();
-            })
-            .then((data) => {
-                console.log("User added to match:", data);
-                localStorage.setItem("actualMatch", JSON.stringify(match));
-                navigate(`/matches/${match.code}/lobby`);
-            })
-            .catch((error) => {
-                console.error("Error joining match:", error);
-                setMessage(error.message);
-                setVisible(true);
-            });
-    };
 
     
 
@@ -228,7 +205,7 @@ export default function MatchListing() {
                                         outline
                                         color="warning"
                                         size="lg"
-                                       // onClick={() => handleJoinClick(match)}
+                                        onClick={() => handleJoinClick(match)}
                                     >
                                         Unirse
                                     </Button>
@@ -259,14 +236,14 @@ export default function MatchListing() {
                     <PaginationLink next onClick={() => paginate(currentPage + 1)} />
                 </PaginationItem>
             </Pagination>
-            {/*selectedMatch && (
+            {selectedMatch && (
                 <JoinModal
                     isOpen={isModalOpen}
                     toggle={toggleModal}
                     match={selectedMatch}
                     onJoin={handleJoin}
                 />
-             ) */}
+            )}
         </div>
     );
 }

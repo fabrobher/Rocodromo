@@ -74,7 +74,7 @@ public class MatchService {
 
     // SAVE--------------------------------------------------------------------------------
     @Transactional
-    public Match save(Match m)  throws DataAccessException {
+    public Match saveMatch(Match m)  throws DataAccessException {
         return matchRepository.save(m);
     }
 
@@ -96,7 +96,7 @@ public class MatchService {
                                     .withCode(code)
                                     .withPublic(isPublic)
                                     .build();
-        result=save(result);
+        result=saveMatch(result);
         return result;
     }
 
