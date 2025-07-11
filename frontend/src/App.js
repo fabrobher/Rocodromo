@@ -10,6 +10,7 @@ import Register from "./auth/register";
 import Home from "./home";
 import CurrentUser from "./home/currentuser";
 import CreateMatch from "./match/CreateMatch";
+import MatchPlay from "./match/game/MatchPlay.js";
 import MatchListing from "./match/MatchListing";
 import MatchLobby from "./match/MatchLobby";
 import PrivateRoute from "./privateRoute";
@@ -61,6 +62,8 @@ function App() {
           <Route path="/matches" element={<MatchListing />} />
           <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
           <Route path="/matches/:code/lobby" element={<PrivateRoute><MatchLobby /></PrivateRoute>} />
+          <Route path="/matches/:code/play" element={<PrivateRoute><MatchPlay /></PrivateRoute>} />
+
 
 
         </>)
