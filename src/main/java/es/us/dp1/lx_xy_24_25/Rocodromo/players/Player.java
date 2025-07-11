@@ -53,7 +53,12 @@ public class Player extends BaseEntity {
 	@JoinColumn(name = "current_hold", unique = true)
 	private Hold currentHold;
 
-
+	/*
+	@ManyToOne
+	@JoinColumn(name = "match_id")
+	Match match;
+	*/
+	
 	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hold
 	@NotNull
 	boolean isSticked;

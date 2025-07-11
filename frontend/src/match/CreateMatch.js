@@ -47,7 +47,7 @@ export default function CreateMatch() {
         }
     } else {
         // Si es pública y no tiene código, lo generamos automáticamente
-        matches.code = String(getRandomCode(matches.name));
+        matches.code = Math.random().toString(36).substring(2, 8);
     }
 
 
@@ -89,7 +89,7 @@ export default function CreateMatch() {
 
     return (
         <div className="auth-page-container" style={{height: "100vh"}}>
-            <h1 className="text-center" style={{ textAlign: "center", color: "darkred" }}>
+            <h1 className="text-center" style={{ textAlign: "center", color: "green" }}>
                 {matches.id ? "Edit Match" : "Create Match"}
             </h1>
             <div  className="custom-form-input">

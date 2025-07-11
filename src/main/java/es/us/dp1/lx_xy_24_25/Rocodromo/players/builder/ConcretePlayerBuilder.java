@@ -11,13 +11,13 @@ public class ConcretePlayerBuilder extends AbstractPlayerBuilder {
     @Override
     public Player build() {
         Player player = new Player();
-        player.setUser(user);
         player.setUsername(username);
         player.setRopesInventory(ropesInventory);
         player.setNumberCarabiners(numberCarabiners);
         player.setPlayerState(playerState);
         player.setCurrentHold(currentHold);
         player.setSticked(isSticked);
+        player.setUser(user);
         return player;
     }
 
