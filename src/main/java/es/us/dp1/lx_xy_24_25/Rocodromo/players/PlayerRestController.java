@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.MatchService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.AuthoritiesService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
@@ -42,10 +42,10 @@ public class PlayerRestController {
         RestPreconditions.checkNotNull(currentPlayer, "Player", "username", currentPlayer.getUsername());
 
         // Cambiar el estado entre READY y WAITING
-        if (currentPlayer.getPlayerState() == PlayerActions.READY) {
-            currentPlayer.setPlayerState(PlayerActions.WAITING);
+        if (currentPlayer.getLobbyState() == LobbyActions.READY) {
+            currentPlayer.setLobbyState(LobbyActions.NOT_READY);
         } else {
-            currentPlayer.setPlayerState(PlayerActions.READY);
+            currentPlayer.setLobbyState(LobbyActions.READY);
         }
 
         Player updated = playerService.savePlayer(currentPlayer);
@@ -61,7 +61,7 @@ public class PlayerRestController {
         RestPreconditions.checkNotNull(currentPlayer, "Player", "username", currentPlayer.getUsername());
 
         // Establecer el estado como  NotReady
-        currentPlayer.setPlayerState(PlayerActions.NOT_READY);
+        currentPlayer.setLobbyState(LobbyActions.NOT_READY);
 
         // Guardar los cambios
         Player updatedPlayer = playerService.savePlayer(currentPlayer);

@@ -6,6 +6,7 @@ import org.jpatterns.gof.BuilderPattern;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
@@ -47,6 +48,11 @@ public class Player extends BaseEntity {
 	@Valid
     @Enumerated(EnumType.STRING)
     PlayerActions playerState;
+
+	@Valid
+	@Enumerated(EnumType.STRING)
+	LobbyActions lobbyState;
+
 
 	// Modelo bidireccional con Hold
 	@OneToOne(cascade = CascadeType.PERSIST)

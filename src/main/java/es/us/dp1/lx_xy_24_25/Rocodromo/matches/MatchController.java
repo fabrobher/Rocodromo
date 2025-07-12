@@ -32,6 +32,7 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.builder.ConcretePlayerBuilder;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
+import es.us.dp1.lx_xy_24_25.Rocodromo.util.RestPreconditions;
 import jakarta.validation.Valid;
 
 @RestController
@@ -121,7 +122,7 @@ public class MatchController {
         return ResponseEntity.ok("Match status updated to PLAYING");
     }
     
-
+    // Añadir jugador a la partida
     @PutMapping("/{code}/addPlayer")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Map<String, Object>> addPlayerToMatch(@PathVariable("code") String code) {
@@ -181,6 +182,30 @@ public class MatchController {
         response.put("players", match.getPlayers());
 
         return ResponseEntity.ok(response);
+    }
+
+
+
+    // Inicializar el turno actual
+    @PutMapping("/{code}/initializeTurn")
+    public ResponseEntity<Match> initializeFirstTurn(@PathVariable("code") String code) {
+        Match match = matchService.getMatchByCode(code);
+        RestPreconditions.checkNotNull(match, "Match", "code", code);
+
+        Match updatedMatch = matchService.initializeFirstTurn(match);
+        return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
+    }
+
+
+    // Cambio de turno
+    @PutMapping("/{code}/changeTurn")
+    public ResponseEntity<Match> changeTurn(@PathVariable("code") String code) {
+        Match match = matchService.getMatchByCode(code);
+
+        RestPreconditions.checkNotNull(match, "Match", "code", code);
+
+        Match updatedMatch = matchService.changeTurn(match);
+        return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
     }
 
 

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.jpatterns.gof.BuilderPattern;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
@@ -16,9 +17,11 @@ public interface PlayerBuilder {
     PlayerBuilder withRopesInventory(List<Rope> ropesInventory);
     PlayerBuilder withNumberCarabiners(Integer numberCarabiners);
     PlayerBuilder withPlayerState(PlayerActions playerState);
+    PlayerBuilder withLobbyState(LobbyActions lobbyState);
     PlayerBuilder withCurrentHold(Hold currentHold);
     PlayerBuilder withSticked(boolean isSticked);
     PlayerBuilder withUser(User user);
+
     Player build();
     
 }

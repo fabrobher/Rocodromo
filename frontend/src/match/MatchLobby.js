@@ -59,7 +59,7 @@ export default function Lobby() {
       setCurrentPlayer(
         data.players.find((player) => player.username === jwtDecode(jwt).sub)
       );
-      setAllReady(data.players.every((player) => player.playerState === "READY")); // Verifica si todos los jugadores están listos
+      setAllReady(data.players.every((player) => player.lobbyState === "READY")); // Verifica si todos los jugadores están listos
     } catch (error) {
       console.error("Error fetching match data:", error);
     }
@@ -189,38 +189,39 @@ export default function Lobby() {
 
   
   
-/*
-  const setTurns = async () => {
+
+  const initializeTurn = async () => {
     const jwt = tokenService.getLocalAccessToken(); // Obtén el token JWT del usuario actual
-  
+
     try {
-      const response = await fetch(`/api/v1/matches/${match?.code}/assign-turns`, {
+      const response = await fetch(`/api/v1/matches/${match?.code}/initializeTurn`, {
         method: 'PUT',
         headers: {
-          Authorization: `Bearer ${jwt}`, // Incluye el token en los headers
+          Authorization: `Bearer ${jwt}`,
           'Content-Type': 'application/json',
         },
       });
-  
+
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Error setting turns');
+        throw new Error(errorData.message || 'Error initializing turn');
       }
-  
-      const updatedUser = await response.json(); // Usuario actualizado devuelto por el backend
-      console.log('Turns set successfully:', updatedUser);
-      return updatedUser; // Retorna el usuario actualizado
+
+      const updatedMatch = await response.json(); // Match actualizado con el primer turno asignado
+      console.log('Turn initialized successfully:', updatedMatch);
+      return updatedMatch;
     } catch (error) {
-      console.error('Error setting turns:', error);
-      throw error; // Lanza el error para manejarlo donde se invoque esta función
+      console.error('Error initializing turn:', error);
+      throw error;
     }
   };
-  */
+
+  
+
   const startGame = async () => {
     try {
       // Llamar a las funciones necesarias de manera secuencial
-      // await setTurns(); // Asignar turnos
-      // await assignRolesAndStartGame(); // Asignar roles y empezar el juego
+       await initializeTurn(); // Asignar turnos
       await updateStatusToPlaying(); // Actualizar estado a "Playing"
 
       console.log("Game setup completed successfully!");
@@ -272,11 +273,11 @@ export default function Lobby() {
                 <div
                   className="player-status"
                   style={{
-                    color: player.playerState === 'READY' ? "blue" : "red", // Azul para Ready, rojo para Not Ready
+                    color: player.lobbyState === 'READY' ? "blue" : "red", // Azul para Ready, rojo para Not Ready
                     fontWeight: "bold",
                   }}
                 >
-                  {player.playerState === 'READY' ? "Listo" : "No Listo"}
+                  {player.lobbyState === 'READY' ? "Listo" : "No Listo"}
                 </div>
               </div>
             ))

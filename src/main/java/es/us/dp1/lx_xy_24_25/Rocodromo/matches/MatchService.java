@@ -10,8 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.MatchType;
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder.MatchBuilderDirector;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.RopeRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserRepository;
@@ -31,17 +34,20 @@ public class MatchService {
 
     private RopeRepository ropeRepository;
 
+    private PlayerRepository playerRepository;
+
     
 
 
     @Autowired
     public MatchService(MatchRepository matchRepository,MatchBuilderDirector builder, GameboardRepository gameboardRepository,UserRepository userRepository,
-    RopeRepository ropeRepository) {
+    RopeRepository ropeRepository, PlayerRepository playerRepository) {
         this.matchRepository = matchRepository;
         this.builder = builder;
         this.gameboardRepository = gameboardRepository;
         this.userRepository = userRepository;
         this.ropeRepository = ropeRepository ;
+        this.playerRepository = playerRepository;
     }
 
     // GETS--------------------------------------------------------------------------------
@@ -118,6 +124,70 @@ public class MatchService {
             matchRepository.delete(matchToDelete);
         }
     }
+
+
+    // FUNCTIONS------------------------------------------------------------------------------
+
+
+    // Establecer el turno inicial
+    @Transactional
+    public Match initializeFirstTurn(Match match) {
+        if (match == null || match.getPlayers() == null || match.getPlayers().isEmpty()) {
+            throw new IllegalStateException("La partida no tiene jugadores para asignar el turno.");
+        }
+
+        User creator = match.getCreator();
+        if (creator == null) {
+            throw new IllegalStateException("La partida no tiene un creador definido.");
+        }
+
+        // Buscar el Player asociado al creador
+        Player creatorPlayer = match.getPlayers().stream()
+            .filter(p -> p.getUser().equals(creator))
+            .findFirst()
+            .orElseThrow(() -> new IllegalStateException("El creador no está entre los jugadores."));
+
+        // Establecer el estado del creador a ACTIVE y asignarlo como turno actual
+        creatorPlayer.setPlayerState(PlayerActions.ACTIVE);
+        playerRepository.save(creatorPlayer);
+
+        match.setCurrentTurnPlayer(creatorPlayer);
+        return matchRepository.save(match);
+    }
+
+
+
+    // Cambio de turno
+    @Transactional
+    public Match changeTurn(Match match) {
+        List<Player> players = match.getPlayers();
+        if (players == null || players.isEmpty()) {
+            throw new IllegalStateException("La partida no tiene jugadores para avanzar turno.");
+        }
+
+        Player current = match.getCurrentTurnPlayer();
+        int currentIndex = players.indexOf(current);
+
+        int nextIndex = (currentIndex + 1) % players.size();
+        Player nextPlayer = players.get(nextIndex);
+
+        // Actualizar el estado del jugador saliente y entrante
+        if (current != null) {
+            current.setPlayerState(PlayerActions.WAITING); //  Current Player a Waiting
+            playerRepository.save(current);
+        }
+
+        nextPlayer.setPlayerState(PlayerActions.ACTIVE); // NextPlayer a Active
+        playerRepository.save(nextPlayer);
+
+        match.setCurrentTurnPlayer(nextPlayer);
+
+        return matchRepository.save(match);
+    }
+
+
+
+
     
 }
 
