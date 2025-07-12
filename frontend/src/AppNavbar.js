@@ -32,6 +32,9 @@ function AppNavbar() {
                     <NavItem>
                         <NavLink style={{ color: "white" }} tag={Link} to="/users">Users</NavLink>
                     </NavItem>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} id="matches" tag={Link} to="/matches">Matches</NavLink>
+                    </NavItem>
                 </>
             )
         }        
@@ -41,13 +44,7 @@ function AppNavbar() {
         publicLinks = (
             <>  
                 <NavItem>
-                    <NavLink style={{ color: "white" }} id="matches" tag={Link} to="/matches">Matches</NavLink>
-                </NavItem>
-                <NavItem>
                     <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
-                </NavItem>
-                <NavItem>
-                    <NavLink style={{ color: "white" }} id="plans" tag={Link} to="/plans">Pricing Plans</NavLink>
                 </NavItem>
                 <NavItem>
                     <NavLink style={{ color: "white" }} id="register" tag={Link} to="/register">Register</NavLink>

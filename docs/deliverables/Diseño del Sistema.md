@@ -80,20 +80,27 @@ _En este caso, como mermaid no soporta la definición de paquetes, hemos usado u
 
 ## Descomposición del mockups del tablero de juego en componentes
 
-En esta sección procesaremos el mockup del tablero de juego (o los mockups si el tablero cambia en las distintas fases del juego). Etiquetaremos las zonas de cada una de las pantallas para identificar componentes a implementar. Para cada mockup se especificará el árbol de jerarquía de componentes, así como, para cada componente el estado que necesita mantener, las llamadas a la API que debe realizar y los parámetros de configuración global que consideramos que necesita usar cada componente concreto. 
-Por ejemplo, para la pantalla de visualización de métricas del usuario en un hipotético módulo de juego social:
+En esta sección procesamos el mockup del tablero de juego del proyecto **Rocódromo**. Se han identificado visualmente las zonas y componentes principales que conforman la interfaz de usuario. Para cada una de ellas, se detalla su jerarquía de componentes, los estados que deben mantener, las llamadas a la API implicadas y los parámetros globales necesarios para su correcto funcionamiento.
 
-![Descomposición en componentes de la interfaz de estadísticas](https://github.com/gii-is-DP1/react-petclinic/assets/756431/12b36c37-39ed-422e-b8d9-56c94753cbdc)
+El objetivo es construir una interfaz clara, modular y fácilmente implementable desde el punto de vista del desarrollo frontend.
+
+El siguiente mockup representa el **estado inicial de la partida** dentro del juego Rocódromo:
+
+![Descomposición en componentes de la interfaz de Rocodromo](https://github.com/gii-is-DP1/DP1-2024-2025--2Conv-G1/blob/fabrobher/docs/deliverables/images/Mock-up%20Rocodromo.png)
 
   - App – Componente principal de la aplicación
-    - $\color{orange}{\textsf{NavBar – Barra de navegación lateral}}$
-      - $\color{darkred}{\textsf{[ NavButton ]. Muestra un botón de navegación con un icono asociado.}}$
-    - $\color{darkblue}{\textsf{UserNotificationArea – Área de notificaciones e identificación del usuario actual}}$
-    - $\color{blue}{\textsf{MetricsBar – En este componente se muestran las métricas principales del juego. Se mostrarán 4 métricas: partidas jugadas, puntos logrados, tiempo total, y cartas jugadas.}}$
-      - $\color{darkgreen}{\textsf{[ MetricWell ] – Proporciona el valor y el incremento semanal de una métrica concreta. }}$
-    - $\color{purple}{\textsf{GamesEvolutionChart – Muestra la tendencia de evolución en ellos últimos 4 meses en cuanto a partida jugadas, ganadas, perdidas y abandonadas.}}$
-    - $\color{yellow}{\textsf{PopularCardsChart – Muestra la proporción de las N (parámetro de configuración) cartas más jugadas en el juego por el jugador.}}$
-    - $\color{red}{\textsf{FrequentCoPlayersTable – Muestra los jugadores  con los que más se  ha jugado (de M en M donde M es un parámetro definido por la configuración del componente). Concretamente, se mostrarán la el nombre, la fecha de la última partida, la localización del jugador el porcentaje de partidas jugadas por ambos en las que el usuario ha ganado y si el jugador es amigo o no del usuario.}}$
+    - $\color{orange}{\textsf{NavBar – Barra de navegación superior}}$
+        - $\color{darkred}{\textsf{[ NavButton ] – Botón de navegación con icono (Rocodromo, Matches, Docs, Logout)}}$
+    - $\color{yellow}{\textsf{GameBoard – Zona principal del juego que agrupa muro y panel de cuerdas}}$  
+        - $\color{cyan}{\textsf{RopeInventoryPanel – Zona izquierda con las cuerdas disponibles por color}}$  
+            - $\color{magenta}{\textsf{[ RopeColorGroup ] – Grupo de cuerdas del mismo color}}$  
+                - $\color{mediumpurple}{\textsf{[ AddCarabinerButton ] – Botón interactivo para añadir un mosquetón a una cuerda}}$  
+        - $\color{darkblue}{\textsf{[ WallSection ] – Cada bloque de color que compone el muro}}$  
+            - $\color{pink}{\textsf{[ Stage ] – Tramo, subdivisión vertical de una sección (nivel de altura)}}$  
+                - $\color{seagreen}{\textsf{[ Hold ] – Presa de escalada (círculo blanco), puede estar disponible u ocupada por un jugador}}$  
+    - $\color{lightgreen}{\textsf{PlayersInfoPanel – Zona derecha con el estado de cada jugador}}$
+        - $\color{darkgreen}{\textsf{[ PlayerCard ] – Información de jugador: nombre, número de mosquetones y el Inventario de cuerdas}}$
+
 
 ## Documentación de las APIs
 Se considerará parte del documento de diseño del sistema la documentación generada para las APIs, que debe incluir como mínimo, una descripción general de las distintas APIs/tags  proporcionadas. Una descripción de los distintos endpoints y operaciones soportadas. Y la especificación de las políticas de seguridad especificadas para cada endpoint y operación. Por ejemplo: “la operación POST sobre el endpoint /api/v1/game, debe realizarse por parte de un usuario autenticado como Player”.
