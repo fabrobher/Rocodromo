@@ -86,7 +86,7 @@ El objetivo es construir una interfaz clara, modular y fácilmente implementable
 
 El siguiente mockup representa el **estado inicial de la partida** dentro del juego Rocódromo:
 
-![Descomposición en componentes de la interfaz de Rocodromo](https://github.com/gii-is-DP1/DP1-2024-2025--2Conv-G1/tree/main/docs/deliverables/images/Mock-up%20Rocodromo.png)
+![Descomposición en componentes de la interfaz de Rocodromo](https://github.com/gii-is-DP1/DP1-2024-2025--2Conv-G1/blob/fabrobher/docs/deliverables/images/Mock-up%20Rocodromo.png)
 
   - App – Componente principal de la aplicación
     - $\color{orange}{\textsf{NavBar – Barra de navegación superior}}$
