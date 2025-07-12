@@ -2,6 +2,7 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.players.builder;
 
 import java.util.List;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
@@ -14,6 +15,7 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
     protected List<Rope> ropesInventory;
     protected Integer numberCarabiners;
     protected PlayerActions playerState;
+    protected LobbyActions lobbyState;
     protected Hold currentHold;
     protected boolean isSticked;
     protected User user;
@@ -57,6 +59,11 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
     @Override
     public PlayerBuilder withUser(User user) {
         this.user = user;
+        return this;
+    }
+
+    public PlayerBuilder  withLobbyState(LobbyActions lobbyState){
+        this.lobbyState = lobbyState;
         return this;
     }
 

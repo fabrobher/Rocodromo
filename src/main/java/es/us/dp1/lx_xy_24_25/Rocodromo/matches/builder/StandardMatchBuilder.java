@@ -7,6 +7,7 @@ import java.util.Random;
 import org.jpatterns.gof.BuilderPattern;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
@@ -110,6 +111,7 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                             .withRopesInventory(new ArrayList<>())
                             .withNumberCarabiners(2)
                             .withPlayerState(PlayerActions.WAITING)
+                            .withLobbyState(LobbyActions.NOT_READY)
                             .withCurrentHold(null)
                             .withSticked(false)
                             .build();
