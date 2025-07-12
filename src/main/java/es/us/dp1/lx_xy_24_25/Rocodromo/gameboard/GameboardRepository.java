@@ -18,5 +18,4 @@ public interface GameboardRepository extends CrudRepository<Gameboard,Integer> {
     @Query("SELECT b FROM Gameboard b WHERE b.id =?1")
     Optional<Gameboard> findGameboardById(Integer id)throws DataAccessException;
 
-    
 }

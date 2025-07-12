@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.MatchType;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
+import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder.MatchBuilderDirector;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
@@ -77,6 +79,20 @@ public class MatchService {
     public List<Match> getMatchesByCreator(User creator) {
         return matchRepository.findByCreator(creator);
     }
+
+    @Transactional(readOnly = true)
+    public Gameboard getGameboardByMatchCode(String code) {
+        Match match = matchRepository.findByCode(code);
+        if (match == null) {
+            throw new ResourceNotFoundException("Match with code " + code + " not found.");
+        }
+        Gameboard gameboard = match.getGameboard();
+        if (gameboard == null) {
+            throw new ResourceNotFoundException("Gameboard for match with code " + code + " not found.");
+        }
+        return gameboard;
+    }
+
 
     // SAVE--------------------------------------------------------------------------------
     @Transactional

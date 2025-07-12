@@ -81,7 +81,7 @@ export default function MatchListing() {
 
     const handleJoin = (match) => {
         const alreadyJoined = match.users?.some((u) => u.username === username);
-        console.log("Estado actual de los usuarios en el match:", match.users);
+        // console.log("Estado actual de los usuarios en el match:", match.users);
 
         if (alreadyJoined) {
             // Ya está unido → solo navegar

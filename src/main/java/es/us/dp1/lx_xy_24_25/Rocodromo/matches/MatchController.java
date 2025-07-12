@@ -26,6 +26,7 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.TooManyPlayersInMatchException;
+import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerService;
@@ -34,6 +35,8 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.util.RestPreconditions;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/v1/matches")
@@ -86,6 +89,14 @@ public class MatchController {
         match.getPlayers().size(); // Esto inicializa la relación si es LAZY
         return ResponseEntity.ok(match);
     }
+
+    @GetMapping("/code/{code}/gameboard")
+    public ResponseEntity<Gameboard> getGameboardByMatchCode(@PathVariable("code") String code) {
+        Gameboard gameboard = matchService.getGameboardByMatchCode(code);
+        return ResponseEntity.ok(gameboard);
+    }
+
+    
 
 
     // POST--------------------------------------------------------------------------------
