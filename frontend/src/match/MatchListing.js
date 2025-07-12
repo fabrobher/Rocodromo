@@ -1,10 +1,11 @@
 import jwt_decode from 'jwt-decode';
 import { useEffect, useState } from 'react';
-import { FiInbox } from "react-icons/fi";
 import { useNavigate } from 'react-router-dom';
-import { Button, ButtonGroup, Modal, ModalBody, ModalFooter, ModalHeader, Pagination, PaginationItem, PaginationLink, Table } from 'reactstrap';
-// import JoinModal from "../components/JoinModal";
+import { Button, ButtonGroup, Pagination, PaginationItem, PaginationLink, Table } from 'reactstrap';
+import JoinModal from "../components/modal/JoinModal";
 import tokenService from "../services/token.service";
+import '../static/css/auth/authPage.css';
+import '../static/css/matches/matchListing.css';
 
 import getErrorModal from "../util/getErrorModal";
 
@@ -18,9 +19,6 @@ export default function MatchListing() {
     const [username, setUsername] = useState("");
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedMatch, setSelectedMatch] = useState(null);
-    const [modalInvitation, setModalInvitation] = useState(false);
-    const [invitations, setInvitations] = useState([]);
-    const toggleModalInvitation = () => setModalInvitation(!modalInvitation);
     const [role, setRole] = useState("");
 
 
@@ -79,86 +77,48 @@ export default function MatchListing() {
         }
     };
 
-    const handleJoinMatch = (matchCode, invitationId) => {
-        fetch(`/api/v1/matches/${matchCode}/addUser`, {
-            method: "PUT",
-            headers: {
-                Authorization: `Bearer ${jwt}`,
-                "Content-Type": "application/json",
-            },
-        })
-        .then((response) => response.json())
-        .then((data) => {
-            console.log("User added to match:", data);
-            localStorage.setItem("actualMatch", JSON.stringify(data));
-            window.location.href = `/matches/${matchCode}/lobby`;
-        })
-        .then(() => {
-            fetch(`/api/v1/social/invite/accept/${invitationId}`, {
-                method: "PUT",
-                headers: {
-                    Authorization: `Bearer ${jwt}`,
-                    "Content-Type": "application/json",
-                },
-            })
-            .then((response) => response.json())
-            
-            .catch((error) => {
-                console.error("Error joining match:", error);
-            });
-        })
-        .catch((error) => {
-            console.error("Error accepting invitation:", error);
-        });
-    };
-
-
-    
-    const handleJoinViewerToMatch = (matchCode) => {
-        fetch(`/api/v1/matches/${matchCode}/addViewers`, {
-            method: "PUT",
-            headers: {
-                Authorization: `Bearer ${jwt}`,
-                "Content-Type": "application/json",
-            },
-        })
-        .then((response) => response.json())
-        .then((data) => {
-            console.log("Viewer added to match:", data);
-            window.location.href = `/matches/${matchCode}/view`;
-    }).catch((error) => {
-            console.error("Error joining viewer to match:", error);
-        });
-    }
 
 
     const handleJoin = (match) => {
-        fetch(`/api/v1/matches/${match.code}/addUser`, {
+        const alreadyJoined = match.users?.some((u) => u.username === username);
+        console.log("Estado actual de los usuarios en el match:", match.users);
+
+        if (alreadyJoined) {
+            // Ya está unido → solo navegar
+            navigate(`/matches/${match.code}/lobby`);
+            return;
+        }
+
+        // No está unido → llamar al backend
+        fetch(`/api/v1/matches/${match.code}/addPlayer`, {
             method: "PUT",
             headers: {
                 Authorization: `Bearer ${jwt}`,
                 "Content-Type": "application/json",
             },
         })
-            .then((response) => {
-                if (!response.ok) {
-                    return response.json().then((err) => {
-                        throw new Error(err.message);
-                    });
-                }
-                return response.json();
-            })
-            .then((data) => {
-                console.log("User added to match:", data);
-                localStorage.setItem("actualMatch", JSON.stringify(match));
-                navigate(`/matches/${match.code}/lobby`);
-            })
-            .catch((error) => {
-                console.error("Error joining match:", error);
-                setMessage(error.message);
-                setVisible(true);
-            });
+        .then((response) => {
+            if (!response.ok) {
+                return response.json().then((err) => {
+                    throw new Error(err.message || "Failed to join match");
+                });
+            }
+            return response.json();
+        })
+        .then((data) => {
+            console.log("Player added to match:", data);
+    
+            localStorage.setItem("actualMatch", JSON.stringify(data));
+            navigate(`/matches/${match.code}/lobby`);
+        })
+        .catch((error) => {
+            console.error("Error joining match:", error);
+            setMessage(error.message);
+            setVisible(true);
+        });
     };
+
+
 
     
 
@@ -171,8 +131,8 @@ export default function MatchListing() {
     const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
     return (
-        <div className="auth-page-container">
-            <h1 className="text-center" style={{ color: "darkred" }}>
+        <div className="auth-page-container" >
+            <h1 className="custom-title">
                 PARTIDAS
             </h1>
             {modal}
@@ -205,7 +165,7 @@ export default function MatchListing() {
                             <td className="text-center">{match.name}</td>
                             <td className="text-center">{match.isPublic ? "Público" : "Privado"}</td>
                             <td className="text-center">{match.creator ? match.creator.username : "Sin creador"}</td>
-                            <td className="text-center">{match.start == null ? 'Esperando' : (match.finish == null ? 'Jugando' : 'Terminado')}</td>
+                            <td className="text-center">{match.startDate == null ? 'Esperando' : (match.endDate == null ? 'Jugando' : 'Terminado')}</td>
                             <td className="text-center">
                                 {match.resultStatus === true
                                     ? "Victoria"
@@ -245,7 +205,7 @@ export default function MatchListing() {
                                         outline
                                         color="warning"
                                         size="lg"
-                                       // onClick={() => handleJoinClick(match)}
+                                        onClick={() => handleJoinClick(match)}
                                     >
                                         Unirse
                                     </Button>
@@ -254,30 +214,6 @@ export default function MatchListing() {
                                 </>
                                 )}
 
-                                {/* ✅ Mostrar botón de estadísticas si la partida ha terminado */}
-                                {match.statusGame === "FINISHED" && (
-                                <Button
-                                    onClick={() => navigate(`/matches/${match.code}/statistics`)}
-                                    style={{
-                                    backgroundColor: '#2c3e50',
-                                    borderColor: '#ecf0f1',
-                                    borderWidth: '2px',
-                                    borderStyle: 'solid',
-                                    borderRadius: '10px',
-                                    width: '300px',
-                                    height: '40px',
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    padding: 0,
-                                    boxShadow: '0 0 5px #fff',
-                                    marginTop: '6px',
-                                    }}
-                                    title="View statistics"
-                                >
-                                    Ver estadísticas
-                                </Button>
-                                )}
                             </div>
                             </td>
 
@@ -300,14 +236,14 @@ export default function MatchListing() {
                     <PaginationLink next onClick={() => paginate(currentPage + 1)} />
                 </PaginationItem>
             </Pagination>
-            {/*selectedMatch && (
+            {selectedMatch && (
                 <JoinModal
                     isOpen={isModalOpen}
                     toggle={toggleModal}
                     match={selectedMatch}
                     onJoin={handleJoin}
                 />
-             ) */}
+            )}
         </div>
     );
 }

@@ -6,6 +6,7 @@ import org.jpatterns.gof.BuilderPattern;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
@@ -48,12 +49,22 @@ public class Player extends BaseEntity {
     @Enumerated(EnumType.STRING)
     PlayerActions playerState;
 
+	@Valid
+	@Enumerated(EnumType.STRING)
+	LobbyActions lobbyState;
+
+
 	// Modelo bidireccional con Hold
 	@OneToOne(cascade = CascadeType.PERSIST)
 	@JoinColumn(name = "current_hold", unique = true)
 	private Hold currentHold;
 
-
+	/*
+	@ManyToOne
+	@JoinColumn(name = "match_id")
+	Match match;
+	*/
+	
 	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hold
 	@NotNull
 	boolean isSticked;
