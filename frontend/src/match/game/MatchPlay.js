@@ -5,6 +5,7 @@ import tokenService from "../../services/token.service";
 import getErrorModal from "../../util/getErrorModal";
 import getIdFromUrl from "../../util/getIdFromUrl";
 import useAutoFetchState from "../../util/useAutoFetchState";
+import PlayerArea from "./components/players/PlayerArea";
 import RopeBoard from "./components/ropes/RopeBoard";
 
 export default function MatchPlay() {
@@ -33,6 +34,8 @@ export default function MatchPlay() {
     //Errores
     const [errorVisible, setVisible] = useState(false);
     const [errorMessage, setMessage] = useState("");
+    const [playersVisible, setPlayersVisible] = useState(true);
+
 
 
 
@@ -93,10 +96,31 @@ export default function MatchPlay() {
 
 
 
-    const onAddCarabiner = (color) => {
-        // lógica para añadir carabiner a la cuerda
-        console.log("Añadir carabiner a cuerda color", color);
+    const onAddCarabiner = async (color) => {
+        try {
+            const response = await fetch(`/api/v1/matches/${code}/addCarabiner/${color}`, {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                setMessage(errorText || "Error adding carabiner");
+                setVisible(true);
+                return;
+            }
+
+            const updatedRope = await response.json();
+            console.log("Carabiner added to rope:", updatedRope);
+        } catch (error) {
+            setMessage("Unexpected error adding carabiner.");
+            setVisible(true);
+        }
     };
+
 
     return (    
         <div>
@@ -104,8 +128,15 @@ export default function MatchPlay() {
             <p>Match code: {code}</p>
             <p>Current turn: {currentTurn}</p>
             <p>Sections in board: {gameboard?.sections?.length || 0}</p>
-            <p>Player: { } </p>
-            <div> 
+
+            
+            {/* Jugadores en la derecha */}
+            <PlayerArea
+                players={match?.players || []}
+                visible={playersVisible}
+                onToggle={() => setPlayersVisible(!playersVisible)}
+            />
+            <div>
                 <RopeBoard
                 ropesByColor={ropesByColor}
                 onTakeRope={onTakeRope}
