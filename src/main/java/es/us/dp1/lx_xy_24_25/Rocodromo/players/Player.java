@@ -59,16 +59,14 @@ public class Player extends BaseEntity {
 	@JoinColumn(name = "current_hold", unique = true)
 	private Hold currentHold;
 
-	/*
-	@ManyToOne
-	@JoinColumn(name = "match_id")
-	Match match;
-	*/
-	
 	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hold
 	@NotNull
 	boolean isSticked;
 
+	//Booleano para saber si se han cogifo cuerdas este turno
+	@NotNull
+	boolean hasTakenRopeThisTurn;
+	 
 	// Se usa este atributo derivado para saber si el usuario tiene el inventario de cuerdas lleno
 	public boolean hasFullRopeInventory() {
     	return ropesInventory.size() == 3;

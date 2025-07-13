@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
@@ -31,11 +33,11 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.builder.ConcretePlayerBuilder;
+import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.util.RestPreconditions;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController
@@ -95,6 +97,17 @@ public class MatchController {
         Gameboard gameboard = matchService.getGameboardByMatchCode(code);
         return ResponseEntity.ok(gameboard);
     }
+
+
+    @GetMapping("/code/{code}/ropes")
+    public ResponseEntity<List<Rope>> getRopesByMatchCode(@PathVariable("code") String code) {
+        Gameboard gameboard = matchService.getGameboardByMatchCode(code);
+        if (gameboard == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(gameboard.getRopes());
+    }
+
 
     
 
@@ -163,11 +176,13 @@ public class MatchController {
         Player newPlayer = new ConcretePlayerBuilder()
                 .withUsername(user.getUsername())
                 .withRopesInventory(new ArrayList<>())
-                .withNumberCarabiners(0)
+                .withNumberCarabiners(2)
                 .withPlayerState(PlayerActions.WAITING)
+                .withLobbyState(LobbyActions.NOT_READY)
                 .withCurrentHold(null)
                 .withSticked(false)
                 .withUser(user)
+                .withHasTakenRopeThisTurn(false)
                 .build();
         
         playerService.savePlayer(newPlayer); // Guardar el nuevo jugador
@@ -218,6 +233,21 @@ public class MatchController {
         Match updatedMatch = matchService.changeTurn(match);
         return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
     }
+
+
+    @PutMapping("/{code}/assignRope/{color}")
+    public ResponseEntity<?> assignShortestRopeToCurrentPlayer(@PathVariable("code") String code, @PathVariable("color") String color) {
+        try {
+            Rope rope = matchService.assignShortestRopeToCurrentPlayer(code, Color.valueOf(color.toUpperCase()));
+            return ResponseEntity.ok(rope);
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid color: " + color);
+        }
+    }
+
+
 
 
 

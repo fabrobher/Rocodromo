@@ -9,6 +9,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.MatchType;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
@@ -17,9 +18,11 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder.MatchBuilderDirector;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerRepository;
+import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.RopeRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserRepository;
+import es.us.dp1.lx_xy_24_25.Rocodromo.user.UserService;
 import jakarta.validation.Valid;
 
 @Service
@@ -38,18 +41,21 @@ public class MatchService {
 
     private PlayerRepository playerRepository;
 
+    private UserService userService;
+
     
 
 
     @Autowired
     public MatchService(MatchRepository matchRepository,MatchBuilderDirector builder, GameboardRepository gameboardRepository,UserRepository userRepository,
-    RopeRepository ropeRepository, PlayerRepository playerRepository) {
+    RopeRepository ropeRepository, PlayerRepository playerRepository, UserService userService) {
         this.matchRepository = matchRepository;
         this.builder = builder;
         this.gameboardRepository = gameboardRepository;
         this.userRepository = userRepository;
         this.ropeRepository = ropeRepository ;
         this.playerRepository = playerRepository;
+        this.userService = userService;
     }
 
     // GETS--------------------------------------------------------------------------------
@@ -194,12 +200,82 @@ public class MatchService {
         }
 
         nextPlayer.setPlayerState(PlayerActions.ACTIVE); // NextPlayer a Active
+        nextPlayer.setHasTakenRopeThisTurn(false);
         playerRepository.save(nextPlayer);
 
         match.setCurrentTurnPlayer(nextPlayer);
 
         return matchRepository.save(match);
     }
+
+
+    // Asignar la cuerda más corta al jugador actual
+    @Transactional
+    public Rope assignShortestRopeToCurrentPlayer(String matchCode, Color color) {
+        Match match = getMatchByCode(matchCode);
+
+        if (match == null) {
+            throw new ResourceNotFoundException("Match with code " + matchCode + " not found.");
+        }
+
+        Gameboard gameboard = match.getGameboard();
+        List<Rope> ropes = ropeRepository.findAllByColorAndGameboardIdOrdered(color, gameboard.getId());
+
+        if (ropes.isEmpty()) {
+            throw new IllegalStateException("No ropes found for the specified color and gameboard.");
+        }
+
+        Rope selectedRope = ropes.get(0); // Más corta
+        Player currentPlayer = match.getCurrentTurnPlayer();
+
+        if (currentPlayer == null) {
+            throw new IllegalStateException("No current turn player set for this match.");
+        }
+        
+        
+
+        User currentUser = userService.findCurrentUser();
+
+        // Verificar que es su turno
+        if (!currentUser.getUsername().equals(currentPlayer.getUser().getUsername())) {
+            throw new IllegalStateException("It is not your turn.");
+        }
+
+        // Verificar si ya ha cogido una cuerda en este turno
+        if (currentPlayer.isHasTakenRopeThisTurn()) {
+            throw new IllegalStateException("You can only pick one rope per turn.");
+        }
+
+        // Verificar que el jugador no tenga ya 3 cuerdas
+        if (currentPlayer.hasFullRopeInventory()) {
+            throw new IllegalStateException("The player already has the maximum number of ropes (3).");
+        }
+
+        // Sumar mosquetones si la cuerda los tiene
+        if(selectedRope.getNumberCarabiners() !=0){
+            Integer numberCarabinersPlayer = currentPlayer.getNumberCarabiners();
+            currentPlayer.setNumberCarabiners(numberCarabinersPlayer + selectedRope.getNumberCarabiners());
+        }
+
+        // Asignar cuerda al jugador
+        currentPlayer.getRopesInventory().add(selectedRope);
+        currentPlayer.setHasTakenRopeThisTurn(true);
+
+        // Eliminar cuerda del gameboard
+        gameboard.getRopes().remove(selectedRope);
+
+        // Guardar los cambios
+        playerRepository.save(currentPlayer);
+        gameboardRepository.save(gameboard);
+        matchRepository.save(match);
+
+
+        //  Cambio de turno automático
+        changeTurn(match);
+
+        return selectedRope;
+    }
+
 
 
 

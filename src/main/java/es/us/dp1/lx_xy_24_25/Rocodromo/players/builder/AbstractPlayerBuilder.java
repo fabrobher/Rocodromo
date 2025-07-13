@@ -20,6 +20,8 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
     protected boolean isSticked;
     protected User user;
     protected Match match;
+    protected boolean hasTakenRopeThisTurn;
+
 
     @Override
     public PlayerBuilder withUsername(String username) {
@@ -67,5 +69,11 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
         return this;
     }
 
+
+    @Override
+    public PlayerBuilder withHasTakenRopeThisTurn(boolean hasTakenRopeThisTurn) {
+        this.hasTakenRopeThisTurn = hasTakenRopeThisTurn;
+        return this;
+    }
     
 }

@@ -114,6 +114,7 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                             .withLobbyState(LobbyActions.NOT_READY)
                             .withCurrentHold(null)
                             .withSticked(false)
+                            .withHasTakenRopeThisTurn(false)
                             .build();
 
         match.getPlayers().add(player);
