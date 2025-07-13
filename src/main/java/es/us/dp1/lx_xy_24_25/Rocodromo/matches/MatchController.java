@@ -234,7 +234,7 @@ public class MatchController {
         return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
     }
 
-
+    // Asignar cuerda mas corta al jugador actual
     @PutMapping("/{code}/assignRope/{color}")
     public ResponseEntity<?> assignShortestRopeToCurrentPlayer(@PathVariable("code") String code, @PathVariable("color") String color) {
         try {
@@ -246,6 +246,17 @@ public class MatchController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid color: " + color);
         }
     }
+    // Añadir un mosquetón a la cuerda más corta
+    @PutMapping("/{code}/addCarabiner/{color}")
+    public ResponseEntity<?> addCarabinerToShortestRope(@PathVariable("code") String code,@PathVariable("color") String color) {
+        try {
+            Rope updatedRope = matchService.addCarabinerToShortestRope(code, Color.valueOf(color.toUpperCase()));
+            return ResponseEntity.ok(updatedRope);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
+
 
 
 

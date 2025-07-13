@@ -276,6 +276,48 @@ public class MatchService {
         return selectedRope;
     }
 
+    @Transactional
+    public Rope addCarabinerToShortestRope(String matchCode, Color color) {
+        Match match = getMatchByCode(matchCode);
+        if (match == null) throw new IllegalStateException("Match not found");
+
+        Gameboard gameboard = match.getGameboard();
+        List<Rope> ropes = ropeRepository.findAllByColorAndGameboardIdOrdered(color, gameboard.getId());
+        if (ropes.isEmpty()) throw new IllegalStateException("No ropes of this color");
+
+        Player currentPlayer = match.getCurrentTurnPlayer();
+        if (currentPlayer == null) {
+            throw new IllegalStateException("No current player");
+        }
+
+        // Verificar usuario actual
+        User currentUser = userService.findCurrentUser();
+        if (!currentUser.getUsername().equals(currentPlayer.getUser().getUsername())) {
+            throw new IllegalStateException("It's not your turn");
+        }
+
+        // Verificar mosquetones disponibles
+        if (currentPlayer.getNumberCarabiners() <= 0) {
+            throw new IllegalStateException("You don't have any carabiners");
+        }
+
+        // Añadir mosquetón a la cuerda
+        Rope rope = ropes.get(0); // más corta
+        rope.setNumberCarabiners(rope.getNumberCarabiners() + 1);
+
+        // Quitar un mosquetón al jugador
+        currentPlayer.setNumberCarabiners(currentPlayer.getNumberCarabiners() - 1);
+
+        // Guardar cambios
+        ropeRepository.save(rope);
+        playerRepository.save(currentPlayer);
+        matchRepository.save(match);
+
+        return rope;
+    }
+
+
+
 
 
 
