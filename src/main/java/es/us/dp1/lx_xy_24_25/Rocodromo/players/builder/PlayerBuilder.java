@@ -21,7 +21,7 @@ public interface PlayerBuilder {
     PlayerBuilder withCurrentHold(Hold currentHold);
     PlayerBuilder withSticked(boolean isSticked);
     PlayerBuilder withUser(User user);
-
+    PlayerBuilder withHasTakenRopeThisTurn(boolean hasTakenRopeThisTurn);
     Player build();
     
 }
