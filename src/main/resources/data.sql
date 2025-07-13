@@ -16,7 +16,7 @@ INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (12
 INSERT INTO appusers(id, username, password, email, phone, authority) VALUES (13, 'player10', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 'player10@email.com', 600000011, 2);
 
 
-
+/*
 -- ### Seven Holds Per Stage ###################################
 
 -- STAGE 1 -
@@ -299,7 +299,7 @@ INSERT INTO stages_holds(stage_id,holds_id) VALUES (12,82);
 INSERT INTO stages_holds(stage_id,holds_id) VALUES (12,83);
 INSERT INTO stages_holds(stage_id,holds_id) VALUES (12,84);
 
-
+*/
 
 
 
