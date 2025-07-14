@@ -1,0 +1,127 @@
+import React from "react";
+import "./gameboardView.css";
+
+const LOGICAL_STAGE_SIZE = 70;
+const SCALE = 4;
+const PADDING_X = 10;
+const PADDING_Y = 30;
+const LINE_COLOR = "#444";
+const LINE_HEIGHT = 2;
+
+const getHoldStyle = (hold, level, isRightSide) => {
+  const stageIndex = level - 1;
+  const stageSize = LOGICAL_STAGE_SIZE * SCALE;
+  const offsetX = isRightSide ? stageSize : 0;
+
+  const clamp = (value) => Math.max(0, Math.min(LOGICAL_STAGE_SIZE, value));
+
+  const x = PADDING_X + offsetX + clamp(hold.position_x) * SCALE;
+  const y = PADDING_Y + stageIndex * stageSize + clamp(hold.position_y) * SCALE;
+
+  return {
+    position: "absolute",
+    left: `${x - (SCALE * 2)}px`,
+    top: `${y - (SCALE * 2)}px`,
+    width: `${SCALE * 4}px`,
+    height: `${SCALE * 4}px`,
+    backgroundColor: hold.holdColor.toLowerCase(),
+    border: "2px solid black",
+    borderRadius: "50%",
+    zIndex: 2,
+    appearance: "none",
+    outline: "none",
+    cursor: "pointer",
+  };
+};
+
+const getStageLineStyle = (level) => {
+  if (level === 3) return null;
+  const index = level - 1;
+  const y = PADDING_Y + (index + 1) * LOGICAL_STAGE_SIZE * SCALE;
+  return {
+    position: "absolute",
+    top: `${y}px`,
+    left: "0",
+    width: "100%",
+    height: `${LINE_HEIGHT}px`,
+    backgroundColor: LINE_COLOR,
+    zIndex: 1,
+  };
+};
+
+const getVerticalDividerStyle = () => {
+  const totalWidth = LOGICAL_STAGE_SIZE * 2 * SCALE + 2 * PADDING_X;
+  const x = totalWidth / 2;
+  return {
+    position: "absolute",
+    top: 0,
+    left: `${x}px`,
+    height: "100%",
+    width: `${LINE_HEIGHT}px`,
+    backgroundColor: LINE_COLOR,
+    zIndex: 0,
+  };
+};
+
+export default function GameboardView({ sections, onHoldClick }) {
+  const totalStages = 3;
+  const totalHeight = 2 * PADDING_Y + totalStages * LOGICAL_STAGE_SIZE * SCALE;
+  const totalWidth = LOGICAL_STAGE_SIZE * 2 * SCALE + 2 * PADDING_X;
+
+  return (
+    <div
+      className="gameboard-container"
+      style={{
+        height: `${totalHeight}px`,
+        width: `${totalWidth}px`,
+        paddingLeft: `${PADDING_X}px`,
+        paddingRight: `${PADDING_X}px`,
+      }}
+    >
+      {/* Línea de meta ajedrezada */}
+      <div
+        style={{
+          position: "absolute",
+          top: "0",
+          left: "0",
+          width: "100%",
+          height: "38px",
+          backgroundImage: `
+            linear-gradient(90deg, white 0%, white 12.5%, black 12.5%, black 25%, white 25%, white 37.5%, black 37.5%, black 50%, white 50%, white 62.5%, black 62.5%, black 75%, white 75%, white 87.5%, black 87.5%, black 100%)`,
+          backgroundSize: "24px 38px",
+          backgroundPosition: "12px 0",
+          zIndex: 3,
+        }}
+      />
+
+      {/* Línea vertical divisoria */}
+      <div style={getVerticalDividerStyle()} />
+
+      {sections.map((section) => (
+        <React.Fragment key={section.level}>
+          {section.stageLeft?.holds.map((hold, i) => (
+            <button
+              key={`left-${section.level}-${i}`}
+              type="button"
+              style={getHoldStyle(hold, section.level, false)}
+              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
+              onClick={() => onHoldClick?.(hold)}
+            />
+          ))}
+          {section.stageRight?.holds.map((hold, i) => (
+            <button
+              key={`right-${section.level}-${i}`}
+              type="button"
+              style={getHoldStyle(hold, section.level, true)}
+              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
+              onClick={() => onHoldClick?.(hold)}
+            />
+          ))}
+          {getStageLineStyle(section.level) && (
+            <div style={getStageLineStyle(section.level)} />
+          )}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}

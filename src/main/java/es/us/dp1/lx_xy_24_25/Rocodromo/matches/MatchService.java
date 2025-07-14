@@ -15,8 +15,11 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardRepository;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.HoldRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder.MatchBuilderDirector;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerMovedDTO;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.RopeRepository;
@@ -43,12 +46,15 @@ public class MatchService {
 
     private UserService userService;
 
+    private HoldRepository holdRepository;
+
     
 
 
     @Autowired
     public MatchService(MatchRepository matchRepository,MatchBuilderDirector builder, GameboardRepository gameboardRepository,UserRepository userRepository,
-    RopeRepository ropeRepository, PlayerRepository playerRepository, UserService userService) {
+    RopeRepository ropeRepository, PlayerRepository playerRepository, UserService userService,
+                 HoldRepository holdRepository) {
         this.matchRepository = matchRepository;
         this.builder = builder;
         this.gameboardRepository = gameboardRepository;
@@ -56,6 +62,7 @@ public class MatchService {
         this.ropeRepository = ropeRepository ;
         this.playerRepository = playerRepository;
         this.userService = userService;
+        this.holdRepository = holdRepository;
     }
 
     // GETS--------------------------------------------------------------------------------
@@ -316,12 +323,64 @@ public class MatchService {
         return rope;
     }
 
+    // movimiento
+    public PlayerMovedDTO movePlayer(String matchCode, PlayerMovedDTO dto) {
+        Match match = Optional.ofNullable(matchRepository.findByCode(matchCode))
+            .orElseThrow(() -> new ResourceNotFoundException("Match", "code", matchCode));
+
+        Player player = playerRepository.findByPlayerName(dto.getUsername())
+            .orElseThrow(() -> new ResourceNotFoundException("Player", "username", dto.getUsername()));
+
+        if (!match.getPlayers().contains(player)) {
+            throw new IllegalArgumentException("Player does not belong to the match");
+        }
+
+        Hold newHold = holdRepository.findById(dto.getHoldId())
+            .orElseThrow(() -> new ResourceNotFoundException("Hold", "id", dto.getHoldId()));
+
+        double distance = 0.0;
+        Rope validRope = null;
+
+        if (player.getCurrentHold() == null) {
+            // Primer movimiento: puede ir a cualquier hold
+            player.setCurrentHold(newHold);
+            newHold.setIsThereAPlayer(true);
+            playerRepository.save(player);
+            return new PlayerMovedDTO(player.getUsername(),player.getId(), newHold.getId(), distance, null);
+        } else {
+            // Movimiento normal: comprobar distancia y cuerdas
+            double dx = newHold.getPosition_x() - player.getCurrentHold().getPosition_x();
+            double dy = newHold.getPosition_y() - player.getCurrentHold().getPosition_y();
+            final double distanceFinal = Math.sqrt(dx * dx + dy * dy);
+
+            validRope = player.getRopesInventory().stream()
+                .filter(rope -> rope.getLength() * 10 >= distanceFinal)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No rope long enough to reach the hold"));
+
+            distance = distanceFinal;
+
+            // Liberar hold anterior
+            player.getCurrentHold().setIsThereAPlayer(false);
+
+            // Mover al nuevo hold
+            newHold.setIsThereAPlayer(true);
+            player.setCurrentHold(newHold);
+            playerRepository.save(player);
+
+            return new PlayerMovedDTO(player.getUsername(),player.getId(), newHold.getId(), distance, validRope.getName());
+        }
+    }
 
 
 
 
 
 
-    
+
+
+
+
+        
 }
 
