@@ -31,6 +31,7 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.TooManyPlayersInMatchException
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerMovedDTO;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.builder.ConcretePlayerBuilder;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
@@ -256,6 +257,19 @@ public class MatchController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }
+
+    @PutMapping("/{code}/movePlayer")
+    public ResponseEntity<PlayerMovedDTO> movePlayer(
+            @PathVariable("code") String matchCode,
+            @RequestBody PlayerMovedDTO dto) {
+
+        PlayerMovedDTO result = matchService.movePlayer(matchCode, dto);
+        return ResponseEntity.ok(result);
+    }
+
+
+
+
 
 
 

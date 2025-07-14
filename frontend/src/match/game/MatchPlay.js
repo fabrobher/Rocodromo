@@ -5,6 +5,7 @@ import tokenService from "../../services/token.service";
 import getErrorModal from "../../util/getErrorModal";
 import getIdFromUrl from "../../util/getIdFromUrl";
 import useAutoFetchState from "../../util/useAutoFetchState";
+import GameboardView from "./components/gameboard/GameboardView";
 import PlayerArea from "./components/players/PlayerArea";
 import RopeBoard from "./components/ropes/RopeBoard";
 
@@ -94,6 +95,45 @@ export default function MatchPlay() {
     };
 
 
+    const onMoveToHold = async (hold) => {
+        try {
+            const response = await fetch(`/api/v1/matches/${code}/movePlayer`, {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    holdId: hold.id,
+                    level: hold.level,
+                    distance: 0,
+                    color: hold.holdColor,
+                    username: username // ✅ Añadido
+                })
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                setMessage(errorText || "Error moving to hold");
+                setVisible(true);
+                return;
+            }
+
+            const updatedPlayer = await response.json();
+            console.log("Player moved:", updatedPlayer);
+
+            setMatch(null);
+            setGameboard(null);
+        } catch (error) {
+            setMessage("Unexpected error moving to hold.");
+            setVisible(true);
+        }
+    };
+
+
+
+
+
 
 
     const onAddCarabiner = async (color) => {
@@ -124,11 +164,12 @@ export default function MatchPlay() {
 
     return (    
         <div>
-            <h1>Play Game</h1>
-            <p>Match code: {code}</p>
-            <p>Current turn: {currentTurn}</p>
-            <p>Sections in board: {gameboard?.sections?.length || 0}</p>
-
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", margin: "30px 0" }}>
+                <h1>Rocodromo</h1>
+                <p>Match code: {code}</p>
+                <p>Current turn: {currentTurn}</p>
+                <p>Sections in board: {gameboard?.sections?.length || 0}</p>
+            </div>
             
             {/* Jugadores en la derecha */}
             <PlayerArea
@@ -136,6 +177,14 @@ export default function MatchPlay() {
                 visible={playersVisible}
                 onToggle={() => setPlayersVisible(!playersVisible)}
             />
+
+            <div style={{ display: "flex", justifyContent: "center", margin: "30px 0" }}>
+                {gameboard?.sections && <GameboardView
+                                sections={gameboard.sections}
+                                onHoldClick={onMoveToHold}
+                                />}
+            </div>
+
             <div>
                 <RopeBoard
                 ropesByColor={ropesByColor}

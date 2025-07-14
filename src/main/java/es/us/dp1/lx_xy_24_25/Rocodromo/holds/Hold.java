@@ -56,6 +56,11 @@ public class Hold extends BaseEntity {
     private Player occupiedBy;
 
 
+    public Boolean isOccupied() {
+        return this.occupiedBy != null;
+    }
+
+
 
 
 

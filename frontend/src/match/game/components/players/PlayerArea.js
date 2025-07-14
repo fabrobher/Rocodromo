@@ -17,6 +17,9 @@ export default function PlayerArea({ players, onToggle, visible }) {
               Carabiners: <strong>{player.numberCarabiners}</strong>
             </div>
             <div>
+              Current Hold: <strong>{player.currentHold?.name || "Null"}</strong>
+            </div>
+            <div>
               {player.ropesInventory && player.ropesInventory.length > 0 ? (
                 player.ropesInventory.map((rope, i) => (
                   <div key={i} style={{ color: rope.ropeColor.toLowerCase(), fontWeight: 'bold' }}>

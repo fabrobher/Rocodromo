@@ -1,0 +1,8 @@
+.gameboard-container {
+  position: relative;
+  width: 560px; /* 140 lógicos * 4 de escala */
+  margin: auto;
+  background-color: #fafafa;
+  border: 2px solid #ccc;
+  overflow: hidden;
+}
