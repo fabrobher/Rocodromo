@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
@@ -24,6 +25,13 @@ public interface PlayerRepository extends CrudRepository<Player, Integer> {
     Optional<Player> findByPlayerName(String username)throws DataAccessException;
 
     Optional<Player> findByUser(User user);
+
+    @Query("SELECT p FROM Player p WHERE p.user.username = :username AND p.match.code = :matchCode")
+    Optional<Player> findByUsernameAndMatchCode(@Param("username") String username, @Param("matchCode") String matchCode);
+
+    
+    
+
 
 
     

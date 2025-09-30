@@ -101,7 +101,7 @@ export default function Lobby() {
 
   const toggleReadyStatus = async () => {
     try {
-      const response = await fetch(`/api/v1/players/toggleReady`, {
+      const response = await fetch(`/api/v1/players/${match.code}/toggleReady`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${jwt}`,
@@ -158,7 +158,7 @@ export default function Lobby() {
 
   const changeStatusToNotReady = async () => {
     try {
-      const response = await fetch(`/api/v1/players/notReady`, {
+      const response = await fetch(`/api/v1/players/${match.code}/notReady`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${jwt}`,
@@ -340,11 +340,14 @@ export default function Lobby() {
               alignItems: "center",
             }}
           >
-            { players.length >= 2 && (
-            <Button color="primary" onClick={toggleReadyStatus}>
-              {currentPlayer?.playerStatus ? "Not Ready" : "Ready"}
-            </Button>)
-            }
+          { players.length >= 2 && (
+              <Button
+                color={currentPlayer?.lobbyState === "READY" ? "danger" : "primary"} // 🔵 Azul si está Ready, 🔴 Rojo si está Not Ready
+                onClick={toggleReadyStatus}
+              >
+                {currentPlayer?.lobbyState === "READY" ? "Not Ready" : "Ready"}
+              </Button>
+          )}
           </div>
           {startMatchPopup && (
             <div

@@ -2,6 +2,7 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.players;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -34,41 +35,45 @@ public class PlayerRestController {
 
 
 
-    @PutMapping("/toggleReady")
+    @PutMapping("/{code}/toggleReady")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Player> toggleReadyStatus() {
-        // Obtener el jugador autenticado
-        Player currentPlayer = playerService.findCurrentPlayer();
+    public ResponseEntity<Player> toggleReadyStatus(@PathVariable String code) {
+        // Obtener el jugador autenticado en el match correcto
+        Player currentPlayer = playerService.findCurrentPlayer(code);
         RestPreconditions.checkNotNull(currentPlayer, "Player", "username", currentPlayer.getUsername());
 
-        // Cambiar el estado entre READY y WAITING
+        // Cambiar el estado entre READY y NOT_READY
         if (currentPlayer.getLobbyState() == LobbyActions.READY) {
             currentPlayer.setLobbyState(LobbyActions.NOT_READY);
         } else {
             currentPlayer.setLobbyState(LobbyActions.READY);
         }
 
+        // Guardar cambios en el repositorio
         Player updated = playerService.savePlayer(currentPlayer);
+
+        // Retornar el player actualizado con estado HTTP 200 OK
         return new ResponseEntity<>(updated, HttpStatus.OK);
     }
 
 
-    @PutMapping("/notReady")
+    @PutMapping("/{code}/notReady")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Player> togglePlayerStatusToNotReady() {
-        // Obtener el jugador autenticado
-        Player currentPlayer = playerService.findCurrentPlayer();
+    public ResponseEntity<Player> togglePlayerStatusToNotReady(@PathVariable String code) {
+        // Obtener el jugador autenticado en el match correcto
+        Player currentPlayer = playerService.findCurrentPlayer(code);
         RestPreconditions.checkNotNull(currentPlayer, "Player", "username", currentPlayer.getUsername());
 
-        // Establecer el estado como  NotReady
+        // Establecer el estado como NOT_READY
         currentPlayer.setLobbyState(LobbyActions.NOT_READY);
 
         // Guardar los cambios
         Player updatedPlayer = playerService.savePlayer(currentPlayer);
 
-        // Retornar el jugador actualizado
+        // Retornar el jugador actualizado con estado HTTP 200 OK
         return new ResponseEntity<>(updatedPlayer, HttpStatus.OK);
     }
+
 
 
 

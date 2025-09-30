@@ -19,6 +19,7 @@ public class ConcretePlayerBuilder extends AbstractPlayerBuilder {
         player.setCurrentHold(currentHold);
         player.setSticked(isSticked);
         player.setUser(user);
+        player.setMatch(match);
         player.setHasTakenRopeThisTurn(hasTakenRopeThisTurn);
         return player;
     }

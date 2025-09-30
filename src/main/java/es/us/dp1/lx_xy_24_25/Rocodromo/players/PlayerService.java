@@ -57,6 +57,17 @@ public class PlayerService {
             .orElseThrow(() -> new ResourceNotFoundException("Player", "user", currentUser.getUsername()));
     }
 
+    @Transactional(readOnly = true)
+    public Player findCurrentPlayer(String matchCode) {
+        // Usuario autenticado
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        
+        // Buscar al player de ese usuario en ese match
+        return playerRepository.findByUsernameAndMatchCode(username, matchCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Player not found in match " + matchCode));
+    }
+
+
 
 
 

@@ -64,6 +64,12 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
         return this;
     }
 
+    @Override
+    public PlayerBuilder withMatch(Match match) {
+        this.match = match;
+        return this;
+    }
+
     public PlayerBuilder  withLobbyState(LobbyActions lobbyState){
         this.lobbyState = lobbyState;
         return this;

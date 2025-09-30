@@ -18,6 +18,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
@@ -60,8 +61,8 @@ public class Match extends NamedEntity{
     @ManyToOne
     User creator;
 
-    @ManyToMany(cascade = CascadeType.PERSIST)
-    List<Player> players;
+    @OneToMany(mappedBy = "match", cascade = CascadeType.PERSIST, orphanRemoval = true)
+    private List<Player> players;
 
     @OneToOne
     @JoinColumn(name = "current_turn_player_id")
