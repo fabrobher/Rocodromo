@@ -88,18 +88,14 @@ El siguiente mockup representa el **estado inicial de la partida** dentro del ju
 
 ![Descomposición en componentes de la interfaz de Rocodromo](https://github.com/gii-is-DP1/DP1-2024-2025--2Conv-G1/blob/fabrobher/docs/deliverables/images/Mock-up%20Rocodromo.png)
 
-  - App – Componente principal de la aplicación
-    - $\color{orange}{\textsf{NavBar – Barra de navegación superior}}$
-        - $\color{darkred}{\textsf{[ NavButton ] – Botón de navegación con icono (Rocodromo, Matches, Docs, Logout)}}$
-    - $\color{yellow}{\textsf{GameBoard – Zona principal del juego que agrupa muro y panel de cuerdas}}$  
-        - $\color{cyan}{\textsf{RopeInventoryPanel – Zona izquierda con las cuerdas disponibles por color}}$  
-            - $\color{magenta}{\textsf{[ RopeColorGroup ] – Grupo de cuerdas del mismo color}}$  
-                - $\color{mediumpurple}{\textsf{[ AddCarabinerButton ] – Botón interactivo para añadir un mosquetón a una cuerda}}$  
-        - $\color{darkblue}{\textsf{[ WallSection ] – Cada bloque de color que compone el muro}}$  
-            - $\color{pink}{\textsf{[ Stage ] – Tramo, subdivisión vertical de una sección (nivel de altura)}}$  
-                - $\color{seagreen}{\textsf{[ Hold ] – Presa de escalada (círculo blanco), puede estar disponible u ocupada por un jugador}}$  
-    - $\color{lightgreen}{\textsf{PlayersInfoPanel – Zona derecha con el estado de cada jugador}}$
-        - $\color{darkgreen}{\textsf{[ PlayerCard ] – Información de jugador: nombre, número de mosquetones y el Inventario de cuerdas}}$
+- App – Componente principal de la aplicación
+  - $\color{orange}{\textsf{NavBar – Barra superior de navegación}}$
+    - $\color{darkred}{\textsf{[ NavButton ] – Botón de navegación con icono (Rocódromo, Matches, Logout)}}$
+  - $\color{darkblue}{\textsf{GameBoard – Área central del juego que agrupa el tablero de juego}}$  
+  - $\color{cyan}{\textsf{RopeInventoryPanel – Panel lateral izquierdo con las cuerdas disponibles por color}}$  
+  - $\color{lightgreen}{\textsf{PlayersInfoPanel – Panel lateral derecho con el estado de cada jugador}}$
+
+
 
 
 ## Documentación de las APIs
