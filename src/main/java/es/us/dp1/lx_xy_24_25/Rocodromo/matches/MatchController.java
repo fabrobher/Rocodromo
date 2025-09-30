@@ -176,6 +176,7 @@ public class MatchController {
         // Crear y configurar el nuevo Player
         Player newPlayer = new ConcretePlayerBuilder()
                 .withUsername(user.getUsername())
+                .withMatch(match)
                 .withRopesInventory(new ArrayList<>())
                 .withNumberCarabiners(2)
                 .withPlayerState(PlayerActions.WAITING)

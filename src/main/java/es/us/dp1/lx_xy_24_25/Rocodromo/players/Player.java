@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
+import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
@@ -76,6 +77,11 @@ public class Player extends BaseEntity {
 	public boolean isActive(){
 		return playerState == PlayerActions.CLIMBING || playerState == PlayerActions.PREPARING;
 	}
+
+	@ManyToOne
+	@JoinColumn(name = "match_id", nullable = false)
+	@JsonBackReference("match-player")
+	private Match match;
 
 	
 
