@@ -248,6 +248,22 @@ public class MatchController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid color: " + color);
         }
     }
+
+    @PutMapping("/{code}/assignNextRope/{color}")
+    public ResponseEntity<?> assignNextShortestRope(
+            @PathVariable("code") String code,
+            @PathVariable("color") String color) {
+        try {
+            Rope rope = matchService.assignLongerRopeBasedOnCarabiners(
+                    code, Color.valueOf(color.toUpperCase()));
+            return ResponseEntity.ok(rope);
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid color: " + color);
+        }
+    }
+
     // Añadir un mosquetón a la cuerda más corta
     @PutMapping("/{code}/addCarabiner/{color}")
     public ResponseEntity<?> addCarabinerToShortestRope(@PathVariable("code") String code,@PathVariable("color") String color) {
@@ -258,6 +274,29 @@ public class MatchController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }
+
+    @PutMapping("/{code}/deleteRope/{color}")
+    public ResponseEntity<?> deleteShortestRopeFromCurrentPlayer(
+            @PathVariable("code") String code,
+            @PathVariable("color") String color) {
+        try {
+            // Convertimos el string a enum (asegurando mayúsculas)
+            Color enumColor = Color.valueOf(color.toUpperCase());
+
+            // Llamada al servicio
+            Rope deleted = matchService.deleteShortestRopeFromCurrentPlayer(code, enumColor);
+            return ResponseEntity.ok(deleted);
+
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            // Errores esperados: turno incorrecto, sin cuerdas en inventario, etc.
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+
+        } catch (IllegalArgumentException e) {
+            // Error de color inválido
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid color: " + color);
+        }
+    }
+
 
     @PutMapping("/{code}/movePlayer")
     public ResponseEntity<PlayerMovedDTO> movePlayer(
