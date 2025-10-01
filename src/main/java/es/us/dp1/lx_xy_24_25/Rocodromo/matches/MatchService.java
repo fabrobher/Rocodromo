@@ -1,7 +1,9 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.matches;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -283,6 +285,10 @@ public class MatchService {
         return selectedRope;
     }
 
+
+
+    
+
     @Transactional
     public Rope addCarabinerToShortestRope(String matchCode, Color color) {
         Match match = getMatchByCode(matchCode);
@@ -322,6 +328,53 @@ public class MatchService {
 
         return rope;
     }
+
+
+    @Transactional
+    public Rope deleteShortestRopeFromCurrentPlayer(String matchCode, Color color) {
+        Match match = getMatchByCode(matchCode);
+        if (match == null) throw new IllegalStateException("Match not found");
+
+        Player currentPlayer = match.getCurrentTurnPlayer();
+        if (currentPlayer == null) {
+            throw new IllegalStateException("No current player");
+        }
+
+        // Verificar usuario actual
+        User currentUser = userService.findCurrentUser();
+        if (!currentUser.getUsername().equals(currentPlayer.getUser().getUsername())) {
+            throw new IllegalStateException("It's not your turn");
+        }
+
+        // Buscar las cuerdas del jugador de ese color
+        List<Rope> playerRopes = currentPlayer.getRopesInventory().stream()
+                .filter(r -> r.getRopeColor().equals(color))
+                .sorted(Comparator.comparingDouble(Rope::getLength)) // ordenar de más corta a más larga
+                .collect(Collectors.toList());
+
+        if (playerRopes.isEmpty()) {
+            throw new IllegalStateException("No ropes of this color in your inventory!");
+        }
+
+        // Seleccionar la más corta
+        Rope shortestRope = playerRopes.get(0);
+
+        // Eliminar del inventario del jugador
+        currentPlayer.getRopesInventory().remove(shortestRope);
+
+        // Añadir de nuevo al gameboard
+        Gameboard gameboard = match.getGameboard();
+        List<Rope> ropes = ropeRepository.findAllByColorAndGameboardIdOrdered(color, gameboard.getId());
+        if (ropes.isEmpty()) throw new IllegalStateException("No ropes of this color");
+
+        gameboard.getRopes().add(shortestRope);
+
+        // Guardar cambios
+        playerRepository.save(currentPlayer);
+        gameboardRepository.save(gameboard);
+        return shortestRope;
+    }
+
 
     // movimiento
     public PlayerMovedDTO movePlayer(String matchCode, PlayerMovedDTO dto) {

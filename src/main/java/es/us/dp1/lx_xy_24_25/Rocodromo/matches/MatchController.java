@@ -259,6 +259,29 @@ public class MatchController {
         }
     }
 
+    @PutMapping("/{code}/deleteRope/{color}")
+    public ResponseEntity<?> deleteShortestRopeFromCurrentPlayer(
+            @PathVariable("code") String code,
+            @PathVariable("color") String color) {
+        try {
+            // Convertimos el string a enum (asegurando mayúsculas)
+            Color enumColor = Color.valueOf(color.toUpperCase());
+
+            // Llamada al servicio
+            Rope deleted = matchService.deleteShortestRopeFromCurrentPlayer(code, enumColor);
+            return ResponseEntity.ok(deleted);
+
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            // Errores esperados: turno incorrecto, sin cuerdas en inventario, etc.
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+
+        } catch (IllegalArgumentException e) {
+            // Error de color inválido
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid color: " + color);
+        }
+    }
+
+
     @PutMapping("/{code}/movePlayer")
     public ResponseEntity<PlayerMovedDTO> movePlayer(
             @PathVariable("code") String matchCode,

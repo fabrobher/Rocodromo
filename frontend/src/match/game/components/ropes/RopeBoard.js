@@ -2,7 +2,7 @@ import './ropeboard.css';
 
 const COLORS = ['red', 'blue', 'green', 'purple', 'orange'];
 
-export default function RopeBoard({ ropesByColor, onTakeRope, onAddCarabiner }) {
+export default function RopeBoard({ ropesByColor, onTakeRope, onAddCarabiner, onDeleteShortestRope}) {
   return (
     <div className="board">
       {COLORS.map((color) => (
@@ -18,6 +18,7 @@ export default function RopeBoard({ ropesByColor, onTakeRope, onAddCarabiner }) 
           <div className="buttons">
             <button onClick={() => onTakeRope(color)}>Take rope</button>
             <button onClick={() => onAddCarabiner(color)}>+ Carabiner Shortest Rope</button>
+            <button onClick={() => onDeleteShortestRope(color)}> 🗑 Delete Shortest Rope</button>
           </div>
         </div>
       ))}

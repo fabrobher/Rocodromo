@@ -94,6 +94,32 @@ export default function MatchPlay() {
         }
     };
 
+    const onDeleteShortestRope = async (color) => {
+    try {
+        const response = await fetch(`/api/v1/matches/${code}/deleteRope/${color}`, {
+        method: "PUT",
+        headers: {
+            Authorization: `Bearer ${jwt}`,
+            "Content-Type": "application/json"
+        }
+        });
+
+        if (!response.ok) {
+        const errorText = await response.text();
+        setMessage(errorText || "Error deleting rope");
+        setVisible(true);
+        return;
+        }
+
+        const deletedRope = await response.json();
+        console.log("Deleted shortest rope:", deletedRope);
+    } catch (error) {
+        setMessage("Unexpected error deleting rope.");
+        setVisible(true);
+    }
+    };
+
+
 
     const onMoveToHold = async (hold) => {
         try {
@@ -190,6 +216,7 @@ export default function MatchPlay() {
                 ropesByColor={ropesByColor}
                 onTakeRope={onTakeRope}
                 onAddCarabiner={onAddCarabiner}
+                onDeleteShortestRope={onDeleteShortestRope}
                 />
             </div>
             {getErrorModal(setVisible, errorVisible, errorMessage)}
