@@ -3,7 +3,6 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.matches;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -266,6 +265,9 @@ public class MatchService {
             currentPlayer.setNumberCarabiners(numberCarabinersPlayer + selectedRope.getNumberCarabiners());
         }
 
+        // La cuerda pasa a no tener mosquetones
+        selectedRope.setNumberCarabiners(0);
+
         // Asignar cuerda al jugador
         currentPlayer.getRopesInventory().add(selectedRope);
         currentPlayer.setHasTakenRopeThisTurn(true);
@@ -285,6 +287,68 @@ public class MatchService {
         return selectedRope;
     }
 
+    @Transactional
+    public Rope assignLongerRopeBasedOnCarabiners(String matchCode, Color color) {
+        Match match = getMatchByCode(matchCode);
+        if (match == null) throw new IllegalStateException("Match not found");
+
+        Player currentPlayer = match.getCurrentTurnPlayer();
+        if (currentPlayer == null) {
+            throw new IllegalStateException("No current player");
+        }
+
+        // Verificar usuario actual
+        User currentUser = userService.findCurrentUser();
+        if (!currentUser.getUsername().equals(currentPlayer.getUser().getUsername())) {
+            throw new IllegalStateException("It's not your turn");
+        }
+
+        // Obtener todas las cuerdas del tablero de ese color, ordenadas
+        Gameboard gameboard = match.getGameboard();
+        List<Rope> ropes = ropeRepository.findAllByColorAndGameboardIdOrdered(color, gameboard.getId());
+
+        if (ropes.size() < 2) {
+            throw new IllegalStateException("Not enough ropes of this color available");
+        }
+
+        Rope ropeFirst = ropes.get(0);
+        int carabiners = ropeFirst.getNumberCarabiners();
+
+        if (carabiners == 0) {
+            throw new IllegalStateException("The shortest rope has no carabiners");
+        }
+
+        // índice de la cuerda a elegir: hasta "carabiners" posiciones más largas
+        int targetIndex = Math.min(carabiners, ropes.size() - 1);
+        Rope chosen = ropes.get(targetIndex);
+
+        // Asignar cuerda al jugador
+        currentPlayer.getRopesInventory().add(chosen);
+        currentPlayer.setHasTakenRopeThisTurn(true);
+
+        // Sumar mosquetones si la cuerda los tiene
+        if (chosen.getNumberCarabiners() > 0) {
+            currentPlayer.setNumberCarabiners(
+                currentPlayer.getNumberCarabiners() + chosen.getNumberCarabiners()
+            );
+        }
+
+        // La cuerda pasa a no tener mosquetones
+        chosen.setNumberCarabiners(0);
+
+        // Eliminar cuerda del gameboard
+        gameboard.getRopes().remove(chosen);
+
+        // Guardar los cambios
+        playerRepository.save(currentPlayer);
+        gameboardRepository.save(gameboard);
+        matchRepository.save(match);
+
+        // Cambio de turno automático
+        changeTurn(match);
+
+        return chosen;
+    }
 
 
     
@@ -314,8 +378,16 @@ public class MatchService {
             throw new IllegalStateException("You don't have any carabiners");
         }
 
-        // Añadir mosquetón a la cuerda
-        Rope rope = ropes.get(0); // más corta
+        // Cuerda más corta
+        Rope rope = ropes.get(0);
+
+        // Límite de mosquetones según cuántas cuerdas queden
+        int maxCarabiners = ropes.size() - 1;
+        if (rope.getNumberCarabiners() >= maxCarabiners) {
+            throw new IllegalStateException("You can't add more carabiners to this rope. Limit reached: " + maxCarabiners);
+        }
+
+        // Añadir mosquetón
         rope.setNumberCarabiners(rope.getNumberCarabiners() + 1);
 
         // Quitar un mosquetón al jugador
@@ -328,6 +400,7 @@ public class MatchService {
 
         return rope;
     }
+
 
 
     @Transactional
@@ -346,34 +419,35 @@ public class MatchService {
             throw new IllegalStateException("It's not your turn");
         }
 
-        // Buscar las cuerdas del jugador de ese color
+        // Buscar cuerdas de ese color en inventario
         List<Rope> playerRopes = currentPlayer.getRopesInventory().stream()
-                .filter(r -> r.getRopeColor().equals(color))
-                .sorted(Comparator.comparingDouble(Rope::getLength)) // ordenar de más corta a más larga
-                .collect(Collectors.toList());
+                .filter(r -> r.getRopeColor().equals(color))  // asegúrate de usar getColor()
+                .sorted(Comparator.comparingDouble(Rope::getLength))
+                .toList();
 
         if (playerRopes.isEmpty()) {
             throw new IllegalStateException("No ropes of this color in your inventory!");
         }
 
-        // Seleccionar la más corta
+        // Seleccionamos la más corta
         Rope shortestRope = playerRopes.get(0);
 
         // Eliminar del inventario del jugador
         currentPlayer.getRopesInventory().remove(shortestRope);
 
-        // Añadir de nuevo al gameboard
+        // Devolverla al tablero SIEMPRE
         Gameboard gameboard = match.getGameboard();
-        List<Rope> ropes = ropeRepository.findAllByColorAndGameboardIdOrdered(color, gameboard.getId());
-        if (ropes.isEmpty()) throw new IllegalStateException("No ropes of this color");
-
         gameboard.getRopes().add(shortestRope);
 
         // Guardar cambios
         playerRepository.save(currentPlayer);
         gameboardRepository.save(gameboard);
+
         return shortestRope;
     }
+
+    
+    
 
 
     // movimiento

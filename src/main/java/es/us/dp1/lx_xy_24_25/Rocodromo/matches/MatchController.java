@@ -248,6 +248,22 @@ public class MatchController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid color: " + color);
         }
     }
+
+    @PutMapping("/{code}/assignNextRope/{color}")
+    public ResponseEntity<?> assignNextShortestRope(
+            @PathVariable("code") String code,
+            @PathVariable("color") String color) {
+        try {
+            Rope rope = matchService.assignLongerRopeBasedOnCarabiners(
+                    code, Color.valueOf(color.toUpperCase()));
+            return ResponseEntity.ok(rope);
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid color: " + color);
+        }
+    }
+
     // Añadir un mosquetón a la cuerda más corta
     @PutMapping("/{code}/addCarabiner/{color}")
     public ResponseEntity<?> addCarabinerToShortestRope(@PathVariable("code") String code,@PathVariable("color") String color) {
