@@ -154,12 +154,12 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         for (int j = 0; j < colors.length; j++) {
             for (int i = 0; i < 4; i++) {
                 Rope rope = new ConcreteRopeBuilder()
-                        .withName(colorNames[j] + " Rope " + (i + 1))  // Nombre de la cuerda
-                        .withColor(colors[j])  // Color de la cuerda
-                        .withLength((i + 1.5) * 10)  // Longitud de la cuerda
-                        .withNumberCarabiners(0)  // Número de mosquetones (por defecto 0)
+                        .withName(colorNames[j] + " Rope " + (i + 1))  
+                        .withColor(colors[j])  
+                        .withLength(25.5 + (i * 10))  
+                        .withNumberCarabiners(0)  
                         .build();
-                ropes.add(rope);  // Añadir cuerda a la lista
+                ropes.add(rope);  
             }
         }
 
