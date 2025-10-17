@@ -5,6 +5,7 @@ import java.util.List;
 import org.jpatterns.gof.BuilderPattern;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
@@ -58,6 +59,7 @@ public class Player extends BaseEntity {
 	// Modelo bidireccional con Hold
 	@OneToOne(cascade = CascadeType.PERSIST)
 	@JoinColumn(name = "current_hold", unique = true)
+	@JsonManagedReference("hold-player")  //  Evita recursión al serializar Player
 	private Hold currentHold;
 
 	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hold

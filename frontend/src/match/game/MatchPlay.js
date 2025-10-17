@@ -8,6 +8,7 @@ import useAutoFetchState from "../../util/useAutoFetchState";
 import GameboardView from "./components/gameboard/GameboardView";
 import PlayerArea from "./components/players/PlayerArea";
 import RopeBoard from "./components/ropes/RopeBoard";
+import getStateChoiceModal from "../../util/getStateChoiceModal";
 
 export default function MatchPlay() {
     
@@ -15,7 +16,7 @@ export default function MatchPlay() {
     const code = getIdFromUrl(2);
 
     // Get the JWT token from the token service
-    const jwt = tokenService.getLocalAccessToken();
+    const jwt = tokenService.getLocalAccessToken(); 
 
     //playeUsername
     const username = useMemo(() => jwtDecode(jwt)?.sub, [jwt]);
@@ -31,6 +32,9 @@ export default function MatchPlay() {
 
     //Variables juego
     const [currentTurn, setCurrentTurn] = useState()
+    const [stateModalVisible, setStateModalVisible] = useState(null);
+    const [currentPlayer, setCurrentPlayer] = useState(null); 
+
     
     //Errores
     const [errorVisible, setVisible] = useState(false);
@@ -40,9 +44,63 @@ export default function MatchPlay() {
 
 
 
+    // Sincroniza info del match -> turno y tu jugador
     useEffect(() => {
-    setCurrentTurn(match?.currentTurnPlayer?.username);
-    }, [match]);
+        setCurrentTurn(match?.currentTurnPlayer?.username);
+        if (match?.players && username) {
+        const me = match.players.find((p) => p.username === username);
+        setCurrentPlayer(me || null);
+        }
+    }, [match, username]);
+
+
+    // Mostrar el modal SOLO cuando es tu turno y estás en ACTIVE
+    useEffect(() => {
+        if (
+        currentTurn === username &&
+        currentPlayer?.playerState === "ACTIVE"
+        ) {
+        setStateModalVisible(true);
+        } else {
+        setStateModalVisible(false);
+        }
+        
+    }, [currentTurn, username, currentPlayer]);
+
+
+    // Lógica turno ---------------------------------------------
+    const onChooseState = async (state) => {
+        try {
+            const response = await fetch(`/api/v1/matches/${code}/setState/${state}`, {
+            method: "PUT",
+            headers: {
+                Authorization: `Bearer ${jwt}`,
+            },
+            });
+
+            if (!response.ok) {
+            const error = await response.text();
+            setMessage(error);
+            setVisible(true);
+            return;
+            }
+
+            const updatedPlayer = await response.json();
+            console.log("Player state updated:", updatedPlayer);
+
+            // Cierra el modal y refresca la partida
+            setStateModalVisible(false);
+
+            // Actualiza los datos del match
+            const refreshed = await fetch(`/api/v1/matches/code/${code}`, {
+            headers: { Authorization: `Bearer ${jwt}` },
+            });
+            setMatch(await refreshed.json());
+        } catch (error) {
+            setMessage("Unexpected error setting player state.");
+            setVisible(true);
+        }
+    };
 
 
 
@@ -146,42 +204,37 @@ export default function MatchPlay() {
         }
     };
 
+    // Mover jugador a un hold ---------------------------------------------
 
-
-    const onMoveToHold = async (hold) => {
+    const movePlayer = async (holdId) => {
         try {
-            const response = await fetch(`/api/v1/matches/${code}/movePlayer`, {
-                method: "PUT",
-                headers: {
-                    Authorization: `Bearer ${jwt}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    holdId: hold.id,
-                    level: hold.level,
-                    distance: 0,
-                    color: hold.holdColor,
-                    username: username // ✅ Añadido
-                })
+            const response = await fetch(`/api/v1/matches/${match.code}/move`, {
+            method: "PUT",
+            headers: {
+                Authorization: `Bearer ${jwt}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                username: jwtDecode(jwt).sub, // jugador actual
+                holdId: holdId, // hold seleccionado
+            }),
             });
 
             if (!response.ok) {
-                const errorText = await response.text();
-                setMessage(errorText || "Error moving to hold");
-                setVisible(true);
-                return;
+            const error = await response.text();
+            console.error("Error moving player:", error);
+            alert(error);
+            return;
             }
 
             const updatedPlayer = await response.json();
-            console.log("Player moved:", updatedPlayer);
-
-            setMatch(null);
-            setGameboard(null);
+            console.log("Player moved successfully:", updatedPlayer);
+            // aquí puedes refrescar el estado del juego
         } catch (error) {
-            setMessage("Unexpected error moving to hold.");
-            setVisible(true);
+            console.error("Unexpected error:", error);
         }
     };
+
 
 
 
@@ -234,7 +287,7 @@ export default function MatchPlay() {
             <div style={{ display: "flex", justifyContent: "center", margin: "30px 0" }}>
                 {gameboard?.sections && <GameboardView
                                 sections={gameboard.sections}
-                                onHoldClick={onMoveToHold}
+                                onHoldClick={movePlayer}
                                 />}
             </div>
 
@@ -247,6 +300,7 @@ export default function MatchPlay() {
                 onTakeNextRope={onTakeNextRope}  
                 />
             </div>
+            {getStateChoiceModal(setStateModalVisible, stateModalVisible, onChooseState)}
             {getErrorModal(setVisible, errorVisible, errorMessage)}
         </div>
     );

@@ -30,6 +30,9 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.TooManyPlayersInMatchException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.HoldService;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.builder.ConcreteHoldBuilder;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerMovedDTO;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerService;
@@ -53,6 +56,8 @@ public class MatchController {
 
     private final PlayerService playerService;
 
+    private final HoldService holdService;
+
 
 
 
@@ -60,11 +65,13 @@ public class MatchController {
     public MatchController( MatchService matchService,
             GameboardService gameboardService,
             UserService userService,
-            PlayerService playerService) {
+            PlayerService playerService,
+            HoldService holdService) {
         this.matchService = matchService;
         this.gameboardService = gameboardService;
         this.userService = userService;
         this.playerService = playerService;
+        this.holdService = holdService; 
     }
 
     // GETS--------------------------------------------------------------------------------
@@ -186,8 +193,19 @@ public class MatchController {
                 .withUser(user)
                 .withHasTakenRopeThisTurn(false)
                 .build();
+        Hold holdInicio= new ConcreteHoldBuilder()
+                                .withName("START")
+                                .withHoldColor(Color.GRAY)
+                                .withIsThereAPlayer(true)
+                                .withPositionX(0.0)
+                                .withPositionY(0.0)
+                                .build();
+
+        newPlayer.setCurrentHold(holdInicio);
+        holdInicio.setOccupiedBy(newPlayer);
         
         playerService.savePlayer(newPlayer); // Guardar el nuevo jugador
+        holdService.save(holdInicio); // Guardar el hold de inicio
 
         // Relacionar player con el match (ManyToMany)
         match.getPlayers().add(newPlayer);
@@ -236,6 +254,18 @@ public class MatchController {
         return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
     }
 
+    // Cambio de estado jugador
+    @PutMapping("/{code}/setState/{state}")
+    public ResponseEntity<?> setPlayerStateInMatch(@PathVariable("code") String matchCode, @PathVariable("state") PlayerActions state) {
+        try {
+            Player updatedPlayer = matchService.setPlayerStateInMatch(matchCode, state);
+            return ResponseEntity.ok(updatedPlayer);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+
     // Asignar cuerda mas corta al jugador actual
     @PutMapping("/{code}/assignRope/{color}")
     public ResponseEntity<?> assignShortestRopeToCurrentPlayer(@PathVariable("code") String code, @PathVariable("color") String color) {
@@ -276,9 +306,7 @@ public class MatchController {
     }
 
     @PutMapping("/{code}/deleteRope/{color}")
-    public ResponseEntity<?> deleteShortestRopeFromCurrentPlayer(
-            @PathVariable("code") String code,
-            @PathVariable("color") String color) {
+    public ResponseEntity<?> deleteShortestRopeFromCurrentPlayer(@PathVariable("code") String code, @PathVariable("color") String color) {
         try {
             // Convertimos el string a enum (asegurando mayúsculas)
             Color enumColor = Color.valueOf(color.toUpperCase());
@@ -298,13 +326,19 @@ public class MatchController {
     }
 
 
-    @PutMapping("/{code}/movePlayer")
-    public ResponseEntity<PlayerMovedDTO> movePlayer(
-            @PathVariable("code") String matchCode,
-            @RequestBody PlayerMovedDTO dto) {
+    @PutMapping("/{code}/move")
+    public ResponseEntity<?> movePlayerToHold(@PathVariable("code") String code, @RequestBody PlayerMovedDTO playerMovedDTO) {
+        try {
+            Player movedPlayer = matchService.movePlayerToHold(
+                    code,
+                    playerMovedDTO.getUsername(),
+                    playerMovedDTO.getHoldId()   
+            );
+            return ResponseEntity.ok(movedPlayer);
 
-        PlayerMovedDTO result = matchService.movePlayer(matchCode, dto);
-        return ResponseEntity.ok(result);
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
     }
 
 

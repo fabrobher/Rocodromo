@@ -37,9 +37,14 @@ export default function useAutoFetchState(initialValue, url, jwt, setMessage, se
         })
         .catch(err => {
           console.error("Fetching failed:", err);
-          setMessage?.("Error fetching data");
-          setVisible(true);
+          // Evitar mostrar error fugaz por cortes temporales de fetch
+          if (!navigator.onLine) {
+            setMessage?.("Connection lost. Trying to reconnect...");
+          } else {
+            console.warn("Temporary fetch issue (ignored).");
+          }
         });
+
     };
 
     const idInterval = setInterval(load, intervalMs);

@@ -1,16 +1,11 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.players;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter
+@Setter
 public class PlayerMovedDTO {
-    private String username;
-    private Integer holdId;
-    private Integer level;
-    private double distance;
-    private String color;
+    private String username; // nombre del jugador que se mueve
+    private Integer holdId;  // id del hold al que se mueve
 }
