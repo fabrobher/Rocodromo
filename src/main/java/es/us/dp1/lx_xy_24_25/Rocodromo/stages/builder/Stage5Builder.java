@@ -46,7 +46,7 @@ public class Stage5Builder extends AbstractStageBuilder {
         // Stage 5
 
         Hold hold1 = new ConcreteHoldBuilder()
-                                .withName("Stage-5-Hold-1")
+                                .withName("S5-Hold1-Red")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(26.8)
                                 .withPositionY(7.1)
@@ -56,7 +56,7 @@ public class Stage5Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold1);
 
         Hold hold2 = new ConcreteHoldBuilder()
-                                .withName("Stage-5-Hold-2")
+                                .withName("S5-Hold2-Purple")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(59.1)
                                 .withPositionY(10.8)
@@ -66,7 +66,7 @@ public class Stage5Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold2);
 
         Hold hold3 = new ConcreteHoldBuilder()
-                                .withName("Stage-5-Hold-3")
+                                .withName("S5-Hold3-Orange")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(6.3)
                                 .withPositionY(26.3)
@@ -76,7 +76,7 @@ public class Stage5Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold3);
 
         Hold hold4 = new ConcreteHoldBuilder()
-                                .withName("Stage-5-Hold-4")
+                                .withName("S5-Hold4-Purple")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(65.2)
                                 .withPositionY(34.0)
@@ -86,7 +86,7 @@ public class Stage5Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold4);
 
         Hold hold5 = new ConcreteHoldBuilder()
-                                .withName("Stage-5-Hold-5")
+                                .withName("S5-Hold5-Red")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(42.8)
                                 .withPositionY(44.2)
@@ -96,7 +96,7 @@ public class Stage5Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold5);
 
         Hold hold6 = new ConcreteHoldBuilder()
-                                .withName("Stage-5-Hold-6")
+                                .withName("S5-Hold6-Blue")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(10.0)
                                 .withPositionY(61.9)
@@ -106,7 +106,7 @@ public class Stage5Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold6);
 
         Hold hold7 = new ConcreteHoldBuilder()
-                                .withName("Stage-5-Hold-7")
+                                .withName("S5-Hold7-Blue")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(47.0)
                                 .withPositionY(65.5)
