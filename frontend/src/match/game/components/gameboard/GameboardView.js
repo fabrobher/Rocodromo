@@ -100,22 +100,22 @@ export default function GameboardView({ sections, onHoldClick }) {
       {sections.map((section) => (
         <React.Fragment key={section.level}>
           {section.stageLeft?.holds.map((hold, i) => (
-            <button
-              key={`left-${section.level}-${i}`}
-              type="button"
-              style={getHoldStyle(hold, section.level, false)}
-              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
-              onClick={() => onHoldClick?.(hold)}
-            />
-          ))}
-          {section.stageRight?.holds.map((hold, i) => (
-            <button
-              key={`right-${section.level}-${i}`}
-              type="button"
-              style={getHoldStyle(hold, section.level, true)}
-              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
-              onClick={() => onHoldClick?.(hold)}
-            />
+              <button
+                key={`left-${section.level}-${i}`}
+                type="button"
+                style={getHoldStyle(hold, section.level, false)}
+                title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
+                onClick={() => onHoldClick?.(hold.id)} 
+              />
+            ))}
+            {section.stageRight?.holds.map((hold, i) => (
+              <button
+                key={`right-${section.level}-${i}`}
+                type="button"
+                style={getHoldStyle(hold, section.level, true)}
+                title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
+                onClick={() => onHoldClick?.(hold.id)} 
+              />
           ))}
           {getStageLineStyle(section.level) && (
             <div style={getStageLineStyle(section.level)} />

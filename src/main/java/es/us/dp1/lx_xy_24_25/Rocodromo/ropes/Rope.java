@@ -35,8 +35,8 @@ public class Rope extends BaseEntity{
     Color ropeColor;
 
     @NotNull
-    @DecimalMin("1.0")
-    @DecimalMax("5.5")
+    @DecimalMin("10.0")
+    @DecimalMax("555.5")
     Double length;
 
     @NotNull

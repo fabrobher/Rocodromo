@@ -17,6 +17,7 @@ public class ConcretePlayerBuilder extends AbstractPlayerBuilder {
         player.setPlayerState(playerState);
         player.setLobbyState(lobbyState);
         player.setCurrentHold(currentHold);
+        player.setStartLineCrossed(isStartLineCrossed);
         player.setSticked(isSticked);
         player.setUser(user);
         player.setMatch(match);

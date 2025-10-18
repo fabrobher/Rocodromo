@@ -2,6 +2,8 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.holds;
 
 import org.jpatterns.gof.BuilderPattern;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
@@ -53,7 +55,9 @@ public class Hold extends BaseEntity {
 
     // Modelo bidireccional con Player
     @OneToOne(mappedBy = "currentHold")
+    @JsonBackReference("hold-player") //  marca el lado "hijo" de la relación
     private Player occupiedBy;
+
 
 
     public Boolean isOccupied() {

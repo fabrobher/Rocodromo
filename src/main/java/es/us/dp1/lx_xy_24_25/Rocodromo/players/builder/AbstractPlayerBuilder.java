@@ -18,6 +18,7 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
     protected LobbyActions lobbyState;
     protected Hold currentHold;
     protected boolean isSticked;
+    protected boolean isStartLineCrossed;
     protected User user;
     protected Match match;
     protected boolean hasTakenRopeThisTurn;
@@ -49,6 +50,12 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
     @Override
     public PlayerBuilder withCurrentHold(Hold currentHold) {
         this.currentHold = currentHold;
+        return this;
+    }
+
+    @Override
+    public PlayerBuilder withIsStartLineCrossed(boolean isStartLineCrossed) {
+        this.isStartLineCrossed = isStartLineCrossed;
         return this;
     }
 

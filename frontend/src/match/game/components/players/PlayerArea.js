@@ -16,6 +16,9 @@ export default function PlayerArea({ players, onToggle, visible }) {
             <div>
               Carabiners: <strong>{player.numberCarabiners}</strong>
             </div>
+             <div>
+              Player state: <strong>{player.playerState}</strong>
+            </div>
             <div>
               Current Hold: <strong>{player.currentHold?.name || "Null"}</strong>
             </div>

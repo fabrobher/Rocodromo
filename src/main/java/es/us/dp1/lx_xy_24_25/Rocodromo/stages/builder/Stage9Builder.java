@@ -43,7 +43,7 @@ public class Stage9Builder extends AbstractStageBuilder {
         // Stage 9
 
         Hold hold1 = new ConcreteHoldBuilder()
-                                .withName("Stage-9-Hold-1")
+                                .withName("S9-Hold1-Purple")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(6.9)
                                 .withPositionY(6.8)
@@ -53,7 +53,7 @@ public class Stage9Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold1);
 
         Hold hold2 = new ConcreteHoldBuilder()
-                                .withName("Stage-9-Hold-2")
+                                .withName("S9-Hold2-Orange")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(42.1)
                                 .withPositionY(10.9)
@@ -63,7 +63,7 @@ public class Stage9Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold2);
 
         Hold hold3 = new ConcreteHoldBuilder()
-                                .withName("Stage-9-Hold-3")
+                                .withName("S9-Hold3-Green")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(65.5)
                                 .withPositionY(24.1)
@@ -73,7 +73,7 @@ public class Stage9Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold3);
 
         Hold hold4 = new ConcreteHoldBuilder()
-                                .withName("Stage-9-Hold-4")
+                                .withName("S9-Hold4-Orange")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(25.9)
                                 .withPositionY(27.8)
@@ -83,7 +83,7 @@ public class Stage9Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold4);
 
         Hold hold5 = new ConcreteHoldBuilder()
-                                .withName("Stage-9-Hold-5")
+                                .withName("S9-Hold5-Blue")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(46.4)
                                 .withPositionY(44.6)
@@ -93,7 +93,7 @@ public class Stage9Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold5);
 
         Hold hold6 = new ConcreteHoldBuilder()
-                                .withName("Stage-9-Hold-6")
+                                .withName("S9-Hold6-Blue")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(11.2)
                                 .withPositionY(58.9)
@@ -103,7 +103,7 @@ public class Stage9Builder extends AbstractStageBuilder {
         stage.getHolds().add(hold6);
 
         Hold hold7 = new ConcreteHoldBuilder()
-                                .withName("Stage-9-Hold-7")
+                                .withName("S9-Hold7-Green")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(60.2)
                                 .withPositionY(64.5)

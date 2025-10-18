@@ -23,6 +23,16 @@ function handleVisible(setVisible, visible) {
  * const modal = getErrorModal(setVisible, visible, "An error occurred!");
  */
 export default function getErrorModal(setVisible, visible = false, message = null) {
+    /*
+     useEffect(() => {
+        //  Evitar que el scroll quede bloqueado tras un modal que se abre/cierra rápido
+        if (!visible) {
+        document.body.style.overflow = "auto";
+        }
+    }, [visible]);
+    */
+    // No renderizar si no hay mensaje
+    
     if (message) {
         const closeBtn = (
             <button className="close" onClick={() => handleVisible(setVisible, visible)} type="button">

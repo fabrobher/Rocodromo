@@ -20,6 +20,7 @@ public interface PlayerBuilder {
     PlayerBuilder withPlayerState(PlayerActions playerState);
     PlayerBuilder withLobbyState(LobbyActions lobbyState);
     PlayerBuilder withCurrentHold(Hold currentHold);
+    PlayerBuilder withIsStartLineCrossed(boolean isStartLineCrossed);
     PlayerBuilder withSticked(boolean isSticked);
     PlayerBuilder withUser(User user);
     PlayerBuilder withMatch(Match match);

@@ -11,6 +11,8 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.builder.ConcreteHoldBuilder;
 import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.builder.ConcretePlayerBuilder;
@@ -104,6 +106,14 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
             throw new IllegalArgumentException("Username is required"); 
         }
 
+        Hold holdInicio= new ConcreteHoldBuilder()
+                                .withName("START")
+                                .withHoldColor(Color.GRAY)
+                                .withIsThereAPlayer(true)
+                                .withPositionX(0.0)
+                                .withPositionY(0.0)
+                                .build();
+
         // Crear un nuevo jugador
         Player player = new ConcretePlayerBuilder()
                             .withUser(creator)
@@ -114,84 +124,50 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                             .withPlayerState(PlayerActions.WAITING)
                             .withLobbyState(LobbyActions.NOT_READY)
                             .withCurrentHold(null)
+                            .withIsStartLineCrossed(false)
                             .withSticked(false)
                             .withHasTakenRopeThisTurn(false)
                             .build();
+
+        player.setCurrentHold(holdInicio);
+        holdInicio.setOccupiedBy(player);
+
+
 
         match.getPlayers().add(player);
     }
 
     public void initializeRopes(Gameboard gameboard) {
-        if(gameboard.getRopes()==null)
-            gameboard.setRopes(new ArrayList<Rope>());
-        else    gameboard.getRopes().clear();
-
-        // Ropes Green
-        for(int i= 0; i<4 ; i++){
-            Rope greenRope = new ConcreteRopeBuilder()
-                                    .withName("Green Rope " + (i + 1))
-                                    .withColor(Color.GREEN)
-                                    .withLength(i+1.5)
-                                    .withNumberCarabiners(0)
-                                    .build();
-            gameboard.getRopes().add(greenRope);
-        }
-        
-        // Ropes Purple
-        for(int i= 0; i<4 ; i++){
-            Rope purpleRope = new ConcreteRopeBuilder()
-                                    .withName("Purple Rope " + (i + 1))
-                                    .withColor(Color.PURPLE)
-                                    .withLength(i+1.5)
-                                    .withNumberCarabiners(0)
-                                    .build();
-            
-            gameboard.getRopes().add(purpleRope);
-        }
-        
-        // Red Purple
-
-        for(int i= 0; i<4 ; i++){
-            Rope redRope = new ConcreteRopeBuilder()
-                                    .withName("Red Rope " + (i + 1))
-                                    .withColor(Color.RED)
-                                    .withLength(i+1.5)
-                                    .withNumberCarabiners(0)
-                                    .build();
-                                    
-            gameboard.getRopes().add(redRope);
+        // Inicializar las cuerdas, garantizando que no sean nulas y limpiarlas si ya existen
+        List<Rope> ropes = gameboard.getRopes();
+        if (ropes == null) {
+            ropes = new ArrayList<Rope>();
+            gameboard.setRopes(ropes);
+        } else {
+            ropes.clear();
         }
 
-        // Orange Purple
+        // Definir colores y nombres de cuerdas
+        Color[] colors = {Color.GREEN, Color.PURPLE, Color.RED, Color.ORANGE, Color.BLUE};
+        String[] colorNames = {"Green", "Purple", "Red", "Orange", "Blue"};
 
-        for(int i= 0; i<4 ; i++){
-            Rope orangeRope = new ConcreteRopeBuilder()
-                                    .withName("Orange Rope " + (i + 1))
-                                    .withColor(Color.ORANGE)
-                                    .withLength(i+1.5)
-                                    .withNumberCarabiners(0)
-                                    .build();
-            gameboard.getRopes().add(orangeRope);
+        // Generar cuerdas para cada color
+        for (int j = 0; j < colors.length; j++) {
+            for (int i = 0; i < 4; i++) {
+                Rope rope = new ConcreteRopeBuilder()
+                        .withName(colorNames[j] + " Rope " + (i + 1))  
+                        .withColor(colors[j])  
+                        .withLength(25.5 + (i * 10))  
+                        .withNumberCarabiners(0)  
+                        .build();
+                ropes.add(rope);  
+            }
         }
 
-        // Blue Purple
-
-        for(int i= 0; i<4 ; i++){
-            Rope blueRope = new ConcreteRopeBuilder()
-                                    .withName("Blue Rope " + (i + 1))
-                                    .withColor(Color.BLUE)
-                                    .withLength(i+1.5) 
-                                    .withNumberCarabiners(0)
-                                    .build();
-
-            gameboard.getRopes().add(blueRope);
+        // Validación: Comprobar si hay exactamente 20 cuerdas
+        if (ropes.size() != 20) {
+            throw new IllegalStateException("El gameboard debe tener exactamente 20 cuerdas, pero tiene " + ropes.size());
         }
-
-        // Validación: Comprobar si hay 20 cuerdas
-        if (gameboard.getRopes().size() != 20) {
-            throw new IllegalStateException("El gameboard debe tener exactamente 20 cuerdas, pero tiene " + gameboard.getRopes().size());
-        }
-
     }
 
     public void initializeSections(Gameboard gameboard) {
