@@ -62,6 +62,11 @@ public class Player extends BaseEntity {
 	@JsonManagedReference("hold-player")  //  Evita recursión al serializar Player
 	private Hold currentHold;
 
+	// booleano para saber si el jugador acaba de empezar la partida y ha cruzado la linea de inicio
+	// Así puede el juego controlar que se mueva a los holds del primer nivel
+	@NotNull
+	boolean isStartLineCrossed;
+
 	// El juego empieza a finalizar cuando el usuario decide plantarse('TO STICK') en un Hold
 	@NotNull
 	boolean isSticked;

@@ -189,6 +189,7 @@ public class MatchController {
                 .withPlayerState(PlayerActions.WAITING)
                 .withLobbyState(LobbyActions.NOT_READY)
                 .withCurrentHold(null)
+                .withIsStartLineCrossed(false)
                 .withSticked(false)
                 .withUser(user)
                 .withHasTakenRopeThisTurn(false)
@@ -327,19 +328,15 @@ public class MatchController {
 
 
     @PutMapping("/{code}/move")
-    public ResponseEntity<?> movePlayerToHold(@PathVariable("code") String code, @RequestBody PlayerMovedDTO playerMovedDTO) {
+    public ResponseEntity<?> movePlayer(@PathVariable("code") String code, @RequestBody PlayerMovedDTO dto) {
         try {
-            Player movedPlayer = matchService.movePlayerToHold(
-                    code,
-                    playerMovedDTO.getUsername(),
-                    playerMovedDTO.getHoldId()   
-            );
-            return ResponseEntity.ok(movedPlayer);
-
-        } catch (IllegalStateException | ResourceNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+            Player updated = matchService.movePlayerToHold(code, dto.getUsername(), dto.getHoldId());
+            return ResponseEntity.ok(updated);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
 
 
 

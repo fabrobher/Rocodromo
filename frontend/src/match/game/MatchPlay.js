@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import tokenService from "../../services/token.service";
 import getErrorModal from "../../util/getErrorModal";
 import getIdFromUrl from "../../util/getIdFromUrl";
+import getStateChoiceModal from "../../util/getStateChoiceModal";
 import useAutoFetchState from "../../util/useAutoFetchState";
 import GameboardView from "./components/gameboard/GameboardView";
 import PlayerArea from "./components/players/PlayerArea";
 import RopeBoard from "./components/ropes/RopeBoard";
-import getStateChoiceModal from "../../util/getStateChoiceModal";
 
 export default function MatchPlay() {
     
@@ -206,6 +206,7 @@ export default function MatchPlay() {
 
     // Mover jugador a un hold ---------------------------------------------
 
+    // Mover jugador a un hold ---------------------------------------------
     const movePlayer = async (holdId) => {
         try {
             const response = await fetch(`/api/v1/matches/${match.code}/move`, {
@@ -220,20 +221,27 @@ export default function MatchPlay() {
             }),
             });
 
+            const text = await response.text(); // 👈 siempre obtenemos texto, no JSON
+
             if (!response.ok) {
-            const error = await response.text();
-            console.error("Error moving player:", error);
-            alert(error);
+            //  Si el backend lanza un IllegalStateException, llega aquí como texto plano
+            console.warn(" Move response:", text);
+            setMessage(text);       // mensaje para el modal
+            setVisible(true);       // abre el modal
             return;
             }
 
-            const updatedPlayer = await response.json();
-            console.log("Player moved successfully:", updatedPlayer);
-            // aquí puedes refrescar el estado del juego
+            console.log(" Player moved successfully:", text);
+            // Opcional: refrescar estado del juego si quieres ver el cambio visual
+            // await fetchMatch();
+
         } catch (error) {
-            console.error("Unexpected error:", error);
+            console.error(" Unexpected error:", error);
+            setMessage("Unexpected error moving player.");
+            setVisible(true);
         }
     };
+
 
 
 

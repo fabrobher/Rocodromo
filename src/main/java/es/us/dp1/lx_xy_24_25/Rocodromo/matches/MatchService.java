@@ -505,82 +505,98 @@ public class MatchService {
 
     
 
-    
-    // MOVIMIENTO ------------------------------------------------------------------------------------------------------------------------
-  @Transactional
+
+
+    // MOVIMIENTO PRINCIPAL DEL JUGADOR-------------------------------------------------
+    @Transactional(noRollbackFor = IllegalStateException.class)
     public Player movePlayerToHold(String matchCode, String username, Integer holdId) {
+        // --- 1. Buscar la partida ---
         Match match = getMatchByCode(matchCode);
-        if (match == null) throw new IllegalStateException("Match not found");
+        if (match == null)
+            throw new IllegalStateException("Match not found");
 
+        // --- 2. Obtener el tablero ---
         Gameboard gameboard = match.getGameboard();
-        if (gameboard == null) throw new IllegalStateException("No gameboard associated with this match");
+        if (gameboard == null)
+            throw new IllegalStateException("No gameboard associated with this match");
 
+        // --- 3. Buscar al jugador actual ---
         Player currentPlayer = match.getPlayers().stream()
             .filter(p -> p.getUser().getUsername().equals(username))
             .findFirst()
-            .orElseThrow(() -> new IllegalStateException("Player not found"));
+            .orElseThrow(() -> new IllegalStateException("Player not found in match"));
 
-        // 1. Solo puede moverse si es su turno
-        Player turnPlayer = match.getCurrentTurnPlayer();
-        if (turnPlayer == null || !turnPlayer.getId().equals(currentPlayer.getId())) {
+        // --- 4. Verificar turno ---
+        if (!match.getCurrentTurnPlayer().getId().equals(currentPlayer.getId())) {
             throw new IllegalStateException("It's not your turn!");
         }
 
-        // 2. Solo puede escalar si está en CLIMBING
+        // --- 5. Verificar estado ---
         if (currentPlayer.getPlayerState() != PlayerActions.CLIMBING) {
             throw new IllegalStateException("You must be in CLIMBING state to move.");
         }
 
-        // 3. Obtener el hold destino
+        // --- 6. Obtener el hold destino ---
         Hold targetHold = holdRepository.findById(holdId)
             .orElseThrow(() -> new IllegalStateException("Hold not found"));
 
+        // Verificar si el hold está ocupado
         if (Boolean.TRUE.equals(targetHold.getIsThereAPlayer())) {
             throw new IllegalStateException("Target hold is already occupied!");
         }
 
-        // 4. Buscar la cuerda más larga del color correspondiente
+        // --- 7. Movimiento libre si aún no ha cruzado la línea de salida ---
+        if (!currentPlayer.isStartLineCrossed()) {
+            
+            
+            System.out.println(" Player can move freely to the holds of the first level.");
+
+            // Puede moverse libremente en el primer nivel (altura <= 15.0)
+            if (targetHold.getPosition_y() <= 15.0) {
+                updateHoldPosition(currentPlayer, targetHold);
+                currentPlayer.setStartLineCrossed(true);
+                changeTurn(match);
+
+                playerRepository.save(currentPlayer);
+                holdRepository.save(targetHold);
+                matchRepository.save(match);
+            }
+
+            return currentPlayer;
+        }
+
+        // --- 8. Si ya cruzó la línea de inicio, debe usar una cuerda ---
         Rope usedRope = currentPlayer.getRopesInventory().stream()
             .filter(r -> r.getRopeColor() == targetHold.getHoldColor())
-            .max(Comparator.comparingDouble(Rope::getLength)) // más larga
+            .max(Comparator.comparingDouble(Rope::getLength))
             .orElseThrow(() -> new IllegalStateException(
                 "You don't have any rope of color " + targetHold.getHoldColor()
             ));
 
-        // 5. Calcular distancia entre holds
-        double distance = 0.0;
-        if (currentPlayer.getCurrentHold() != null) {
-            double dx = targetHold.getPosition_x() - currentPlayer.getCurrentHold().getPosition_x();
-            double dy = targetHold.getPosition_y() - currentPlayer.getCurrentHold().getPosition_y();
-            distance = Math.sqrt(dx * dx + dy * dy);
-        } else {
-            distance = targetHold.getPosition_y(); // si empieza desde el suelo
+        // --- 9. Calcular distancia entre holds ---
+        double distance = calculateDistance(currentPlayer.getCurrentHold(), targetHold);
+
+        // --- 10. Verificar caída ---
+        String fallMessage = checkFallAndHandle(currentPlayer, gameboard, match, usedRope, distance);
+
+        if (fallMessage != null) {
+            throw new IllegalStateException(fallMessage);
         }
 
-        // 6. Verificar caída
-        checkFallAndHandle(currentPlayer, gameboard, match, usedRope, distance);
+        // --- 11. Movimiento válido ---
+        updateHoldPosition(currentPlayer, targetHold);
 
-        // 7. Movimiento válido
-        Hold previousHold = currentPlayer.getCurrentHold();
-        if (previousHold != null) {
-            previousHold.setIsThereAPlayer(false);
-            previousHold.setOccupiedBy(null);
-            holdRepository.save(previousHold);
-        }
-
-        targetHold.setIsThereAPlayer(true);
-        targetHold.setOccupiedBy(currentPlayer);
-        currentPlayer.setCurrentHold(targetHold);
-
-        // Devuelve la cuerda usada al banco del gameboard
+        // Devuelve la cuerda usada al banco
         currentPlayer.getRopesInventory().remove(usedRope);
         gameboard.getRopes().add(usedRope);
 
+        // Guardar cambios
         holdRepository.save(targetHold);
         playerRepository.save(currentPlayer);
         gameboardRepository.save(gameboard);
+        matchRepository.save(match);
 
-        // 8. Cambio de turno tras éxito
+        // --- 12. Cambio de turno ---
         changeTurn(match);
         matchRepository.save(match);
 
@@ -589,61 +605,74 @@ public class MatchService {
 
 
 
-    @Transactional
-    public void checkFallAndHandle(Player currentPlayer, Gameboard gameboard, Match match, Rope usedRope, double distance) {
-        if (distance > usedRope.getLength()) {
-            // Si la cuerda no llega --> caída
-            currentPlayer.getRopesInventory().remove(usedRope);
-            gameboard.getRopes().add(usedRope);  // Devuelve la cuerda al banco
 
+    private double calculateDistance(Hold currentHold, Hold targetHold) {
+        if (currentHold == null) {
+            // Desde el suelo
+            return targetHold.getPosition_y();
+        }
+
+        double dx = targetHold.getPosition_x() - currentHold.getPosition_x();
+        double dy = targetHold.getPosition_y() - currentHold.getPosition_y();
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+
+
+    private void updateHoldPosition(Player player, Hold targetHold) {
+        Hold previousHold = player.getCurrentHold();
+        if (previousHold != null) {
+            previousHold.setIsThereAPlayer(false);
+            previousHold.setOccupiedBy(null);
+            holdRepository.save(previousHold);
+        }
+
+        targetHold.setIsThereAPlayer(true);
+        targetHold.setOccupiedBy(player);
+        player.setCurrentHold(targetHold);
+    }
+
+
+    @Transactional(noRollbackFor = IllegalStateException.class)
+    public String checkFallAndHandle(Player currentPlayer, Gameboard gameboard, Match match, Rope usedRope, double distance) {
+        // --- No hay caídas si está aún en la línea de salida ---
+        if (!currentPlayer.isStartLineCrossed()) {
+            return null;
+        }
+
+        // --- Si la cuerda no llega ---
+        if (distance > usedRope.getLength()) {
+            // Devuelve la cuerda al banco
+            currentPlayer.getRopesInventory().remove(usedRope);
+            gameboard.getRopes().add(usedRope);
+
+            // Determinar si es el jugador más alto
             boolean isHighest = match.getPlayers().stream()
                 .allMatch(p -> p.getCurrentHold() == null ||
-                    (p.getCurrentHold().getPosition_y() <= (currentPlayer.getCurrentHold() != null
-                        ? currentPlayer.getCurrentHold().getPosition_y()
-                        : 0)));
+                    (p.getCurrentHold().getPosition_y() <= 
+                        (currentPlayer.getCurrentHold() != null ? currentPlayer.getCurrentHold().getPosition_y() : 0)));
 
             if (!isHighest) {
-                // Si no es el más alto → puede coger una cuerda del banco
-                // Cambia el estado del jugador a PREPARING
+                // --- Jugador NO es el más alto ---
                 currentPlayer.setPlayerState(PlayerActions.PREPARING);
                 playerRepository.save(currentPlayer);
                 gameboardRepository.save(gameboard);
                 matchRepository.save(match);
 
-                // Cambia el turno antes de lanzar la excepción
-                changeTurn(match);
-
-                throw new IllegalStateException(
-                    "You fell! Rope was too short, you are in preparing state, so you can take a new rope."
-                );
+                return "You fell! Your rope was too short. You are now in PREPARING state and can take a new rope.";
             } else {
-                // Si es el más alto → termina turno
-                playerRepository.save(currentPlayer);
-                gameboardRepository.save(gameboard);
+                // --- Jugador ES el más alto ---
+                changeTurn(match);
                 matchRepository.save(match);
-                changeTurn(match); 
 
-                throw new IllegalStateException(
-                    "You fell! Rope was too short and your turn ends."
-                );
+                return "You fell! Your rope was too short and your turn has ended.";
             }
         }
+
+        return null; // Sin caída
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-        
+    
 }
 
