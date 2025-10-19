@@ -2,6 +2,7 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.gameboard;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,8 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
+import es.us.dp1.lx_xy_24_25.Rocodromo.holds.HoldMapper;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.Rope;
 import es.us.dp1.lx_xy_24_25.Rocodromo.ropes.RopeRepository;
+import es.us.dp1.lx_xy_24_25.Rocodromo.sections.SectionMapper;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.StageMapper;
 import jakarta.validation.Valid;
 
 @Service
@@ -78,7 +82,26 @@ public class GameboardService {
 
         return  ropes.get(numberCarabiners);
         
-}
+    }
+
+    @Transactional(readOnly = true)
+    public GameboardDTO getGameboardWithHoldsDTO(String matchCode) {
+        Gameboard gameboard = gameboardRepository.findByMatchCode(matchCode)
+            .orElseThrow(() -> new IllegalStateException("Gameboard not found for match code: " + matchCode));
+
+        GameboardDTO dto = new GameboardDTO();
+        dto.setId(gameboard.getId());
+        dto.setRopes(gameboard.getRopes()); // si lo necesitas
+        dto.setSections(gameboard.getSections().stream()
+            .map(SectionMapper::toDTO)
+            .collect(Collectors.toList()));
+
+        return dto;
+    }
+
+
+
+
 
 
 }

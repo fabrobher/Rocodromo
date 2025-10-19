@@ -29,6 +29,7 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.TooManyPlayersInMatchException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
+import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardDTO;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardService;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.HoldService;
@@ -100,11 +101,17 @@ public class MatchController {
         return ResponseEntity.ok(match);
     }
 
+    // Obtener el Gameboard con Holds (DTO completo para el frontend)
     @GetMapping("/code/{code}/gameboard")
-    public ResponseEntity<Gameboard> getGameboardByMatchCode(@PathVariable("code") String code) {
-        Gameboard gameboard = matchService.getGameboardByMatchCode(code);
-        return ResponseEntity.ok(gameboard);
+    public ResponseEntity<?> getGameboardByMatchCode(@PathVariable String code) {
+        try {
+            GameboardDTO gameboard = gameboardService.getGameboardWithHoldsDTO(code);
+            return ResponseEntity.ok(gameboard);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
     }
+
 
 
     @GetMapping("/code/{code}/ropes")

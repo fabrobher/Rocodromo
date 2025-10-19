@@ -8,6 +8,21 @@ const PADDING_Y = 30;
 const LINE_COLOR = "#444";
 const LINE_HEIGHT = 2;
 
+
+//  Paleta fija de 4 colores por partida
+const PLAYER_COLORS = ["#e74c3c", "#3498db", "#2ecc71", "#f1c40f"];
+const playerColorMap = new Map();
+
+// Asigna un color único y estable a cada jugador
+function getPlayerColor(username) {
+  if (playerColorMap.has(username)) return playerColorMap.get(username);
+
+  const nextColor = PLAYER_COLORS[playerColorMap.size % PLAYER_COLORS.length];
+  playerColorMap.set(username, nextColor);
+  return nextColor;
+}
+
+
 const getHoldStyle = (hold, level, isRightSide) => {
   const stageIndex = level - 1;
   const stageSize = LOGICAL_STAGE_SIZE * SCALE;
@@ -99,24 +114,60 @@ export default function GameboardView({ sections, onHoldClick }) {
 
       {sections.map((section) => (
         <React.Fragment key={section.level}>
+          {/* Stage Izquierda */}
           {section.stageLeft?.holds.map((hold, i) => (
-              <button
-                key={`left-${section.level}-${i}`}
-                type="button"
-                style={getHoldStyle(hold, section.level, false)}
-                title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
-                onClick={() => onHoldClick?.(hold.id)} 
-              />
-            ))}
-            {section.stageRight?.holds.map((hold, i) => (
-              <button
-                key={`right-${section.level}-${i}`}
-                type="button"
-                style={getHoldStyle(hold, section.level, true)}
-                title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
-                onClick={() => onHoldClick?.(hold.id)} 
-              />
+            <button
+              key={`left-${section.level}-${i}`}
+              type="button"
+              style={getHoldStyle(hold, section.level, false)}
+              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
+              onClick={() => onHoldClick?.(hold.id)}
+            >
+              {hold.isThereAPlayer && hold.occupiedByUsername && (
+                <div
+                  className="player-marker"
+                  title={hold.occupiedByUsername}
+                  style={{
+                    backgroundColor: getPlayerColor(hold.occupiedByUsername),
+                    color: "white",
+                  }}
+                >
+                  {hold.occupiedByUsername}
+                </div>
+              )}
+
+            </button>
           ))}
+
+          {/* Stage Derecha */}
+          {section.stageRight?.holds.map((hold, i) => (
+            <button
+              key={`right-${section.level}-${i}`}
+              type="button"
+              style={getHoldStyle(hold, section.level, true)}
+              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
+              onClick={() => onHoldClick?.(hold.id)}
+            >
+              {hold.isThereAPlayer && hold.occupiedByUsername && (
+                <div
+                  className="player-marker"
+                  title={hold.occupiedByUsername}
+                  style={{
+                    backgroundColor: getPlayerColor(hold.occupiedByUsername),
+                    color: "white",
+                  }}
+                >
+                  {hold.occupiedByUsername}
+                </div>
+              )}
+
+
+            </button>
+          ))}
+
+
+        
+
           {getStageLineStyle(section.level) && (
             <div style={getStageLineStyle(section.level)} />
           )}
