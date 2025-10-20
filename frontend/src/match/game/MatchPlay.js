@@ -296,6 +296,7 @@ export default function MatchPlay() {
                 {gameboard?.sections && <GameboardView
                                 sections={gameboard.sections}
                                 onHoldClick={movePlayer}
+                                currentPlayer={currentPlayer}
                                 />}
             </div>
 

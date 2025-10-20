@@ -22,6 +22,16 @@ function getPlayerColor(username) {
   return nextColor;
 }
 
+const calculateDistance = (hold, currentPlayer) => {
+  if (!currentPlayer?.currentHold) return "";
+
+  const dx = hold.position_x - currentPlayer.currentHold.position_x;
+  const dy = hold.position_y - currentPlayer.currentHold.position_y;
+
+  return Math.sqrt(dx * dx + dy * dy).toFixed(1); // Redondeamos a 1 decimal
+};
+
+
 
 const getHoldStyle = (hold, level, isRightSide) => {
   const stageIndex = level - 1;
@@ -78,7 +88,7 @@ const getVerticalDividerStyle = () => {
   };
 };
 
-export default function GameboardView({ sections, onHoldClick }) {
+export default function GameboardView({ sections, onHoldClick, currentPlayer }) {
   const totalStages = 3;
   const totalHeight = 2 * PADDING_Y + totalStages * LOGICAL_STAGE_SIZE * SCALE;
   const totalWidth = LOGICAL_STAGE_SIZE * 2 * SCALE + 2 * PADDING_X;
@@ -120,7 +130,11 @@ export default function GameboardView({ sections, onHoldClick }) {
               key={`left-${section.level}-${i}`}
               type="button"
               style={getHoldStyle(hold, section.level, false)}
-              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
+              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})${
+              currentPlayer && currentPlayer.currentHold
+                ? ` | Distance: ${calculateDistance(hold, currentPlayer)}`
+                : ""
+            }`}
               onClick={() => onHoldClick?.(hold.id)}
             >
               {hold.isThereAPlayer && hold.occupiedByUsername && (
@@ -145,7 +159,11 @@ export default function GameboardView({ sections, onHoldClick }) {
               key={`right-${section.level}-${i}`}
               type="button"
               style={getHoldStyle(hold, section.level, true)}
-              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})`}
+              title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})${
+                currentPlayer && currentPlayer.currentHold
+                  ? ` | Distance: ${calculateDistance(hold, currentPlayer)}m `
+                  : ""
+              }`}
               onClick={() => onHoldClick?.(hold.id)}
             >
               {hold.isThereAPlayer && hold.occupiedByUsername && (
