@@ -14,6 +14,9 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
     protected String username;
     protected List<Rope> ropesInventory;
     protected Integer numberCarabiners;
+    protected Integer numberTurns;
+    protected Integer totalErrors;
+
     protected PlayerActions playerState;
     protected LobbyActions lobbyState;
     protected Hold currentHold;
@@ -39,6 +42,18 @@ public abstract class AbstractPlayerBuilder implements PlayerBuilder {
     @Override
     public PlayerBuilder withNumberCarabiners(Integer numberCarabiners) {
         this.numberCarabiners = numberCarabiners;
+        return this;
+    }
+
+    @Override
+    public PlayerBuilder withNumberTurns(Integer numberTurns) {
+        this.numberTurns = numberTurns;
+        return this;
+    }
+
+    @Override
+    public PlayerBuilder withTotalErrors(Integer totalErrors) {
+        this.totalErrors = totalErrors;
         return this;
     }
 

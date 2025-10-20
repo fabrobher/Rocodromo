@@ -193,6 +193,8 @@ public class MatchController {
                 .withMatch(match)
                 .withRopesInventory(new ArrayList<>())
                 .withNumberCarabiners(2)
+                .withNumberTurns(0)
+                .withTotalErrors(0)
                 .withPlayerState(PlayerActions.WAITING)
                 .withLobbyState(LobbyActions.NOT_READY)
                 .withCurrentHold(null)
