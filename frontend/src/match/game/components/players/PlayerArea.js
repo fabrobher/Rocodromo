@@ -8,7 +8,7 @@ export default function PlayerArea({ players, onToggle, visible }) {
       <button className="toggle-btn" onClick={onToggle}>
         {visible ? "Ocultar" : "Mostrar"}
       </button>
-      <h2>Jugadores</h2>
+      <h2>Players</h2>
       <div className="player-area-content">
         {players.map((player, idx) => (
           <div key={idx} className="player-card">
@@ -30,7 +30,7 @@ export default function PlayerArea({ players, onToggle, visible }) {
                   </div>
                 ))
               ) : (
-                <em>Sin cuerdas</em>
+                <em>Without ropes</em>
               )}
             </div>
           </div>
