@@ -34,23 +34,19 @@ const calculateDistance = (hold, currentPlayer) => {
 
 
 const getHoldStyle = (hold, level, isRightSide) => {
-  const totalLevels = 3; // Número total de niveles visibles
-  const stageIndex = level - 1;
-  const stageSize = LOGICAL_STAGE_SIZE * SCALE;
-  const offsetX = isRightSide ? stageSize : 0;
-
-  const clamp = (value) => Math.max(0, Math.min(LOGICAL_STAGE_SIZE, value));
-
-  // Invertimos el orden de los niveles (nivel 1 abajo, nivel 3 arriba)
-  const invertedLevel = totalLevels - 1 - stageIndex;
-
-  const x = PADDING_X + offsetX + clamp(hold.position_x) * SCALE;
-  const y = PADDING_Y + invertedLevel * stageSize + clamp(hold.position_y) * SCALE;
+  const totalStages = 3;
+  
+  // Usar directamente las posiciones del backend
+  const x = PADDING_X + hold.position_x * SCALE;
+  
+  // Invertir Y: posiciones menores van abajo, mayores van arriba
+  const maxY = totalStages * LOGICAL_STAGE_SIZE;
+  const invertedY = PADDING_Y + (maxY - hold.position_y) * SCALE;
 
   return {
     position: "absolute",
     left: `${x - (SCALE * 2)}px`,
-    top: `${y - (SCALE * 2)}px`,
+    top: `${invertedY - (SCALE * 2)}px`,
     width: `${SCALE * 4}px`,
     height: `${SCALE * 4}px`,
     backgroundColor: hold.holdColor.toLowerCase(),
