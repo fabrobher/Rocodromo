@@ -287,9 +287,12 @@ export default function MatchPlay() {
             
             {/* Jugadores en la derecha */}
             <PlayerArea
+                match={match}
                 players={match?.players || []}
                 visible={playersVisible}
                 onToggle={() => setPlayersVisible(!playersVisible)}
+                currentUserUsername={username} 
+
             />
 
             <div style={{ display: "flex", justifyContent: "center", margin: "30px 0" }}>
