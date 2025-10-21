@@ -1,0 +1,9 @@
+.match-code-box {
+    border: 2px solid #333;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    font-weight: bold;
+    margin: 10px 0;
+    display: inline-block;
+}

@@ -9,6 +9,8 @@ import useAutoFetchState from "../../util/useAutoFetchState";
 import GameboardView from "./components/gameboard/GameboardView";
 import PlayerArea from "./components/players/PlayerArea";
 import RopeBoard from "./components/ropes/RopeBoard";
+import { getPlayerColor } from "../../util/playerColors";
+import "./matchPlay.css";
 
 export default function MatchPlay() {
     
@@ -66,6 +68,18 @@ export default function MatchPlay() {
         }
         
     }, [currentTurn, username, currentPlayer]);
+
+    useEffect(() => {
+        if (errorVisible) {
+            document.body.style.overflow = "hidden";
+        } else {
+            document.body.style.overflow = "auto";
+        }
+        
+        return () => {
+            document.body.style.overflow = "auto";
+        };
+    }, [errorVisible]);
 
 
     // Lógica turno ---------------------------------------------
@@ -280,19 +294,18 @@ export default function MatchPlay() {
         <div>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", margin: "30px 0" }}>
                 <h1>Rocodromo</h1>
-                <p>Match code: {code}</p>
-                <p>Current turn: {currentTurn}</p>
-                <p>Sections in board: {gameboard?.sections?.length || 0}</p>
+               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <span>Match Code:</span>
+                    <span className="match-code-box">{code}</span>
+                </div>
+                <p>Current turn: <span style={{ color: getPlayerColor(currentTurn, match?.players || []), fontWeight: 'bold' }}>{currentTurn}</span></p>
             </div>
-            
-            {/* Jugadores en la derecha */}
             <PlayerArea
                 match={match}
                 players={match?.players || []}
                 visible={playersVisible}
                 onToggle={() => setPlayersVisible(!playersVisible)}
                 currentUserUsername={username} 
-
             />
 
             <div style={{ display: "flex", justifyContent: "center", margin: "30px 0" }}>

@@ -168,61 +168,28 @@ export default function GameboardView({ sections, onHoldClick, currentPlayer, ma
         paddingRight: `${PADDING_X}px`,
       }}
     >
-      {/* Línea de meta ajedrezada */}
-      <div
-        style={{
-          position: "absolute",
-          top: "0",
-          left: "0",
-          width: "100%",
-          height: "38px",
-          backgroundImage: `
-            linear-gradient(90deg, white 0%, white 12.5%, black 12.5%, black 25%, white 25%, white 37.5%, black 37.5%, black 50%, white 50%, white 62.5%, black 62.5%, black 75%, white 75%, white 87.5%, black 87.5%, black 100%)`,
-          backgroundSize: "24px 38px",
-          backgroundPosition: "12px 0",
-          zIndex: 3,
-        }}
-      />
-
-      {/* Zona START */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: "0",
-          left: "0",
-          width: "100%",
-          height: "40px",
-          backgroundColor: "#f0f0f0",
-          border: "2px solid #333",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: "18px",
-          fontWeight: "bold",
-          zIndex: 1,
-        }}
-      >
-        START
+      {/* Opción elegante con patrón diagonal */}
+      <div className="finish-line">
+        <span className="finish-line-text">
+          🏁 FINISH LINE 🏁
+        </span>
       </div>
 
+      {/* Zona START */}
+      <div className="start-zone">
+        START
+      </div>
 
       {/* Marcadores de jugadores en zona START */}
       {startPlayerMarkers.map((marker) => (
         <div
           key={marker.id}
+          className="start-player-marker"
           style={{
-            position: "absolute",
-            left: `${marker.x - (SCALE * 2)}px`, // Mantener este cálculo
-            top: `${marker.y - (SCALE * 2)}px`,  // Mantener este cálculo
+            left: `${marker.x - (SCALE * 2)}px`,
+            top: `${marker.y - (SCALE * 2)}px`,
             width: `${SCALE * 4}px`,
             height: `${SCALE * 4}px`,
-            backgroundColor: "transparent", // Cambiar a transparente para que no se vea el fondo gris
-            border: "none", // Quitar el borde para que no interfiera
-            borderRadius: "50%",
-            zIndex: 4,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
           }}
           title={`${marker.username} - START POSITION`}
         >
@@ -231,7 +198,6 @@ export default function GameboardView({ sections, onHoldClick, currentPlayer, ma
             title={marker.username}
             style={{
               backgroundColor: getPlayerColor(marker.username),
-              color: "white",
             }}
           >
             {marker.username}
