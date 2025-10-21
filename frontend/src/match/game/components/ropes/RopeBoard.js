@@ -20,6 +20,8 @@ export default function RopeBoard({ ropesByColor, onTakeRope, onAddCarabiner, on
             </div>
             <div className="buttons">
               <button onClick={() => onTakeRope(color)}>Take rope</button>
+              <button onClick={() => onAddCarabiner(color)}>+ Carabiner Shortest Rope</button>
+
              {shortest && shortest.numberCarabiners > 0 && ropes.length > 1 && (
               (() => {
                 // Calculamos el índice de la cuerda accesible
@@ -33,7 +35,6 @@ export default function RopeBoard({ ropesByColor, onTakeRope, onAddCarabiner, on
                 );
               })()
             )}
-              <button onClick={() => onAddCarabiner(color)}>+ Carabiner Shortest Rope</button>
               <button onClick={() => onDeleteShortestRope(color)}>🗑 Delete Shortest Rope</button>
               
             </div>
