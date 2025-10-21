@@ -1,5 +1,7 @@
 import "./playerArea.css";
+import { getPlayerColor } from "../../../../util/playerColors"; // AÑADIR ESTA LÍNEA
 
+/*
 // Mover el mapa fuera del componente para que persista entre renders
 const PLAYER_COLORS = ["#e74c3c", "#3498db", "#2ecc71", "#f1c40f"];
 const playerColorMap = new Map();
@@ -16,7 +18,7 @@ function getPlayerColor(username, allPlayers) {
   playerColorMap.set(username, assignedColor);
   return assignedColor;
 }
-
+*/
 export default function PlayerArea({ match, players, onToggle, visible, currentUserUsername }) {
   if (!players || players.length === 0) return null;
 
@@ -59,7 +61,7 @@ export default function PlayerArea({ match, players, onToggle, visible, currentU
                 key={idx} 
                 className="player-card"
                 style={{
-                  borderLeft: player.username === currentUserUsername 
+                  border: player.username === currentUserUsername 
                     ? `6px solid ${playerColor}` // Más grueso para el jugador actual
                     : `4px solid ${playerColor}`, // Normal para otros jugadores
                   backgroundColor: `${playerColor}15`,

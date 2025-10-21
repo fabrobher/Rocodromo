@@ -1,5 +1,6 @@
 import React from "react";
 import "./gameboardView.css";
+import { getPlayerColor, initializePlayerColors } from "../../../../util/playerColors"; // Importar función compartida
 
 const LOGICAL_STAGE_SIZE = 70;
 const SCALE = 4;
@@ -9,6 +10,8 @@ const LINE_COLOR = "#444";
 const LINE_HEIGHT = 2;
 
 
+
+/*
 //  Paleta fija de 4 colores por partida
 const PLAYER_COLORS = ["#e74c3c", "#3498db", "#2ecc71", "#f1c40f"];
 const playerColorMap = new Map();
@@ -21,6 +24,7 @@ function getPlayerColor(username) {
   playerColorMap.set(username, nextColor);
   return nextColor;
 }
+*/
 
 const calculateDistance = (hold, currentPlayer) => {
   if (!currentPlayer?.currentHold) return "";
@@ -39,9 +43,17 @@ const getHoldStyle = (hold, level, isRightSide) => {
   // Usar directamente las posiciones del backend
   const x = PADDING_X + hold.position_x * SCALE;
   
-  // Invertir Y: posiciones menores van abajo, mayores van arriba
-  const maxY = totalStages * LOGICAL_STAGE_SIZE;
-  const invertedY = PADDING_Y + (maxY - hold.position_y) * SCALE;
+  let invertedY;
+  
+  // Manejo especial para posición Y = 0.0 (zona START)
+  if (hold.position_y === 0.0) {
+    // Colocar en la zona START (parte inferior)
+    invertedY = PADDING_Y + totalStages * LOGICAL_STAGE_SIZE * SCALE + 10; // En la zona START
+  } else {
+    // Invertir Y normal: posiciones menores van abajo, mayores van arriba
+    const maxY = totalStages * LOGICAL_STAGE_SIZE;
+    invertedY = PADDING_Y + (maxY - hold.position_y) * SCALE;
+  }
 
   return {
     position: "absolute",
@@ -89,10 +101,62 @@ const getVerticalDividerStyle = () => {
   };
 };
 
-export default function GameboardView({ sections, onHoldClick, currentPlayer }) {
+export default function GameboardView({ sections, onHoldClick, currentPlayer, match }) {
   const totalStages = 3;
-  const totalHeight = 2 * PADDING_Y + totalStages * LOGICAL_STAGE_SIZE * SCALE;
+
+  // Aumentar altura para incluir zona START
+  const totalHeight = 2 * PADDING_Y + totalStages * LOGICAL_STAGE_SIZE * SCALE + 50; // +50 para zona START
   const totalWidth = LOGICAL_STAGE_SIZE * 2 * SCALE + 2 * PADDING_X;
+
+  // Inicializar colores cuando cambie la lista de jugadores
+  React.useEffect(() => {
+    if (match?.players && match.players.length > 0) {
+      initializePlayerColors(match.players);
+    }
+  }, [match?.players]);
+
+  // Crear marcadores para jugadores en posición START (0.0)
+  const createStartPlayerMarkers = () => {
+    if (!match?.players) return [];
+    
+    const playersAtStart = match.players.filter(player => 
+      !player.currentHold || player.currentHold.position_y === 0.0
+    );
+
+    if (playersAtStart.length === 0) return [];
+
+    // Definir un margen fijo desde los bordes
+    const marginFromEdge = 50; // Distancia fija desde el borde izquierdo/derecho
+    const centerX = totalWidth / 2;
+    const textWidth = 120; // Espacio reservado para el texto "START"
+    
+    const leftPlayers = Math.ceil(playersAtStart.length / 2);
+    const rightPlayers = playersAtStart.length - leftPlayers;
+
+    return playersAtStart.map((player, index) => {
+      let x;
+      if (index < leftPlayers) {
+        // Jugadores a la izquierda - margen fijo desde el borde izquierdo
+        const leftSpacing = (centerX - textWidth / 2 - marginFromEdge) / leftPlayers;
+        x = marginFromEdge + leftSpacing * (index + 0.5);
+      } else {
+        // Jugadores a la derecha - margen fijo desde el borde derecho
+        const rightIndex = index - leftPlayers;
+        const rightSpacing = (centerX - textWidth / 2 - marginFromEdge) / rightPlayers;
+        x = centerX + textWidth / 2 + marginFromEdge + rightSpacing * (rightIndex + 0.5);
+      }
+
+      return {
+        id: `start-player-${index}`,
+        username: player.username,
+        x: x,
+        y: totalHeight - 9, // Centrado verticalmente en la zona START
+      };
+    });
+  };
+
+
+  const startPlayerMarkers = createStartPlayerMarkers();
 
   return (
     <div
@@ -119,6 +183,61 @@ export default function GameboardView({ sections, onHoldClick, currentPlayer }) 
           zIndex: 3,
         }}
       />
+
+      {/* Zona START */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: "0",
+          left: "0",
+          width: "100%",
+          height: "40px",
+          backgroundColor: "#f0f0f0",
+          border: "2px solid #333",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "18px",
+          fontWeight: "bold",
+          zIndex: 1,
+        }}
+      >
+        START
+      </div>
+
+
+      {/* Marcadores de jugadores en zona START */}
+      {startPlayerMarkers.map((marker) => (
+        <div
+          key={marker.id}
+          style={{
+            position: "absolute",
+            left: `${marker.x - (SCALE * 2)}px`, // Mantener este cálculo
+            top: `${marker.y - (SCALE * 2)}px`,  // Mantener este cálculo
+            width: `${SCALE * 4}px`,
+            height: `${SCALE * 4}px`,
+            backgroundColor: "transparent", // Cambiar a transparente para que no se vea el fondo gris
+            border: "none", // Quitar el borde para que no interfiera
+            borderRadius: "50%",
+            zIndex: 4,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          title={`${marker.username} - START POSITION`}
+        >
+          <div
+            className="player-marker"
+            title={marker.username}
+            style={{
+              backgroundColor: getPlayerColor(marker.username),
+              color: "white",
+            }}
+          >
+            {marker.username}
+          </div>
+        </div>
+      ))}
 
       {/* Línea vertical divisoria */}
       <div style={getVerticalDividerStyle()} />

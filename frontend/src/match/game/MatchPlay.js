@@ -300,6 +300,7 @@ export default function MatchPlay() {
                                 sections={gameboard.sections}
                                 onHoldClick={movePlayer}
                                 currentPlayer={currentPlayer}
+                                match= {match}
                                 />}
             </div>
 
