@@ -162,7 +162,7 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                 Rope rope = new ConcreteRopeBuilder()
                         .withName(colorNames[j] + " Rope " + (i + 1))  
                         .withColor(colors[j])  
-                        .withLength(25.5 + (i * 10))  
+                        .withLength(28.65 + (i * 10))  
                         .withNumberCarabiners(0)  
                         .build();
                 ropes.add(rope);  

@@ -14,7 +14,7 @@ export default function RopeBoard({ ropesByColor, onTakeRope, onAddCarabiner, on
             <div className="rope-stack">
               {ropes.map((rope, index) => (
                 <div className="rope" key={index}>
-                  {rope.name} | {rope.length - 0.5} m | Carabiners: {rope.numberCarabiners}
+                  {rope.name} | {rope.length} m | Carabiners: {rope.numberCarabiners}
                 </div>
               ))}
             </div>
