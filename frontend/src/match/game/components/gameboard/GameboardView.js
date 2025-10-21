@@ -34,14 +34,18 @@ const calculateDistance = (hold, currentPlayer) => {
 
 
 const getHoldStyle = (hold, level, isRightSide) => {
+  const totalLevels = 3; // Número total de niveles visibles
   const stageIndex = level - 1;
   const stageSize = LOGICAL_STAGE_SIZE * SCALE;
   const offsetX = isRightSide ? stageSize : 0;
 
   const clamp = (value) => Math.max(0, Math.min(LOGICAL_STAGE_SIZE, value));
 
+  // Invertimos el orden de los niveles (nivel 1 abajo, nivel 3 arriba)
+  const invertedLevel = totalLevels - 1 - stageIndex;
+
   const x = PADDING_X + offsetX + clamp(hold.position_x) * SCALE;
-  const y = PADDING_Y + stageIndex * stageSize + clamp(hold.position_y) * SCALE;
+  const y = PADDING_Y + invertedLevel * stageSize + clamp(hold.position_y) * SCALE;
 
   return {
     position: "absolute",
@@ -58,6 +62,7 @@ const getHoldStyle = (hold, level, isRightSide) => {
     cursor: "pointer",
   };
 };
+
 
 const getStageLineStyle = (level) => {
   if (level === 3) return null;
