@@ -1,5 +1,6 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.holds;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,14 @@ public class HoldService {
         Optional<Hold> h = holdRepository.findByHoldId(id);
         return h.isEmpty()?null:h.get();
     }
+
+
+    @Transactional(readOnly = true)
+    public List<HoldDTO> findAllHoldsAsDTO() {
+        List<Hold> holds = holdRepository.findAll();
+        return HoldMapper.toDTOList(holds);
+    }
+
 
     // SAVE--------------------------------------------------------------------------------
     @Transactional

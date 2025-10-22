@@ -17,6 +17,9 @@ public interface PlayerBuilder {
     PlayerBuilder withUsername(String username);
     PlayerBuilder withRopesInventory(List<Rope> ropesInventory);
     PlayerBuilder withNumberCarabiners(Integer numberCarabiners);
+    PlayerBuilder withNumberTurns(Integer numberTurns);
+    PlayerBuilder withTotalErrors(Integer totalErrors);
+
     PlayerBuilder withPlayerState(PlayerActions playerState);
     PlayerBuilder withLobbyState(LobbyActions lobbyState);
     PlayerBuilder withCurrentHold(Hold currentHold);
@@ -25,6 +28,7 @@ public interface PlayerBuilder {
     PlayerBuilder withUser(User user);
     PlayerBuilder withMatch(Match match);
     PlayerBuilder withHasTakenRopeThisTurn(boolean hasTakenRopeThisTurn);
+
     Player build();
     
 }

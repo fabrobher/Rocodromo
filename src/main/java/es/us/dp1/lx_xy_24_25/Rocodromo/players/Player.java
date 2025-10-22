@@ -55,6 +55,10 @@ public class Player extends BaseEntity {
 	@Enumerated(EnumType.STRING)
 	LobbyActions lobbyState;
 
+	Integer numberTurns;
+
+	Integer totalErrors;
+
 
 	// Modelo bidireccional con Hold
 	@OneToOne(cascade = CascadeType.PERSIST)

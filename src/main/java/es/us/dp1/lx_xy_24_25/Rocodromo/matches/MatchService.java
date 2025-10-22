@@ -204,6 +204,8 @@ public class MatchService {
         // Actualizar el estado del jugador saliente y entrante
         if (current != null) {
             current.setPlayerState(PlayerActions.WAITING); //  Current Player a Waiting
+            current.setNumberTurns(current.getNumberTurns() + 1);
+            current.setTotalErrors(0);
             playerRepository.save(current);
         }
 
@@ -548,7 +550,14 @@ public class MatchService {
         // --- 7. Movimiento libre si aún no ha cruzado la línea de salida ---
         if (!currentPlayer.isStartLineCrossed()) {
             
-            
+
+            // Si intenta moverse por encima del nivel permitido (altura > 15.0)
+            if (targetHold.getPosition_y() > 15.0) {
+                throw new IllegalStateException(
+                    "First climb is limited to holds at or below 15 meters. Choose a lower hold."
+                );
+            }
+                    
             System.out.println(" Player can move freely to the holds of the first level.");
 
             // Puede moverse libremente en el primer nivel (altura <= 15.0)
@@ -569,9 +578,28 @@ public class MatchService {
         Rope usedRope = currentPlayer.getRopesInventory().stream()
             .filter(r -> r.getRopeColor() == targetHold.getHoldColor())
             .max(Comparator.comparingDouble(Rope::getLength))
-            .orElseThrow(() -> new IllegalStateException(
-                "You don't have any rope of color " + targetHold.getHoldColor()
-            ));
+            .orElseGet(() -> {
+                // Incrementar contador de errores
+                Integer currentFails = currentPlayer.getTotalErrors() + 1;
+                currentPlayer.setTotalErrors(currentFails);
+                playerRepository.save(currentPlayer);
+
+                // Si llega a 3 o más → cambio de turno
+                if (currentFails >= 3) {
+                    changeTurn(match);
+                    matchRepository.save(match);
+                    throw new IllegalStateException(
+                        "You failed 3 times in a row. Your turn ends!"
+                    );
+                }
+
+                // Si aún no llega a 3, simplemente lanza el error normal
+                throw new IllegalStateException(
+                    "You don't have any rope of color " + targetHold.getHoldColor() +
+                    " (" + currentFails + "/3 failed attempts)"
+                );
+            });
+
 
         // --- 9. Calcular distancia entre holds ---
         double distance = calculateDistance(currentPlayer.getCurrentHold(), targetHold);
@@ -659,13 +687,13 @@ public class MatchService {
                 gameboardRepository.save(gameboard);
                 matchRepository.save(match);
 
-                return "You fell! Your rope was too short. You are now in PREPARING state and can take a new rope.";
+                return "You fell! Your rope was too short, Total distance: (" + distance + "). You are now in PREPARING state and can take a new rope.";
             } else {
                 // --- Jugador ES el más alto ---
                 changeTurn(match);
                 matchRepository.save(match);
 
-                return "You fell! Your rope was too short and your turn has ended.";
+                return "You fell! Your rope was too short, Total distance: (" + distance + "). Your turn has ended.";
             }
         }
 

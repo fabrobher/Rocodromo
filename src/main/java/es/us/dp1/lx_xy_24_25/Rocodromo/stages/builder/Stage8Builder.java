@@ -95,8 +95,8 @@ public class Stage8Builder extends AbstractStageBuilder {
         Hold hold6 = new ConcreteHoldBuilder()
                                 .withName("S8-Hold6-Red")
                                 .withIsThereAPlayer(false)
-                                .withPositionX(62.1)
-                                .withPositionY(6.6)
+                                .withPositionX(62.3)
+                                .withPositionY(61.4)
                                 .withHoldColor(Color.RED)
                                 .build();
 

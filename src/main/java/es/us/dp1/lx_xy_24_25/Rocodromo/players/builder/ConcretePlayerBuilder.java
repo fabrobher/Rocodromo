@@ -14,6 +14,8 @@ public class ConcretePlayerBuilder extends AbstractPlayerBuilder {
         player.setUsername(username);
         player.setRopesInventory(ropesInventory);
         player.setNumberCarabiners(numberCarabiners);
+        player.setNumberTurns(numberTurns);
+        player.setTotalErrors(totalErrors);
         player.setPlayerState(playerState);
         player.setLobbyState(lobbyState);
         player.setCurrentHold(currentHold);

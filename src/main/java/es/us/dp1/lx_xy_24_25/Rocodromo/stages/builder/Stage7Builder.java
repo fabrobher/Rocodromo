@@ -96,7 +96,7 @@ public class Stage7Builder extends AbstractStageBuilder {
                                 .withName("S7-Hold6-Green")
                                 .withIsThereAPlayer(false)
                                 .withPositionX(62.1)
-                                .withPositionY(6.6)
+                                .withPositionY(60.6)
                                 .withHoldColor(Color.GREEN)
                                 .build();
 

@@ -46,7 +46,7 @@ public class Stage10Builder extends AbstractStageBuilder {
         Hold hold1 = new ConcreteHoldBuilder()
                                 .withName("S10-Hold1-Blue")
                                 .withIsThereAPlayer(false)
-                                 .withPositionX(6.9)
+                                .withPositionX(6.9)
                                 .withPositionY(6.8)
                                 .withHoldColor(Color.BLUE)
                                 .build();

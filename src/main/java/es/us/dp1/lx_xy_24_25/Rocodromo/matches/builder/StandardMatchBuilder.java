@@ -73,6 +73,9 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         initializeSections(gameBoard);
         // Associate the GameBoard with the match
         match.setGameboard(gameBoard);
+
+        // Initialize holds for each stage in the gameboard
+        initializeHoldsForStages(match);
         
         // Set the start time for the match; this could be the current time or the provided time
         /*if(startDate!=null)
@@ -121,6 +124,8 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                             .withUsername(username)
                             .withRopesInventory(new ArrayList<>())
                             .withNumberCarabiners(2)
+                            .withNumberTurns(0)
+                            .withTotalErrors(0)
                             .withPlayerState(PlayerActions.WAITING)
                             .withLobbyState(LobbyActions.NOT_READY)
                             .withCurrentHold(null)
@@ -157,7 +162,7 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                 Rope rope = new ConcreteRopeBuilder()
                         .withName(colorNames[j] + " Rope " + (i + 1))  
                         .withColor(colors[j])  
-                        .withLength(25.5 + (i * 10))  
+                        .withLength(28.65 + (i * 10))  
                         .withNumberCarabiners(0)  
                         .build();
                 ropes.add(rope);  
@@ -260,6 +265,37 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         return current.getTopColors().stream().anyMatch(next.getBottomColors()::contains)
             || current.getBottomColors().stream().anyMatch(next.getTopColors()::contains);
     }
+
+
+    // Lógica para inicializar las posiciones de los holds según el nivel y el stage (izquierda o derecha)
+    private void initializeHoldsForStages(Match match) {
+        // Recorrer todas las secciones de la partida (match)
+        for (Section section : match.getGameboard().getSections()) {
+            // Para cada stage (izquierdo y derecho)
+            for (Stage stage : new Stage[]{section.getStageLeft(), section.getStageRight()}) {
+                if (stage != null && stage.getHolds() != null) {
+                    // Ajustar la posición de cada hold
+                    int offsetY = 0; // Variable que ajusta el nivel de Y dependiendo del nivel de la sección
+                    if (section.getLevel() > 1) {
+                        offsetY = (section.getLevel() - 1) * 70;  // Aumento de 70 metros por nivel
+                    }
+
+                    // Si es el Stage derecho, hay que sumarle 70 metros a la posición X
+                    int offsetX = 0;
+                    if (stage == section.getStageRight()) {
+                        offsetX = 70;  // Desplazamiento en X para el Stage derecho
+                    }
+
+                    // Ajustar las posiciones de cada hold en base al nivel y si es Stage izquierdo o derecho
+                    for (Hold hold : stage.getHolds()) {
+                        hold.setPosition_x(hold.getPosition_x() + offsetX);
+                        hold.setPosition_y(hold.getPosition_y() + offsetY);
+                    }
+                }
+            }
+        }
+    }
+
 
 
 
