@@ -39,8 +39,8 @@ export default function MatchPlay() {
 
     
     //Errores
-    const [errorVisible, setVisible] = useState(false);
-    const [errorMessage, setMessage] = useState("");
+    const [errorVisible, setErrorVisible] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
     const [playersVisible, setPlayersVisible] = useState(true);
 
 
@@ -94,8 +94,8 @@ export default function MatchPlay() {
 
             if (!response.ok) {
             const error = await response.text();
-            setMessage(error);
-            setVisible(true);
+            setErrorMessage(error);
+            setErrorVisible(true);
             return;
             }
 
@@ -111,8 +111,8 @@ export default function MatchPlay() {
             });
             setMatch(await refreshed.json());
         } catch (error) {
-            setMessage("Unexpected error setting player state.");
-            setVisible(true);
+            setErrorMessage("Unexpected error setting player state.");
+            setErrorVisible(true);
         }
     };
 
@@ -152,8 +152,8 @@ export default function MatchPlay() {
 
             if (!response.ok) {
             const errorMessage = await response.text(); // 👈 esto ahora sí tiene contenido
-            setMessage(errorMessage);
-            setVisible(true);
+            setErrorMessage(errorMessage);
+            setErrorVisible(true);
             return;
             }
 
@@ -161,8 +161,8 @@ export default function MatchPlay() {
             console.log("Rope assigned:", rope);
 
         } catch (error) {
-            setMessage("Unexpected error assigning rope.");
-            setVisible(true);
+            setErrorMessage("Unexpected error assigning rope.");
+            setErrorVisible(true);
         }
     };
 
@@ -178,8 +178,8 @@ export default function MatchPlay() {
 
             if (!response.ok) {
             const errorMessage = await response.text();
-            setMessage(errorMessage);
-            setVisible(true);
+            setErrorMessage(errorMessage);
+            setErrorVisible(true);
             return;
             }
 
@@ -187,8 +187,8 @@ export default function MatchPlay() {
             console.log("Next shortest rope assigned:", rope);
 
         } catch (error) {
-            setMessage("Unexpected error assigning next rope.");
-            setVisible(true);
+            setErrorMessage("Unexpected error assigning next rope.");
+            setErrorVisible(true);
         }
     };
 
@@ -205,16 +205,16 @@ export default function MatchPlay() {
 
             if (!response.ok) {
             const errorText = await response.text();
-            setMessage(errorText || "Error deleting rope");
-            setVisible(true);
+            setErrorMessage(errorText || "Error deleting rope");
+            setErrorVisible(true);
             return;
             }
 
             const deletedRope = await response.json();
             console.log("Deleted shortest rope:", deletedRope);
         } catch (error) {
-            setMessage("Unexpected error deleting rope.");
-            setVisible(true);
+            setErrorMessage("Unexpected error deleting rope.");
+            setErrorVisible(true);
         }
     };
 
@@ -240,8 +240,8 @@ export default function MatchPlay() {
             if (!response.ok) {
             //  Si el backend lanza un IllegalStateException, llega aquí como texto plano
             console.warn(" Move response:", text);
-            setMessage(text);       // mensaje para el modal
-            setVisible(true);       // abre el modal
+            setErrorMessage(text);       // mensaje para el modal
+            setErrorVisible(true);       // abre el modal
             return;
             }
 
@@ -251,8 +251,8 @@ export default function MatchPlay() {
 
         } catch (error) {
             console.error(" Unexpected error:", error);
-            setMessage("Unexpected error moving player.");
-            setVisible(true);
+            setErrorMessage("Unexpected error moving player.");
+            setErrorVisible(true);
         }
     };
 
@@ -276,16 +276,16 @@ export default function MatchPlay() {
 
             if (!response.ok) {
                 const errorText = await response.text();
-                setMessage(errorText || "Error adding carabiner");
-                setVisible(true);
+                setErrorMessage(errorText || "Error adding carabiner");
+                setErrorVisible(true);
                 return;
             }
 
             const updatedRope = await response.json();
             console.log("Carabiner added to rope:", updatedRope);
         } catch (error) {
-            setMessage("Unexpected error adding carabiner.");
-            setVisible(true);
+            setErrorMessage("Unexpected error adding carabiner.");
+            setErrorVisible(true);
         }
     };
 
@@ -327,7 +327,7 @@ export default function MatchPlay() {
                 />
             </div>
             {getStateChoiceModal(setStateModalVisible, stateModalVisible, onChooseState)}
-            {getErrorModal(setVisible, errorVisible, errorMessage)}
+            {getErrorModal(setErrorVisible, errorVisible, errorMessage)}
         </div>
     );
 }

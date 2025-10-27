@@ -112,7 +112,7 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         Hold holdInicio= new ConcreteHoldBuilder()
                                 .withName("START")
                                 .withHoldColor(Color.GRAY)
-                                .withIsThereAPlayer(true)
+                                .withIsThereAPlayer(false)
                                 .withPositionX(0.0)
                                 .withPositionY(0.0)
                                 .build();
@@ -128,14 +128,15 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                             .withTotalErrors(0)
                             .withPlayerState(PlayerActions.WAITING)
                             .withLobbyState(LobbyActions.NOT_READY)
-                            .withCurrentHold(null)
+                            .withCurrentHold(holdInicio)
                             .withIsStartLineCrossed(false)
                             .withSticked(false)
                             .withHasTakenRopeThisTurn(false)
                             .build();
 
-        player.setCurrentHold(holdInicio);
-        holdInicio.setOccupiedBy(player);
+        // Establecer la relación bidireccional
+        holdInicio.setIsThereAPlayer(true);  
+        holdInicio.setOccupiedBy(player);       // Establecer la relación
 
 
 
