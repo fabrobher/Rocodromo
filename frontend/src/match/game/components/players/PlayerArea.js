@@ -78,6 +78,9 @@ export default function PlayerArea({ match, players, onToggle, visible, currentU
                 - CurrentTurn: <strong>{match.currentTurnPlayer.username === player.username ? "✅" : "❌"}</strong>
               </div>
               <div>
+                - Number of Turns: <strong>{player.numberTurns}💫</strong>
+              </div>
+              <div>
                 - Carabiners: <strong>{player.numberCarabiners}</strong>
               </div>
               

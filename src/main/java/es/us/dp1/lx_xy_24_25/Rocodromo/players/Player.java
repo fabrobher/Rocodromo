@@ -5,6 +5,7 @@ import java.util.List;
 import org.jpatterns.gof.BuilderPattern;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.LobbyActions;
@@ -45,18 +46,25 @@ public class Player extends BaseEntity {
 	@OneToMany(cascade = CascadeType.PERSIST) // Al guardar un Player, también se guarden automáticamente las cuerdas asociadas.
 	List<Rope> ropesInventory;
 
+	// Número de mosquetones
 	Integer numberCarabiners;
 
+
+	// Enum para controlar el estado del jugador en la PARTIDA
 	@Valid
     @Enumerated(EnumType.STRING)
     PlayerActions playerState;
 
+	// Enum para controlar el estado del jugador en el LOBBY
 	@Valid
 	@Enumerated(EnumType.STRING)
 	LobbyActions lobbyState;
 
+
+	// Número de turnos que el jugador ha hecho en la partida.
 	Integer numberTurns;
 
+	// Número total de errores cometidos por turno.
 	Integer totalErrors;
 
 
@@ -78,7 +86,8 @@ public class Player extends BaseEntity {
 	//Booleano para saber si se han cogifo cuerdas este turno
 	@NotNull
 	boolean hasTakenRopeThisTurn;
-	 
+
+	
 	// Se usa este atributo derivado para saber si el usuario tiene el inventario de cuerdas lleno
 	public boolean hasFullRopeInventory() {
     	return ropesInventory.size() == 3;
@@ -94,6 +103,12 @@ public class Player extends BaseEntity {
 	@JsonBackReference("match-player")
 	private Match match;
 
-	
+	// helper para saber si está en nivel 3
+	@JsonIgnore
+	public boolean isOnLevel3() {
+		return this.currentHold != null
+			&& this.currentHold.getStage() != null
+			&& this.currentHold.getStage().getLevel() == 3;
+	}
 
 }

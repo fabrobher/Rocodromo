@@ -7,12 +7,15 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.Stage;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -59,6 +62,11 @@ public class Hold extends BaseEntity {
     @JsonBackReference("hold-player") //  marca el lado "hijo" de la relación
     private Player occupiedBy;
 
+    // Modelo bidireccional con Stage
+    @ManyToOne()
+    @JoinColumn(name = "stage_id")
+    @JsonBackReference("stage-holds")
+    private Stage stage;
 
 
     public Boolean isOccupied() {

@@ -1,6 +1,7 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.jpatterns.gof.BuilderPattern;
 
@@ -17,7 +18,9 @@ public interface MatchBuilder {
     MatchBuilder withName(String name); 
     MatchBuilder withPublic(Boolean isPublic);
     MatchBuilder withStatus(StatusGame status);
-    MatchBuilder withResult(Boolean result);
+    MatchBuilder withWinners(List<String> winners);
     MatchBuilder withCurrentPayerTurn(Player currentTurnPlayer);
+    MatchBuilder withIsFinalRound(boolean isFinalRound);
+    MatchBuilder withTurnsToEnd(Integer turnsToEnd);
     Match build();
 }

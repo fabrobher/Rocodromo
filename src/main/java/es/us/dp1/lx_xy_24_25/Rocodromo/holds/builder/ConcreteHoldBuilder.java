@@ -17,6 +17,7 @@ public class ConcreteHoldBuilder extends AbstractHoldBuilder {
         hold.setPosition_x(positionX);
         hold.setPosition_y(positionY);
         hold.setOccupiedBy(occupiedBy);
+        hold.setStage(stage);
         return hold;
     }
     

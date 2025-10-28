@@ -49,6 +49,7 @@ public class Stage11Builder extends AbstractStageBuilder {
                                 .withHoldColor(Color.RED)
                                 .build();
 
+        hold1.setStage(stage);
         stage.getHolds().add(hold1);
 
         Hold hold2 = new ConcreteHoldBuilder()
@@ -59,6 +60,7 @@ public class Stage11Builder extends AbstractStageBuilder {
                                 .withHoldColor(Color.PURPLE)
                                 .build();
 
+        hold2.setStage(stage);
         stage.getHolds().add(hold2);
 
         Hold hold3 = new ConcreteHoldBuilder()
@@ -69,6 +71,7 @@ public class Stage11Builder extends AbstractStageBuilder {
                                 .withHoldColor(Color.BLUE)
                                 .build();
 
+        hold3.setStage(stage);
         stage.getHolds().add(hold3);
 
         Hold hold4 = new ConcreteHoldBuilder()
@@ -79,6 +82,7 @@ public class Stage11Builder extends AbstractStageBuilder {
                                 .withHoldColor(Color.PURPLE)
                                 .build();
 
+        hold4.setStage(stage);
         stage.getHolds().add(hold4);
 
         Hold hold5 = new ConcreteHoldBuilder()
@@ -89,6 +93,7 @@ public class Stage11Builder extends AbstractStageBuilder {
                                 .withHoldColor(Color.GREEN)
                                 .build();
 
+        hold5.setStage(stage);
         stage.getHolds().add(hold5);
 
         Hold hold6 = new ConcreteHoldBuilder()
@@ -99,6 +104,7 @@ public class Stage11Builder extends AbstractStageBuilder {
                                 .withHoldColor(Color.GREEN)
                                 .build();
 
+        hold6.setStage(stage);
         stage.getHolds().add(hold6);
 
         Hold hold7 = new ConcreteHoldBuilder()
@@ -109,6 +115,7 @@ public class Stage11Builder extends AbstractStageBuilder {
                                 .withHoldColor(Color.GREEN)
                                 .build();
 
+        hold7.setStage(stage);
         stage.getHolds().add(hold7);
     }
 

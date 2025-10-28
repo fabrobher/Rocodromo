@@ -53,6 +53,7 @@ public class Stage1Builder extends AbstractStageBuilder {
                             .withHoldColor(Color.RED)
                             .build();
 
+        hold1.setStage(stage);
         stage.getHolds().add(hold1);
 
                             
@@ -64,6 +65,7 @@ public class Stage1Builder extends AbstractStageBuilder {
                             .withHoldColor(Color.ORANGE)
                             .build();
 
+        hold2.setStage(stage);
         stage.getHolds().add(hold2);
 
         Hold hold3 = new ConcreteHoldBuilder()
@@ -74,6 +76,7 @@ public class Stage1Builder extends AbstractStageBuilder {
                             .withHoldColor(Color.GREEN)
                             .build();
 
+        hold3.setStage(stage);
         stage.getHolds().add(hold3);
  
         Hold hold4 = new ConcreteHoldBuilder()
@@ -84,6 +87,7 @@ public class Stage1Builder extends AbstractStageBuilder {
                             .withHoldColor(Color.BLUE)
                             .build();
 
+        hold4.setStage(stage);
         stage.getHolds().add(hold4);
 
 
@@ -95,6 +99,7 @@ public class Stage1Builder extends AbstractStageBuilder {
                             .withHoldColor(Color.PURPLE)
                             .build();
 
+        hold5.setStage(stage);
         stage.getHolds().add(hold5);
 
 
@@ -105,7 +110,8 @@ public class Stage1Builder extends AbstractStageBuilder {
                             .withPositionY(60.6)
                             .withHoldColor(Color.PURPLE)
                             .build();
-
+          
+        hold6.setStage(stage);
         stage.getHolds().add(hold6);
 
 
@@ -117,6 +123,7 @@ public class Stage1Builder extends AbstractStageBuilder {
                             .withHoldColor(Color.BLUE)
                             .build();
 
+        hold7.setStage(stage);
         stage.getHolds().add(hold7);
         
     }

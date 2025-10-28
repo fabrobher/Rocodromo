@@ -3,6 +3,8 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.matches;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import org.jpatterns.gof.BuilderPattern;
 
@@ -12,9 +14,11 @@ import es.us.dp1.lx_xy_24_25.Rocodromo.model.NamedEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
@@ -48,8 +52,19 @@ public class Match extends NamedEntity{
     @Enumerated(EnumType.STRING)
     StatusGame statusGame;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    List<String> winners;
 
-    Boolean result;
+    // Indica si la partida se encuentra en la ronda final, alguien ha tenido que plantarse.
+    boolean isFinalRound;
+
+    public Boolean getIsFinalRound() {
+        return isFinalRound;
+    }
+
+    // Número de turnos que deben alcanzar todos los jugadores para terminar la partida.
+    // Este valor se fija en el número de turnos que llevaba el jugador que se plantó.
+    Integer turnsToEnd;
 
 
     @OneToOne(cascade = CascadeType.PERSIST) // Al guardar un match tambien se guarda el Gameboard asociado
@@ -69,7 +84,27 @@ public class Match extends NamedEntity{
     Player currentTurnPlayer;
 
 
-    
+    // Comprueba si la partida debe finalizar en este momento
+    public boolean shouldFinishNow(List<Player> players) {
+        if (!Boolean.TRUE.equals(this.isFinalRound)) return false;
+        if (players == null || players.isEmpty() || this.turnsToEnd == null) return false;
+
+        int turnsToEndValue = this.turnsToEnd;
+
+        // ✅ Termina si todos los jugadores han alcanzado o superado el número de turnos objetivo
+        //    o si están plantados (isSticked = true)
+        boolean everyoneReachedTarget = players.stream()
+            .filter(Objects::nonNull)
+            .allMatch(p ->
+                Boolean.TRUE.equals(p.isSticked()) ||  // se ha plantado
+                Optional.ofNullable(p.getNumberTurns()).orElse(0) >= turnsToEndValue
+            );
+
+        return everyoneReachedTarget;
+    }
+
+
+
     
     
 }

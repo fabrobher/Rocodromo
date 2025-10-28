@@ -17,6 +17,7 @@ import PrivateRoute from "./privateRoute";
 import PlanList from "./public/plan";
 import SwaggerDocs from "./public/swagger";
 import tokenService from "./services/token.service";
+import VictoryPage from "./match/game/components/endGame/VictoryPage";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -53,6 +54,8 @@ function App() {
           <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
           <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
           <Route path="/matches/:code/lobby" element={<PrivateRoute><MatchLobby /></PrivateRoute>} />
+          <Route path="/matches/:code/play" element={<PrivateRoute><MatchPlay /></PrivateRoute>} />
+          <Route path="/matches/:code/victory" element={<PrivateRoute><VictoryPage /></PrivateRoute>} />
 
         </>)
     }
@@ -63,6 +66,7 @@ function App() {
           <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
           <Route path="/matches/:code/lobby" element={<PrivateRoute><MatchLobby /></PrivateRoute>} />
           <Route path="/matches/:code/play" element={<PrivateRoute><MatchPlay /></PrivateRoute>} />
+          <Route path="/matches/:code/victory" element={<PrivateRoute><VictoryPage /></PrivateRoute>} />
 
 
 
