@@ -1,8 +1,11 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.stages;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jpatterns.gof.BuilderPattern;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
@@ -14,6 +17,7 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.OneToMany;
@@ -40,14 +44,7 @@ public class Stage extends BaseEntity{
     @Size(min = 1, max = 255)
     String name;
 
-    @NotNull
-    @OneToMany(cascade = CascadeType.PERSIST)
-    @JoinTable(
-        name = "stages_holds",
-        joinColumns = @JoinColumn(name = "stage_id"),
-        inverseJoinColumns = @JoinColumn(name = "holds_id")
-    )
-    List<Hold> holds;
+    
 
     @ElementCollection(targetClass = Color.class)
     @CollectionTable(name = "stage_bottom_colors", joinColumns = @JoinColumn(name = "stage_id"))
@@ -64,6 +61,12 @@ public class Stage extends BaseEntity{
     @Min(1)
     @Max(3)
     Integer level;
+
+    @NotNull
+    @OneToMany(mappedBy = "stage", cascade = CascadeType.PERSIST)
+    @JsonManagedReference("stage-holds")
+    private List<Hold> holds;
+
 
     
     

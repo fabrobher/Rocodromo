@@ -315,6 +315,7 @@ public class MatchController {
         }
     }
 
+    // Eliminar la cuerda más corta del inventario del jugador actual
     @PutMapping("/{code}/deleteRope/{color}")
     public ResponseEntity<?> deleteShortestRopeFromCurrentPlayer(@PathVariable("code") String code, @PathVariable("color") String color) {
         try {
@@ -335,7 +336,7 @@ public class MatchController {
         }
     }
 
-
+    // Movimiento del jugador a un hold específico
     @PutMapping("/{code}/move")
     public ResponseEntity<?> movePlayer(@PathVariable("code") String code, @RequestBody PlayerMovedDTO dto) {
         try {
@@ -345,6 +346,32 @@ public class MatchController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+
+    // Accion para que se plante el jugador y terminar la partida
+    @PutMapping("/{matchCode}/stick")
+    public ResponseEntity<?> stick(@PathVariable String matchCode) {
+        try {
+            Match updatedMatch = matchService.stick(matchCode);
+            return ResponseEntity.ok(updatedMatch);
+
+        } catch (IllegalStateException e) {
+            // Errores esperables (turno incorrecto, ya plantado, etc.)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+
+        } catch (Exception e) {
+            // Errores inesperados del servidor
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Internal server error while processing stick action."));
+        }
+    }
+
+
+
+
+
 
 
 

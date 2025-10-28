@@ -1,0 +1,87 @@
+.victory-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: radial-gradient(circle at center, #ffeb3b, #fbc02d);
+  text-align: center;
+  color: #333;
+}
+
+.victory-title {
+  font-size: 4rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 2px 2px 5px #000;
+}
+
+.victory-subtitle {
+  font-size: 1.5rem;
+  color: #424242;
+  margin-top: 10px;
+}
+
+.victory-text {
+  font-size: 1.3rem;
+  margin-top: 20px;
+}
+
+.winner-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 10px;
+}
+
+.winner-name {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #222;
+  background: #fff8e1;
+  padding: 10px 25px;
+  margin: 6px 0;
+  border-radius: 12px;
+  box-shadow: 0 0 6px rgba(0,0,0,0.2);
+}
+
+.return-button {
+  margin-top: 40px;
+  padding: 10px 30px;
+  font-size: 1rem;
+  background-color: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.return-button:hover {
+  background-color: #388e3c;
+}
+
+
+.winner-box {
+  display: inline-block;
+  background: #fff;
+  padding: 14px 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  border: 2px solid rgba(255,213,79,0.95); /* gold-ish */
+  margin: 16px 0;
+  text-align: center;
+  min-width: 260px;
+}
+
+.winner-label {
+  font-size: 0.85rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+
+.winner-names {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #7a3f00;
+}

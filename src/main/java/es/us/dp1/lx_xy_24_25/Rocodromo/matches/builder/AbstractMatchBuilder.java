@@ -1,6 +1,7 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.matches.builder;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
@@ -13,8 +14,10 @@ public abstract class AbstractMatchBuilder implements MatchBuilder {
     protected String code;
     protected Boolean isPublic;
     protected StatusGame status;
-    protected Boolean result;
+    protected List<String> winners;
     protected Player currentTurnPlayer;
+    protected boolean isFinalRound;
+    protected Integer turnsToEnd;
 
    @Override
     public MatchBuilder withCreator(User creator) {
@@ -54,14 +57,26 @@ public abstract class AbstractMatchBuilder implements MatchBuilder {
     }
 
     @Override
-    public MatchBuilder withResult(Boolean result) {
-        this.result = result;
+    public MatchBuilder withWinners(List<String> winners) {
+        this.winners = winners;
         return this;
     }
 
     @Override
     public MatchBuilder withCurrentPayerTurn(Player currentTurnPlayer) {
         this.currentTurnPlayer = currentTurnPlayer;
+        return this;
+    }
+
+    @Override
+    public MatchBuilder withIsFinalRound(boolean isFinalRound) {
+        this.isFinalRound = isFinalRound;
+        return this;
+    }
+
+    @Override
+    public MatchBuilder withTurnsToEnd(Integer turnsToEnd) {
+        this.turnsToEnd = turnsToEnd;
         return this;
     }
 

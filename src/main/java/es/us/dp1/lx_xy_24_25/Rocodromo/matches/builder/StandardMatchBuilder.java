@@ -46,8 +46,10 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         match.setStartDate(startDate);
         match.setIsPublic(isPublic);
         match.setStatusGame(status);
-        match.setResult(result);
+        match.setWinners(winners);
         match.setCurrentTurnPlayer(currentTurnPlayer);
+        match.setFinalRound(isFinalRound);
+        match.setTurnsToEnd(turnsToEnd);
 
         if (name == null || name.isBlank()) throw new IllegalStateException("Match name is required");
         if (code == null || code.isBlank()) throw new IllegalStateException("Match code is required");
@@ -65,8 +67,7 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         // Create a new ChessBoard for the match
         Gameboard gameBoard = new Gameboard();
 
-        //Initialize the player creator
-        initializePlayers(match.getCreator(), match);
+        
         // Initialize the ropes on the gameboard
         initializeRopes(gameBoard);
         // Initialize the sections on the gameboard
@@ -77,6 +78,9 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         // Initialize holds for each stage in the gameboard
         initializeHoldsForStages(match);
         
+        //Initialize the player creator
+        initializePlayers(match.getCreator(), match);
+        
         // Set the start time for the match; this could be the current time or the provided time
         /*if(startDate!=null)
             match.setStartDate(startDate);
@@ -84,10 +88,12 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         */
 
         match.setStatusGame(StatusGame.NOT_STARTED);
-        match.setResult(false); // Default result is false (not finished)
         match.setStartDate(null);
         match.setEndDate(null);
+        match.setWinners(new ArrayList<String>());
         match.setCurrentTurnPlayer(null);
+        match.setFinalRound(false);
+        match.setTurnsToEnd(null);
 
         if(match.getUsers() == null) {
             match.setUsers(new ArrayList<User>());
@@ -108,11 +114,11 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
         if (username == null || username.isEmpty()) {
             throw new IllegalArgumentException("Username is required"); 
         }
-
+        
         Hold holdInicio= new ConcreteHoldBuilder()
                                 .withName("START")
                                 .withHoldColor(Color.GRAY)
-                                .withIsThereAPlayer(true)
+                                .withIsThereAPlayer(false)
                                 .withPositionX(0.0)
                                 .withPositionY(0.0)
                                 .build();
@@ -128,14 +134,15 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                             .withTotalErrors(0)
                             .withPlayerState(PlayerActions.WAITING)
                             .withLobbyState(LobbyActions.NOT_READY)
-                            .withCurrentHold(null)
+                            .withCurrentHold(holdInicio)
                             .withIsStartLineCrossed(false)
                             .withSticked(false)
                             .withHasTakenRopeThisTurn(false)
                             .build();
 
-        player.setCurrentHold(holdInicio);
-        holdInicio.setOccupiedBy(player);
+        // Establecer la relación bidireccional
+        holdInicio.setIsThereAPlayer(true);  
+        holdInicio.setOccupiedBy(player);       // Establecer la relación
 
 
 

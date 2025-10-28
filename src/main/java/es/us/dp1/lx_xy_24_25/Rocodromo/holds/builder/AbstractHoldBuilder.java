@@ -2,6 +2,7 @@ package es.us.dp1.lx_xy_24_25.Rocodromo.holds.builder;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.players.Player;
+import es.us.dp1.lx_xy_24_25.Rocodromo.stages.Stage;
 
 public abstract class AbstractHoldBuilder implements HoldBuilder {
 
@@ -12,6 +13,7 @@ public abstract class AbstractHoldBuilder implements HoldBuilder {
     protected Double positionX;
     protected Double positionY;
     protected Player occupiedBy;
+    protected Stage stage;
 
     @Override
     public HoldBuilder withName(String name) {
@@ -46,6 +48,12 @@ public abstract class AbstractHoldBuilder implements HoldBuilder {
     @Override
     public HoldBuilder withOccupiedBy(Player occupiedBy) {
         this.occupiedBy = occupiedBy;
+        return this;
+    }
+
+    @Override
+    public HoldBuilder withStage(Stage stage) {
+        this.stage = stage;
         return this;
     }
     

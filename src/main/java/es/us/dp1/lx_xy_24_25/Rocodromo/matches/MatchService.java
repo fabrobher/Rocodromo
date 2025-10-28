@@ -1,5 +1,7 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.matches;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -8,11 +10,13 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.MatchType;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardRepository;
@@ -204,7 +208,7 @@ public class MatchService {
         // Actualizar el estado del jugador saliente y entrante
         if (current != null) {
             current.setPlayerState(PlayerActions.WAITING); //  Current Player a Waiting
-            current.setNumberTurns(current.getNumberTurns() + 1);
+            current.setNumberTurns((current.getNumberTurns() == null ? 0 : current.getNumberTurns()) + 1);
             current.setTotalErrors(0);
             playerRepository.save(current);
         }
@@ -214,6 +218,11 @@ public class MatchService {
         playerRepository.save(nextPlayer);
 
         match.setCurrentTurnPlayer(nextPlayer);
+
+        // Comprobar si la partida debe finalizar
+        if (match.shouldFinishNow(players)) {
+            finishMatchByHeight(match, players);
+        }
 
         return matchRepository.save(match);
     }
@@ -699,6 +708,141 @@ public class MatchService {
 
         return null; // Sin caída
     }
+
+
+
+    // PLANTARSE Y TERMINAR PARTIDA-------------------------------------------------------------
+
+    @Transactional
+    public Match stick(String matchCode) {
+        Match match = getMatchByCode(matchCode);
+        if (match == null)
+            throw new IllegalStateException("Match not found.");
+
+        Player current = match.getCurrentTurnPlayer();
+        if (current == null)
+            throw new IllegalStateException("No player is currently on turn.");
+
+        User user = userService.findCurrentUser();
+        if (user == null)
+            throw new IllegalStateException("No authenticated user found.");
+
+        if (!current.getUser().getUsername().equals(user.getUsername())) {
+            throw new IllegalStateException("You can only stick during your turn.");
+        }
+
+        if (Boolean.TRUE.equals(current.isSticked())) {
+            throw new IllegalStateException("You have already stuck previously.");
+        }
+
+        if (Boolean.TRUE.equals(match.getIsFinalRound())) {
+            throw new IllegalStateException("It is the final turn, you cannot stick again.");
+        }
+
+        if (!current.isOnLevel3()) {
+            throw new IllegalStateException("You can only stick when you are on a level 3 hold.");
+        }
+
+        //  Al plantarse, se suma un turno
+        current.setNumberTurns((current.getNumberTurns() == null ? 0 : current.getNumberTurns()) + 1);
+        current.setSticked(true);
+        playerRepository.save(current);
+
+        //  Si es el primero en plantarse, activa la ronda final
+        if (!Boolean.TRUE.equals(match.getIsFinalRound())) {
+            match.setFinalRound(true);
+            match.setTurnsToEnd(current.getNumberTurns());
+        }
+
+        //  Cambio de turno inmediato
+        List<Player> players = match.getPlayers();
+        Player nextPlayer = getNextPlayer(match, players, current);
+
+        if (nextPlayer != null) {
+            current.setPlayerState(PlayerActions.WAITING);
+            nextPlayer.setPlayerState(PlayerActions.ACTIVE);
+            nextPlayer.setHasTakenRopeThisTurn(false);
+            match.setCurrentTurnPlayer(nextPlayer);
+            playerRepository.save(current);
+            playerRepository.save(nextPlayer);
+        }
+
+        matchRepository.save(match);
+
+        //  Verificar si ya todos alcanzaron el turno del jugador que se plantó
+        if (match.shouldFinishNow(players)) {
+            finishMatchByHeight(match, players);
+        }
+
+        
+
+        // Guarda y devuelve el match actualizado
+        return matchRepository.save(match);
+    }
+
+
+    private Player getNextPlayer(Match match, List<Player> players, Player current) {
+        if (players == null || players.isEmpty()) return null;
+        int currentIndex = players.indexOf(current);
+        int nextIndex = (currentIndex + 1) % players.size();
+        return players.get(nextIndex);
+    }
+
+
+
+
+
+    // Finalizar la partida por altura
+    private void finishMatchByHeight(Match match, List<Player> players) {
+        if (players == null || players.isEmpty()) throw new IllegalStateException("No hay jugadores para determinar el ganador.");
+
+        // Mejor nivel alcanzado
+        int bestLevel = players.stream()
+            .mapToInt(p -> {
+                Hold h = p.getCurrentHold();
+                return (h == null || h.getStage() == null) ? Integer.MIN_VALUE : h.getStage().getLevel();
+            })
+            .max().orElse(Integer.MIN_VALUE);
+
+        // Mejor posición_y entre los que están en bestLevel
+        double bestY = players.stream()
+            .filter(p -> {
+                Hold h = p.getCurrentHold();
+                int lvl = (h == null || h.getStage() == null) ? Integer.MIN_VALUE : h.getStage().getLevel();
+                return lvl == bestLevel;
+            })
+            .mapToDouble(p -> {
+                Hold h = p.getCurrentHold();
+                return (h == null) ? Double.NEGATIVE_INFINITY : h.getPosition_y();
+            })
+            .max().orElse(Double.NEGATIVE_INFINITY);
+
+        // Todos los ganadores (empate posible)
+        List<Player> winners = players.stream()
+            .filter(p -> {
+                Hold h = p.getCurrentHold();
+                int lvl = (h == null || h.getStage() == null) ? Integer.MIN_VALUE : h.getStage().getLevel();
+                double y = (h == null) ? Double.NEGATIVE_INFINITY : h.getPosition_y();
+                return lvl == bestLevel && Double.compare(y, bestY) == 0;
+            })
+            .toList();
+
+        List<String> winnerNames = winners.stream()
+        .map(p -> p.getUser()!=null ? p.getUser().getUsername() : (p.getUsername()!=null ? p.getUsername() : "unknown"))
+        .toList();
+
+
+        // Aquí puedes registrar los winners en `match` si tienes campo (ej. match.setWinners(winners))
+        // Por ahora solo finalizamos la partida
+        match.setWinners(new ArrayList<>(winnerNames)); 
+        match.setStatusGame(StatusGame.FINISHED);
+        match.setEndDate(LocalDateTime.now());
+        matchRepository.save(match);
+    }
+
+
+
+
 
 
     

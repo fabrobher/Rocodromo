@@ -11,6 +11,7 @@ import PlayerArea from "./components/players/PlayerArea";
 import RopeBoard from "./components/ropes/RopeBoard";
 import { getPlayerColor } from "../../util/playerColors";
 import "./matchPlay.css";
+import { useNavigate } from "react-router-dom";
 
 export default function MatchPlay() {
     
@@ -22,8 +23,9 @@ export default function MatchPlay() {
 
     //playeUsername
     const username = useMemo(() => jwtDecode(jwt)?.sub, [jwt]);
-
-
+    
+    // navigate
+    const navigate = useNavigate();
 
     // Use the custom hook to fetch match and gameboard data
     const [match, setMatch] = useAutoFetchState(null, `/api/v1/matches/code/${code}`, jwt);
@@ -39,9 +41,12 @@ export default function MatchPlay() {
 
     
     //Errores
-    const [errorVisible, setVisible] = useState(false);
-    const [errorMessage, setMessage] = useState("");
+    const [errorVisible, setErrorVisible] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
     const [playersVisible, setPlayersVisible] = useState(true);
+
+    // Final partida
+    const [finalRoundAlertShown, setFinalRoundAlertShown] = useState(false);
 
 
 
@@ -82,6 +87,28 @@ export default function MatchPlay() {
     }, [errorVisible]);
 
 
+    // Mostrar aviso global cuando se active la ronda final
+    useEffect(() => {
+        if (match?.isFinalRound) {
+            const turns = match.turnsToEnd ?? "unknown";
+            setErrorMessage(`Final round activated! Last turn before the match ends.`);
+            setErrorVisible(true);
+        }
+    }, [match?.isFinalRound]);
+
+
+
+    // Detectar fin de partida
+    useEffect(() => {
+        if (!match) return;
+        const finished = match.statusGame === "FINISHED" || match.result === true;
+        if (finished) {
+            navigate(`/matches/${code}/victory`);
+        }
+    }, [match, code, navigate]);
+
+
+
     // Lógica turno ---------------------------------------------
     const onChooseState = async (state) => {
         try {
@@ -94,8 +121,8 @@ export default function MatchPlay() {
 
             if (!response.ok) {
             const error = await response.text();
-            setMessage(error);
-            setVisible(true);
+            setErrorMessage(error);
+            setErrorVisible(true);
             return;
             }
 
@@ -111,8 +138,8 @@ export default function MatchPlay() {
             });
             setMatch(await refreshed.json());
         } catch (error) {
-            setMessage("Unexpected error setting player state.");
-            setVisible(true);
+            setErrorMessage("Unexpected error setting player state.");
+            setErrorVisible(true);
         }
     };
 
@@ -152,8 +179,8 @@ export default function MatchPlay() {
 
             if (!response.ok) {
             const errorMessage = await response.text(); // 👈 esto ahora sí tiene contenido
-            setMessage(errorMessage);
-            setVisible(true);
+            setErrorMessage(errorMessage);
+            setErrorVisible(true);
             return;
             }
 
@@ -161,8 +188,8 @@ export default function MatchPlay() {
             console.log("Rope assigned:", rope);
 
         } catch (error) {
-            setMessage("Unexpected error assigning rope.");
-            setVisible(true);
+            setErrorMessage("Unexpected error assigning rope.");
+            setErrorVisible(true);
         }
     };
 
@@ -178,8 +205,8 @@ export default function MatchPlay() {
 
             if (!response.ok) {
             const errorMessage = await response.text();
-            setMessage(errorMessage);
-            setVisible(true);
+            setErrorMessage(errorMessage);
+            setErrorVisible(true);
             return;
             }
 
@@ -187,8 +214,8 @@ export default function MatchPlay() {
             console.log("Next shortest rope assigned:", rope);
 
         } catch (error) {
-            setMessage("Unexpected error assigning next rope.");
-            setVisible(true);
+            setErrorMessage("Unexpected error assigning next rope.");
+            setErrorVisible(true);
         }
     };
 
@@ -205,16 +232,16 @@ export default function MatchPlay() {
 
             if (!response.ok) {
             const errorText = await response.text();
-            setMessage(errorText || "Error deleting rope");
-            setVisible(true);
+            setErrorMessage(errorText || "Error deleting rope");
+            setErrorVisible(true);
             return;
             }
 
             const deletedRope = await response.json();
             console.log("Deleted shortest rope:", deletedRope);
         } catch (error) {
-            setMessage("Unexpected error deleting rope.");
-            setVisible(true);
+            setErrorMessage("Unexpected error deleting rope.");
+            setErrorVisible(true);
         }
     };
 
@@ -240,8 +267,8 @@ export default function MatchPlay() {
             if (!response.ok) {
             //  Si el backend lanza un IllegalStateException, llega aquí como texto plano
             console.warn(" Move response:", text);
-            setMessage(text);       // mensaje para el modal
-            setVisible(true);       // abre el modal
+            setErrorMessage(text);       // mensaje para el modal
+            setErrorVisible(true);       // abre el modal
             return;
             }
 
@@ -251,8 +278,8 @@ export default function MatchPlay() {
 
         } catch (error) {
             console.error(" Unexpected error:", error);
-            setMessage("Unexpected error moving player.");
-            setVisible(true);
+            setErrorMessage("Unexpected error moving player.");
+            setErrorVisible(true);
         }
     };
 
@@ -276,18 +303,61 @@ export default function MatchPlay() {
 
             if (!response.ok) {
                 const errorText = await response.text();
-                setMessage(errorText || "Error adding carabiner");
-                setVisible(true);
+                setErrorMessage(errorText || "Error adding carabiner");
+                setErrorVisible(true);
                 return;
             }
 
             const updatedRope = await response.json();
             console.log("Carabiner added to rope:", updatedRope);
         } catch (error) {
-            setMessage("Unexpected error adding carabiner.");
-            setVisible(true);
+            setErrorMessage("Unexpected error adding carabiner.");
+            setErrorVisible(true);
         }
     };
+
+
+
+
+    const onStick = async () => {
+        try {
+            const response = await fetch(`/api/v1/matches/${code}/stick`, {
+            method: "PUT",
+            headers: {
+                Authorization: `Bearer ${jwt}`,
+                "Content-Type": "application/json",
+            },
+            });
+
+            if (!response.ok) {
+            // Si el backend devuelve error -> procesamos el JSON con mensaje
+            const errorData = await response.json().catch(() => ({}));
+            const errorMsg = errorData.error || "Error while sticking.";
+            setErrorMessage(errorMsg);
+            setErrorVisible(true);
+            return;
+            }
+
+            // ✅ Si la respuesta es correcta, ahora devuelve un objeto Match
+            const updatedMatch = await response.json();
+            setMatch(updatedMatch);
+
+        } catch (error) {
+            console.error("Unexpected error while sticking:", error);
+            setErrorMessage("Unexpected error while trying to stick.");
+            setErrorVisible(true);
+        }
+    };
+
+
+
+
+
+    
+
+
+
+    
 
 
     return (    
@@ -300,6 +370,13 @@ export default function MatchPlay() {
                 </div>
                 <p>Current turn: <span style={{ color: getPlayerColor(currentTurn, match?.players || []), fontWeight: 'bold' }}>{currentTurn}</span></p>
             </div>
+            
+            {/* BARRA ROJA: muestra el jugador del último turno y el número de turno (current player's numberTurns) */}
+            {match?.isFinalRound && (
+                <div className="final-turn-line" role="status" aria-live="polite">
+                    Last turn: <strong style={{textTransform: 'none'}}>{currentTurn || (currentPlayer?.username)}</strong>
+                </div>
+            )}
             <PlayerArea
                 match={match}
                 players={match?.players || []}
@@ -307,6 +384,17 @@ export default function MatchPlay() {
                 onToggle={() => setPlayersVisible(!playersVisible)}
                 currentUserUsername={username} 
             />
+
+            {/* BOTÓN PARA PLANTARSE */}
+            <div style={{ display: "flex", justifyContent: "center", margin: "10px 0" }}>
+                <button
+                    onClick={onStick}
+                    className="stick-button"
+                    title="To stick: you should be on a stage of level 3 holds to stick."
+                >
+                    🏁To stick
+                </button>
+            </div>
 
             <div style={{ display: "flex", justifyContent: "center", margin: "30px 0" }}>
                 {gameboard?.sections && <GameboardView
@@ -327,7 +415,7 @@ export default function MatchPlay() {
                 />
             </div>
             {getStateChoiceModal(setStateModalVisible, stateModalVisible, onChooseState)}
-            {getErrorModal(setVisible, errorVisible, errorMessage)}
+            {getErrorModal(setErrorVisible, errorVisible, errorMessage)}
         </div>
     );
 }

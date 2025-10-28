@@ -68,14 +68,31 @@ export default function MatchListing() {
     const toggleModal = () => setIsModalOpen(!isModalOpen);
 
     const handleJoinClick = (match) => {
+        if (!match) return;
+
+        // Estado actual del match
+        const status = match.statusGame?.toUpperCase() ?? "UNKNOWN";
+
         if (match.isPublic) {
             handleJoin(match);
-            navigate(`/matches/${match.code}/lobby`);
+
+            // 🔹 Dependiendo del estado, redirige a la vista adecuada
+            if (status === "IN_PROGRESS") {
+                navigate(`/matches/${match.code}/play`);
+            } else if (status === "NOT_STARTED") {
+                navigate(`/matches/${match.code}/lobby`);
+            } else if (status === "FINISHED") {
+                navigate(`/matches/${match.code}/victory`);
+            } else {
+                navigate(`/matches/${match.code}/lobby`);
+            }
         } else {
+            // Si es privada → abrir modal de código
             setSelectedMatch(match);
             toggleModal();
         }
     };
+
 
 
 
@@ -151,12 +168,11 @@ export default function MatchListing() {
             <Table aria-label="matches" className="transparent-table">
                 <thead>
                     <tr>
-                        <th>Nombre</th>
-                        <th>Tipo</th>
-                        <th>Creador</th>
-                        <th>Estado</th>
-                        <th>Resultado</th>
-                        <th>Jugadores</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Creator</th>
+                        <th>State</th>
+                        <th>Players</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -165,14 +181,7 @@ export default function MatchListing() {
                             <td className="text-center">{match.name}</td>
                             <td className="text-center">{match.isPublic ? "Público" : "Privado"}</td>
                             <td className="text-center">{match.creator ? match.creator.username : "Sin creador"}</td>
-                            <td className="text-center">{match.startDate == null ? 'Esperando' : (match.endDate == null ? 'Jugando' : 'Terminado')}</td>
-                            <td className="text-center">
-                                {match.resultStatus === true
-                                    ? "Victoria"
-                                    : match.resultStatus === false
-                                        ? "Perdida"
-                                        : "Pendiente"}
-                            </td>
+                            <td className="text-center">{match.statusGame}</td>
                             <td className="text-center">
                                 {match.users && match.users.length === 0
                                     ? 'No hay jugadores'
