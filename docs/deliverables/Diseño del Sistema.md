@@ -281,19 +281,6 @@ En conjunto, el uso de Jakarta Persistence permite aplicar un patrón de persist
 ## Decisiones de diseño
 _En esta sección describiremos las decisiones de diseño que se han tomado a lo largo del desarrollo de la aplicación que vayan más allá de la mera aplicación de patrones de diseño o arquitectónicos._
 
-### Decisión X
-#### Descripción del problema:*
-
-Describir el problema de diseño que se detectó, o el porqué era necesario plantearse las posibilidades de diseño disponibles para implementar la funcionalidad asociada a esta decisión de diseño.
-
-#### Alternativas de solución evaluadas:
-Especificar las distintas alternativas que se evaluaron antes de seleccionar el diseño concreto implementado finalmente en el sistema. Si se considera oportuno se pude incluir las ventajas e inconvenientes de cada alternativa
-
-#### Justificación de la solución adoptada
-
-Describir porqué se escogió la solución adoptada. Si se considera oportuno puede hacerse en función de qué  ventajas/inconvenientes de cada una de las soluciones consideramos más importantes.
-Os recordamos que la decisión sobre cómo implementar las distintas reglas de negocio, cómo informar de los errores en el frontend, y qué datos devolver u obtener a través de las APIs y cómo personalizar su representación en caso de que sea necesario son decisiones de diseño relevantes.
-
 
 ### Decisión 1: Generación automática del tablero al iniciar la partida
 
@@ -396,6 +383,404 @@ Al modelar el tablero de juego (rocódromo), era necesario representar la estruc
 Se seleccionó la **Alternativa B**, implementando la clase `Section` como parte del modelo del `GameBoard`. Cada sección representa un nivel vertical e incluye dos tramos (`StageLeft` y `StageRight`). Esto permite organizar el rocódromo en tres niveles claros y facilita la validación de colores entre los `Stages` de secciones consecutivas. También mejora la comprensión del tablero y permite construirlo o visualizarlo como una estructura ordenada.
 
 La solución adoptada ha demostrado ser eficaz tanto para la generación automática del tablero como para las comprobaciones internas del juego, y prepara el sistema para posibles ampliaciones del modelo (por ejemplo, validaciones por dificultad o tipo de zona).
+
+### Decisión 3: Eliminación de la historia de usuario HU-05 “Declarar presa destino”
+
+#### Descripción del problema:
+
+Durante la fase de diseño se incluyó la historia de usuario **HU-05: Declarar presa destino**, cuyo objetivo era permitir que el jugador pudiera seleccionar una presa (*hold*) en el tablero como destino sin necesidad de medir distancias, manteniendo así la experiencia original del juego.  
+La implementación de esta historia implicaba introducir nueva lógica en el backend y el frontend para gestionar la selección de la presa destino, validar si la distancia era alcanzable en función de las cuerdas del inventario y mantener un estado intermedio de “presa seleccionada” durante el turno del jugador.
+
+Sin embargo, se observó que esta funcionalidad generaba una complejidad innecesaria en el flujo del juego, duplicando parte de la lógica existente y añadiendo validaciones redundantes sin aportar un valor significativo a la experiencia del jugador.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Mantener la historia de usuario HU-05 y desarrollar la funcionalidad de selección de presa destino.*
+
+*Ventajas:*
+- Permite al jugador realizar una declaración explícita de la presa objetivo, lo que podría aumentar la sensación de control.
+- Mantiene una fidelidad mayor respecto a la idea inicial de interacción por turnos.
+
+*Inconvenientes:*
+- Duplica la lógica de validación de movimientos ya existente.
+- Añade complejidad tanto en la gestión del estado de la partida como en la interfaz de usuario.
+- Requiere validaciones adicionales de distancia y de longitud de cuerda en cada selección.
+- Dificulta el mantenimiento del código y el testeo de la funcionalidad.
+
+---
+
+*Alternativa B: Eliminar la historia de usuario HU-05 y simplificar la interacción del jugador.*
+
+*Ventajas:*
+- Simplifica significativamente la lógica del sistema, reduciendo los puntos de validación redundantes.
+- Mantiene la experiencia de juego clara, ya que el jugador puede visualizar la distancia y el color de los *holds* directamente en el tablero.
+- Aprovecha la información ya disponible en el inventario (longitud de cuerdas), eliminando la necesidad de una función específica de “declarar destino”.
+- Reduce el número de estados intermedios y simplifica el flujo de turnos.
+
+*Inconvenientes:*
+- El jugador ya no realiza una acción explícita de declaración de destino, aunque la información necesaria para tomar decisiones sigue estando disponible visualmente.
+
+#### Justificación de la solución adoptada:
+
+Se adoptó la **Alternativa B**, eliminando la historia de usuario **HU-05**.  
+El jugador puede observar en todo momento la **distancia visual** hacia los *holds* y el **color de cada presa**, así como consultar en su inventario las **longitudes de sus cuerdas**.  
+De esta forma, la funcionalidad de “declarar presa destino” resulta redundante y su eliminación no afecta la jugabilidad, sino que **simplifica el desarrollo y mantenimiento del sistema**.
+
+Esta decisión reduce la complejidad del código en ambas capas (frontend y backend), evita la gestión de estados adicionales y refuerza el principio de diseño **KISS (Keep It Simple, Stupid)**, manteniendo una experiencia fluida y clara para el jugador.  
+Además, elimina posibles inconsistencias entre el cálculo de distancias, la disponibilidad de cuerdas y la validación de movimientos, contribuyendo a un sistema más estable y fácilmente ampliable en futuras iteraciones.
+
+
+### Decisión 4: Simplificación de la interacción del jugador con el inventario de cuerdas
+
+#### Descripción del problema:
+
+La historia de usuario **HU-03: Gestionar inventario de cuerdas** tenía como objetivo permitir que el jugador decidiera qué cuerdas conservar o devolver.  
+Inicialmente, el diseño contemplaba una gestión más detallada: el jugador debía seleccionar manualmente una cuerda específica para eliminarla antes de poder recoger una nueva. Este enfoque implicaba añadir lógica de selección individual en el frontend, validaciones en el backend y una gestión más compleja del estado del inventario.
+
+Durante la implementación se identificó que este sistema generaba una experiencia de usuario poco fluida, además de aumentar la complejidad del código al mantener varias operaciones de eliminación y validación independientes por color y longitud de cuerda.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Mantener la eliminación manual de cuerdas seleccionadas por el jugador.*
+
+*Ventajas:*
+- Ofrece control total sobre qué cuerda eliminar.
+- Simula una gestión más realista del inventario.
+
+*Inconvenientes:*
+- Aumenta la complejidad de la interfaz (selección, confirmación y validación).
+- Requiere manejar múltiples casos límite (inventario vacío, cuerda ya usada, etc.).
+- Genera un flujo de juego más lento y menos intuitivo.
+
+---
+
+*Alternativa B: Simplificar la interacción eliminando automáticamente la cuerda más corta del color correspondiente.*
+
+*Ventajas:*
+- Interacción más directa y sencilla para el jugador.
+- Reduce la complejidad del frontend y las validaciones del backend.
+- Mantiene el equilibrio de juego, ya que la cuerda más corta suele ser la menos valiosa.
+- Facilita la lectura del inventario y la toma de decisiones.
+
+*Inconvenientes:*
+- El jugador pierde la posibilidad de elegir qué cuerda específica eliminar.
+- La eliminación automática puede no ser ideal en situaciones estratégicas muy concretas.
+
+#### Justificación de la solución adoptada:
+
+Se adoptó la **Alternativa B**, implementando la opción de **eliminar directamente la cuerda más corta del color seleccionado**.  
+De este modo, el jugador no necesita seleccionar manualmente una cuerda: basta con pulsar el botón “🗑 Delete Shortest Rope” en el panel de inventario del color correspondiente, y el sistema elimina automáticamente la cuerda más corta disponible.  
+Este cambio **simplifica la experiencia de juego**, reduce el número de interacciones necesarias y mejora la legibilidad de la interfaz.
+
+La decisión optimiza tanto la usabilidad como la mantenibilidad del código, eliminando la necesidad de estados intermedios y reduciendo la lógica de validación.  
+Siguiendo los principios de diseño **KISS (Keep It Simple, Stupid)** y **YAGNI (You Aren’t Gonna Need It)**, se prioriza una interacción clara, rápida y coherente con el resto de mecánicas del juego.
+
+### Decisión 5: Gestión unificada de errores durante la partida mediante el backend y alertas en el frontend
+
+#### Descripción del problema:
+
+Durante las primeras versiones del sistema, los errores que se producían durante la partida —como movimientos no válidos, intentos fuera de turno o acciones no permitidas— no estaban gestionados de manera uniforme. En algunos casos, el control se realizaba parcialmente en el frontend, mientras que en otros se producían fallos sin retroalimentación clara para el jugador.  
+Esto generaba inconsistencias en la experiencia de usuario y dificultaba el mantenimiento del código, ya que la lógica de validación y manejo de errores estaba distribuida entre distintas capas.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Gestionar las validaciones y errores desde el frontend.*
+
+*Ventajas:*
+- Respuesta inmediata sin necesidad de comunicación con el servidor.
+- Permite un control visual más flexible en la interfaz.
+
+*Inconvenientes:*
+- Duplica la lógica de validación (tanto en frontend como en backend).
+- Riesgo de inconsistencias entre cliente y servidor.
+- Mayor esfuerzo de mantenimiento al actualizar las reglas del juego.
+
+---
+
+*Alternativa B: Centralizar la gestión de errores en el backend y mostrar los mensajes mediante un `getErrorModal` en el frontend.*
+
+*Ventajas:*
+- Unifica la lógica de validación y evita duplicidad de reglas.
+- Garantiza la coherencia entre el estado real del juego y la información mostrada al jugador.
+- Facilita el mantenimiento del sistema y la depuración de errores.
+- Mejora la experiencia del usuario al recibir mensajes claros y controlados directamente desde el backend.
+
+*Inconvenientes:*
+- Requiere comunicación constante con el servidor.
+- Aumenta la dependencia entre backend y frontend para la gestión de feedback.
+
+#### Justificación de la solución adoptada:
+
+Se seleccionó la **Alternativa B**, centralizando toda la gestión de errores en el backend.  
+Cada operación de juego (por ejemplo, movimientos de jugador, selección de presa o acción de plantarse) lanza excepciones controladas (`IllegalStateException`) que son capturadas por el frontend mediante un **`getErrorModal`**, el cual muestra mensajes descriptivos como:
+
+> *“First climb is limited to holds at or below 15 meters. Choose a lower hold.”*  
+> *“You don’t have any rope of color BLUE (2/3 failed attempts).”*  
+> *“You failed 3 times in a row. Your turn ends!”*
+
+Esta arquitectura permite que los errores se gestionen de forma predecible y uniforme, manteniendo la integridad del juego y ofreciendo al jugador información clara sobre las causas de cada acción no permitida.
+
+Además, el uso de la anotación `@Transactional(noRollbackFor = IllegalStateException.class)` permite lanzar mensajes de error sin deshacer la transacción ni alterar el estado del juego, garantizando así la continuidad del turno y la consistencia de los datos.
+
+La decisión se alinea con los principios **Single Source of Truth** y **Separation of Concerns**, al concentrar la lógica de validación en el backend y reservar el frontend para la presentación y comunicación visual de los errores mediante modales de alerta.
+
+### Decisión 6: Centralización de la lógica de partida en la clase `MatchService`
+
+#### Descripción del problema:
+
+En las primeras fases del desarrollo, la lógica asociada a la gestión de partidas (`Match`) se encontraba distribuida entre diferentes capas y componentes del backend, principalmente en el `MatchController`, `MatchRepository` y en otras clases de servicio como `PlayerService`.  
+Esto provocaba duplicidad de código, dificultades en el mantenimiento y una mayor complejidad al depurar o modificar funcionalidades relacionadas con el flujo de la partida, como el movimiento de jugadores, los turnos, la finalización de la partida o el manejo de errores durante el juego.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Mantener la lógica distribuida entre varios servicios y controladores.*
+
+*Ventajas:*
+- Permite modularizar la lógica en funciones más pequeñas.
+- Reduce la responsabilidad individual de cada clase.
+
+*Inconvenientes:*
+- Aumenta la dependencia entre clases.
+- Dificulta el seguimiento del flujo de una partida.
+- Genera duplicidades en validaciones y consultas al repositorio.
+- Complica el mantenimiento y la refactorización del código.
+
+---
+
+*Alternativa B: Centralizar toda la lógica de gestión de partidas en un único servicio (`MatchService`).*
+
+*Ventajas:*
+- Facilita la trazabilidad y el mantenimiento del código.
+- Evita duplicidades en validaciones y operaciones con partidas.
+- Agrupa en un solo punto toda la lógica del ciclo de vida del `Match`: creación, edición, eliminación, movimientos, turnos y finalización.
+- Mejora la legibilidad y la coherencia del sistema, aplicando el principio **Single Responsibility**.
+- Simplifica la comunicación con el `MatchController`, que queda reducido a un rol de orquestación (solo recibe y envía respuestas).
+
+*Inconvenientes:*
+- `MatchService` concentra una mayor cantidad de lógica, aumentando su tamaño.
+- Requiere una organización interna clara para mantener la cohesión y evitar sobrecarga de responsabilidades.
+
+#### Justificación de la solución adoptada:
+
+Se seleccionó la **Alternativa B**, consolidando toda la lógica relacionada con las partidas dentro de la clase **`MatchService`**.  
+Este servicio ahora actúa como el **punto único de control** para todas las operaciones de la entidad `Match`, incluyendo:
+
+- Creación, actualización y eliminación de partidas.  
+- Gestión del flujo de turnos y estados de los jugadores.  
+- Validación de movimientos y condiciones de victoria o derrota.  
+- Control de errores y condiciones excepcionales dentro de la partida.  
+
+Gracias a esta unificación, el `MatchController` se simplifica, limitándose a recibir las peticiones HTTP y delegarlas directamente en el `MatchService`. Esto mejora la organización del código, facilita las pruebas unitarias y reduce significativamente la posibilidad de errores por duplicación o inconsistencias.
+
+Esta decisión sigue los principios de diseño **SRP (Single Responsibility Principle)** y **SoC (Separation of Concerns)**, mejorando la mantenibilidad y escalabilidad del sistema.
+
+a### Decisión 7: Incorporación del atributo `isStartLineCrossed` en la entidad `Player`
+
+#### Descripción del problema:
+
+Durante la implementación de la lógica de movimiento de los jugadores se detectó una discrepancia con las reglas originales del juego.  
+Según el manual de **Rocódromo**, el jugador puede iniciar su primera escalada libremente desde el suelo hasta una presa del **primer nivel** (altura igual o inferior a 15 metros), sin necesidad de utilizar una cuerda.  
+En el modelo inicial, todos los movimientos requerían el uso de una cuerda, incluso el primero, lo que obligaba a los jugadores a gastar recursos desde el inicio y rompía la coherencia con las reglas del juego físico.
+
+Además, no existía ningún mecanismo claro para distinguir si un jugador aún se encontraba en la fase inicial (antes de cruzar la línea de salida) o si ya había comenzado a escalar con normalidad.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Determinar el inicio libre de la escalada en función de la altura de la presa objetivo.*
+
+*Ventajas:*
+- No requiere agregar nuevos atributos al modelo `Player`.
+- Evita cambios en la estructura de datos.
+
+*Inconvenientes:*
+- Complica la lógica de movimiento al depender de comparaciones constantes con la altura del `Hold`.
+- No permite saber fácilmente si el jugador ya ha realizado su primera escalada libre.
+- Dificulta las validaciones y la trazabilidad del estado del jugador.
+
+---
+
+*Alternativa B: Incorporar un atributo booleano `isStartLineCrossed` en la entidad `Player`.*
+
+*Ventajas:*
+- Representa de forma explícita si el jugador ya ha superado la fase inicial de escalada.
+- Simplifica las validaciones en el método `movePlayerToHold` dentro de `MatchService`.
+- Mejora la legibilidad del código y la claridad de las reglas.
+- Facilita la ampliación de la lógica en el futuro (por ejemplo, para logros o restricciones de niveles).
+
+*Inconvenientes:*
+- Requiere actualizar la entidad `Player` y las tablas relacionadas.
+- Añade un atributo adicional que debe mantenerse sincronizado con el flujo del turno.
+
+#### Justificación de la solución adoptada:
+
+Se adoptó la **Alternativa B**, añadiendo el atributo booleano **`isStartLineCrossed`** a la entidad `Player`.  
+Este atributo permite distinguir entre la fase inicial de escalada (movimiento libre) y los movimientos posteriores que requieren cuerda.
+
+La lógica implementada en el método `movePlayerToHold` de `MatchService` establece que:
+- Si `isStartLineCrossed = false`, el jugador puede moverse libremente **a cualquier presa del primer nivel (altura ≤ 15.0)** sin necesidad de cuerda.  
+- Tras completar este primer movimiento válido, el atributo pasa a `true`, indicando que el jugador ha iniciado su escalada normal y, a partir de entonces, **deberá usar cuerdas** para continuar ascendiendo.
+
+Esta modificación hace que el sistema sea fiel a las reglas oficiales del juego y mantiene una experiencia de usuario más intuitiva.  
+Además, simplifica la lógica de movimiento, ya que la verificación del estado inicial se realiza mediante un único atributo booleano en lugar de múltiples comprobaciones condicionales.
+
+La decisión sigue los principios de diseño **KISS (Keep It Simple, Stupid)** y **SRP (Single Responsibility Principle)**, al separar claramente la gestión del estado de inicio de la lógica general de escalada y garantizar una implementación sencilla, coherente y mantenible.
+
+### Decisión 8: Creación de una relación bidireccional entre `Hold` y `Stage` para gestionar la finalización de la partida
+
+#### Descripción del problema:
+
+En la versión inicial del modelo de datos, la relación entre las entidades `Hold` y `Stage` era **unidireccional**, de `Stage` hacia `Hold`.  
+Esto permitía que un `Stage` conociera las presas (`Holds`) que le pertenecían, pero no que una `Hold` supiera a qué `Stage` estaba asociada.  
+Esta limitación generaba dificultades durante la ejecución de la lógica de fin de partida, especialmente al procesar la acción de **“plantarse”** (`stick`) dentro del `MatchService`.
+
+El sistema necesitaba determinar con precisión si el jugador se encontraba en una presa de **nivel 3**, condición indispensable para permitir el plantarse y finalizar la partida según las reglas del juego.  
+Sin una referencia inversa desde `Hold` hacia `Stage`, era necesario realizar búsquedas adicionales o recorrer estructuras jerárquicas completas, afectando el rendimiento y la claridad del código.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Mantener la relación unidireccional (`Stage` → `Hold`) y resolver el nivel del hold mediante búsquedas.*
+
+*Ventajas:*
+- Mantiene el modelo más simple.  
+- Evita referencias cíclicas entre entidades.  
+
+*Inconvenientes:*
+- Dificulta determinar el nivel de una presa desde el propio `Hold`.  
+- Obliga a realizar consultas adicionales a la base de datos o a iterar sobre estructuras anidadas.  
+- Complica la lógica del método `stick()` y reduce la eficiencia.  
+
+---
+
+*Alternativa B: Establecer una relación bidireccional entre `Hold` y `Stage`.*
+
+*Ventajas:*
+- Permite acceder directamente al `Stage` desde un `Hold`.  
+- Simplifica la validación del nivel durante la acción de plantarse.  
+- Mejora la legibilidad y el rendimiento del código al eliminar búsquedas innecesarias.  
+- Facilita futuras extensiones de funcionalidad (por ejemplo, validaciones por nivel o puntuaciones).  
+
+*Inconvenientes:*
+- Introduce una referencia cíclica entre entidades, que requiere cuidado en la serialización y el uso de DTOs.  
+- Aumenta ligeramente la complejidad del modelo de datos.  
+
+#### Justificación de la solución adoptada:
+
+Se adoptó la **Alternativa B**, implementando una **relación bidireccional entre `Hold` y `Stage`**.  
+De este modo, cada `Hold` conoce el `Stage` al que pertenece, y cada `Stage` mantiene la lista de sus `Holds`.  
+Esta modificación permite que, durante la ejecución del método `stick()` en `MatchService`, el sistema pueda determinar directamente si el jugador se encuentra en una presa de **nivel 3**, validando así si puede plantarse y activar la lógica de finalización de la partida.
+
+La relación se definió de la siguiente manera:
+- En `Stage.java`:  
+  ```java
+  @OneToMany(mappedBy = "stage", cascade = CascadeType.ALL)
+  private List<Hold> holds;
+  ```
+- En `Hold.java`:  
+  ```java
+  @ManyToOne
+  @JoinColumn(name = "stage_id")
+  private Stage stage;
+  ```
+
+Esta decisión mejora la claridad del modelo, elimina búsquedas innecesarias en el `MatchService` y alinea la implementación con los principios de diseño **SRP (Single Responsibility Principle)** y **KISS**, facilitando la comprensión y mantenimiento del flujo de fin de partida.
+
+
+### Decisión 9: Implementación del cambio de turno automático durante la partida
+
+#### Descripción del problema:
+
+En las versiones iniciales del sistema, el cambio de turno entre jugadores debía gestionarse de manera manual o a través de comprobaciones explícitas en distintas partes del código.  
+Esto provocaba situaciones en las que un jugador podía continuar actuando incluso después de haber fallado tres veces consecutivas, caído o completado su turno, lo que generaba inconsistencias en el flujo del juego y en la sincronización entre los jugadores.  
+Además, el controlador (`MatchController`) contenía lógica parcial para actualizar el turno, rompiendo el principio de responsabilidad única y dificultando la trazabilidad del flujo de la partida.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Mantener el cambio de turno gestionado manualmente desde el frontend o desde distintos puntos del backend.*
+
+*Ventajas:*
+- Permite un control explícito por parte del desarrollador.
+- No requiere modificar la estructura actual del servicio.
+
+*Inconvenientes:*
+- Aumenta el riesgo de errores y duplicación de código.
+- Dificulta el mantenimiento y la depuración del sistema.
+- Permite que un jugador realice acciones fuera de su turno si no se valida correctamente.
+
+---
+
+*Alternativa B: Implementar un cambio de turno automático controlado desde el `MatchService`.*
+
+*Ventajas:*
+- Garantiza que el flujo de turnos se mantenga consistente y sincronizado.
+- Centraliza la gestión del turno en un único punto de control.
+- Reduce errores al automatizar el cambio tras condiciones específicas (caídas, plantarse, fallos, etc.).
+- Mejora la jugabilidad al hacer que la partida fluya sin intervención manual.
+
+*Inconvenientes:*
+- Incrementa la complejidad del `MatchService`.
+- Requiere coordinación con el frontend para actualizar correctamente el jugador activo.
+
+#### Justificación de la solución adoptada:
+
+Se adoptó la **Alternativa B**, implementando el **cambio de turno automático** dentro del servicio `MatchService`.  
+El método `changeTurn(Match match)` gestiona internamente la transición del turno al siguiente jugador activo, actualizando los estados de los jugadores y de la partida.  
+Este cambio se invoca automáticamente tras cada acción relevante del jugador, como:
+
+- Caídas por cuerda insuficiente (`checkFallAndHandle`).  
+- Alcanzar el límite de errores consecutivos (3 fallos).  
+- Movimiento válido completado.  
+- Acción de **plantarse** (`stick()`).
+
+Con este enfoque, el sistema garantiza que **solo un jugador puede actuar en cada momento**, y que los turnos avanzan de manera coherente sin intervención externa.  
+El `MatchController` queda simplificado, ya que delega toda la lógica de gestión de turnos al servicio, siguiendo los principios **SRP (Single Responsibility Principle)** y **SoC (Separation of Concerns)**.
+
+Esta decisión mejora la estabilidad del flujo de partida, reduce la cantidad de errores lógicos y proporciona una experiencia de juego más fluida, coherente y automatizada para todos los participantes.
+
+
+### Decisión 10: Restricción a una única escalada por turno
+
+#### Descripción del problema:
+
+En la versión inicial del sistema, los jugadores podían realizar **múltiples escaladas en un mismo turno** siempre que tuvieran cuerdas disponibles.  
+Aunque esta funcionalidad ofrecía más libertad de acción, generaba **desequilibrios en la jugabilidad** y **complicaciones en la gestión del turno automático**, ya que era necesario controlar múltiples actualizaciones de posición, consumo de cuerdas y validaciones consecutivas dentro del mismo turno.
+
+Además, esta mecánica no respetaba la dinámica progresiva prevista en el diseño original del juego, donde cada turno debía representar una decisión estratégica y una única acción principal.
+
+#### Alternativas de solución evaluadas:
+
+*Alternativa A: Mantener la posibilidad de realizar múltiples escaladas por turno.*
+
+*Ventajas:*
+- Permite una progresión más rápida del jugador.
+- Ofrece más libertad y dinamismo en una misma ronda.
+
+*Inconvenientes:*
+- Dificulta la sincronización del cambio de turno automático.
+- Aumenta el riesgo de errores lógicos al gestionar varias actualizaciones consecutivas.
+- Rompe el equilibrio entre jugadores al permitir avances excesivos en un solo turno.
+
+---
+
+*Alternativa B: Limitar la escalada a una única acción por turno.*
+
+*Ventajas:*
+- Simplifica la lógica de turnos y reduce el riesgo de inconsistencias.
+- Refuerza la estrategia del juego al obligar a planificar mejor cada movimiento.
+- Mantiene la coherencia con el flujo de turnos automático.
+- Facilita la detección de fin de ronda y la activación de condiciones de victoria.
+
+*Inconvenientes:*
+- Reduce ligeramente la libertad de acción del jugador en un mismo turno.
+
+#### Justificación de la solución adoptada:
+
+Se seleccionó la **Alternativa B**, implementando un control en la función responsable del movimiento del jugador (`movePlayerToHold`) para que **solo se permita una escalada por turno**.  
+Tras completar una escalada válida (ya sea exitosa o con caída), el sistema **cambia automáticamente el turno al siguiente jugador**, bloqueando cualquier intento adicional de escalar hasta que vuelva a ser su turno.
+
+Esta modificación mejora la consistencia del sistema, evita errores en el manejo de cuerdas y asegura un flujo de partida más equilibrado y fiel al diseño original.  
+Además, se alinea con el cambio previo del **cambio de turno automático**, reforzando la integridad de la mecánica de juego por turnos.
+
+
 
 ## Refactorizaciones aplicadas
 
