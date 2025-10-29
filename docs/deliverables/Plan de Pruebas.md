@@ -19,7 +19,7 @@ El alcance de este plan de pruebas incluye:
 ### 3.1 Tipos de Pruebas
 
 #### 3.1.1 Pruebas Unitarias
-Las pruebas unitarias se realizarán para verificar el correcto funcionamiento de los componentes individuales del software. Se utilizarán herramientas de automatización de pruebas como **JUnit** en background y .
+Las pruebas unitarias se realizarán para verificar el correcto funcionamiento de los componentes individuales del software. Se utilizarán herramientas de automatización de pruebas como **JUnit** en background y  Jest para pruebas en frontend.
 
 #### 3.1.2 Pruebas de Integración
 Las pruebas de integración se enfocarán en evaluar la interacción entre los distintos módulos o componentes del sistema, nosotros las realizaremos a nivel de API, probando nuestros controladores Spring.
@@ -45,21 +45,46 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 ### 5.2 Matriz de Trazabilidad
 
-| Historia de Usuario | Prueba | Descripción | Estado |Tipo |
-|---------------------|--------|-------------|--------|--------|
-| HU-01: Iniciar sesión | [UTB-1:TestLogin](./src/test/java/com/proyecto/tests/TestLogin.java) | Verifica que un usuario puede iniciar sesión con credenciales válidas. | Implementada | Unitaria en backend |
-| HU-02: Registrar usuario | [UTB-2:TestRegister](./src/test/java/com/proyecto/tests/TestRegister.java) | Verifica que un nuevo usuario puede registrarse en el sistema. | Implementada |Unitaria en backend |
-| HU-03: Realizar pedido | [UTB-3:TestOrder](./src/test/java/com/proyecto/tests/TestOrder.java) | Asegura que un usuario puede realizar un pedido correctamente. | Implementada | Unitaria en backend |
-| HU-04: Cancelar pedido | [UTB-4:TestCancelOrder](./src/test/java/com/proyecto/tests/TestCancelOrder.java) | Verifica que un usuario puede cancelar un pedido antes de ser procesado. | Implementada |Unitaria en backend |
+| Historia de Usuario | Prueba | Descripción | Estado | Tipo |
+|----------------------|--------|--------------|---------|------|
+| **HU-01:** Visualizar reserva de cuerdas | [UTB-1:TestViewRopes](./src/test/java/es/us/dp1/rocodromo/tests/TestViewRopes.java) | Verifica que las cuerdas se muestran ordenadas por color y longitud. | Implementada | Unitaria en backend |
+| **HU-02:** Seleccionar acción del turno | [UTB-2:TestSelectAction](./src/test/java/es/us/dp1/rocodromo/tests/TestSelectAction.java) | Comprueba que el jugador puede elegir entre escalar o preparar cuerda. | Implementada | Integración backend-frontend |
+| **HU-03:** Gestionar inventario de cuerdas | [UTB-3:TestInventoryManagement](./src/test/java/es/us/dp1/rocodromo/tests/TestInventoryManagement.java) | Valida que el jugador puede eliminar la cuerda más corta por color. | Implementada | Unitaria en backend |
+| **HU-04:** Obtener cuerda más larga pagando mosquetones | [UTB-4:TestLongerRopeByCarabiners](./src/test/java/es/us/dp1/rocodromo/tests/TestLongerRopeByCarabiners.java) | Verifica que se puede añadir un mosquetón y obtener una cuerda más larga. | Implementada | Unitaria en backend |
+| **HU-05:** Cambio de turno automático | [UTB-5:TestAutomaticTurnChange](./src/test/java/es/us/dp1/rocodromo/tests/TestAutomaticTurnChange.java) | Comprueba que tras una acción, el turno pasa automáticamente al siguiente jugador. | Implementada | Unitaria en backend |
+| **HU-06:** Validar escalada antes del movimiento | [UTB-6:TestValidateClimb](./src/test/java/es/us/dp1/rocodromo/tests/TestValidateClimb.java) | Comprueba que el sistema valida el color y longitud de la cuerda antes de mover al jugador. | Implementada | Unitaria en backend |
+| **HU-07:** Mostrar motivo de fallo de escalada | [UTB-7:TestFailReason](./src/test/java/es/us/dp1/rocodromo/tests/TestFailReason.java) | Verifica que se muestra un mensaje indicando el motivo del fallo (color, longitud o presa ocupada). | Implementada | Unitaria en backend |
+| **HU-08:** Realizar una única escalada por turno | [UTB-8:TestSingleClimbPerTurn](./src/test/java/es/us/dp1/rocodromo/tests/TestSingleClimbPerTurn.java) | Valida que el jugador solo puede realizar una escalada por turno. | Implementada | Unitaria en backend |
+| **HU-09:** Impedir ocupar presa ya ocupada | [UTB-9:TestHoldOccupied](./src/test/java/es/us/dp1/rocodromo/tests/TestHoldOccupied.java) | Comprueba que el sistema bloquea el intento de escalar hacia una presa ocupada. | Implementada | Unitaria en backend |
+| **HU-10:** Plantarse al llegar al nivel superior | [UTB-10:TestStickAction](./src/test/java/es/us/dp1/rocodromo/tests/TestStickAction.java) | Verifica que el jugador puede plantarse al alcanzar el nivel superior y activar el final de la partida. | Implementada | Integración backend-frontend |
+| **HU-11:** Igualar turnos al final de partida | [UTB-11:TestEqualTurnsEnd](./src/test/java/es/us/dp1/rocodromo/tests/TestEqualTurnsEnd.java) | Asegura que todos los jugadores juegan el mismo número de turnos tras el plantado. | Implementada | Unitaria en backend |
+| **HU-12:** Controlar errores consecutivos de escalada | [UTB-12:TestConsecutiveFails](./src/test/java/es/us/dp1/rocodromo/tests/TestConsecutiveFails.java) | Verifica que al fallar tres veces consecutivas, el jugador pierde el turno. | Implementada | Unitaria en backend |
+| **HU-13:** Caída por cuerda insuficiente | [UTB-13:TestFallShortRope](./src/test/java/es/us/dp1/rocodromo/tests/TestFallShortRope.java) | Comprueba que si la cuerda no llega a la presa destino, el jugador cae y se gestiona su estado. | Implementada | Unitaria en backend |
+| **HU-14:** Movimiento libre en el primer nivel | [UTB-14:TestFreeFirstLevelMove](./src/test/java/es/us/dp1/rocodromo/tests/TestFreeFirstLevelMove.java) | Verifica que el jugador puede moverse libremente entre presas de altura ≤ 15.0 sin gastar cuerdas. | Implementada | Unitaria en backend |
+| **HU-15:** Determinar automáticamente el ganador | [UTB-15:TestAutoWinner](./src/test/java/es/us/dp1/rocodromo/tests/TestAutoWinner.java) | Valida que el sistema determina correctamente el ganador al finalizar la partida. | Implementada | Unitaria en backend |
+| **HU-16:** Recuperar cuerda al caer | [UTB-16:TestRecoverRopeAfterFall](./src/test/java/es/us/dp1/rocodromo/tests/TestRecoverRopeAfterFall.java) | Comprueba que al caer, la cuerda usada vuelve al banco común del tablero. | Implementada | Unitaria en backend |
+
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
-| Prueba             | HU-01 | HU-02 | HU-03 | HU-04 |
-|--------------------|-------|-------|-------|-------|
-| UTB-1:TestLogin          |   X   |       |       |       |
-| UTB-2:TestRegister       |       |   X   |       |       |
-| UTB-3:TestOrder          |       |       |   X   |       |
-| UTB-4:TestCancelOrder    |       |       |       |   X   |
+| Prueba                                      | HU-01 | HU-02 | HU-03 | HU-04 | HU-05 | HU-06 | HU-07 | HU-08 | HU-09 | HU-10 | HU-11 | HU-12 | HU-13 | HU-14 | HU-15 | HU-16 |
+|---------------------------------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
+| **UTB-1:TestViewRopes**                     |   X   |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
+| **UTB-2:TestSelectAction**                  |       |   X   |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
+| **UTB-3:TestInventoryManagement**           |       |       |   X   |       |       |       |       |       |       |       |       |       |       |       |       |       |
+| **UTB-4:TestLongerRopeByCarabiners**        |       |       |       |   X   |       |       |       |       |       |       |       |       |       |       |       |       |
+| **UTB-5:TestAutomaticTurnChange**           |       |       |       |       |   X   |       |       |       |       |       |       |       |       |       |       |       |
+| **UTB-6:TestValidateClimb**                 |       |       |       |       |       |   X   |       |       |       |       |       |       |       |       |       |       |
+| **UTB-7:TestFailReason**                    |       |       |       |       |       |       |   X   |       |       |       |       |       |       |       |       |       |
+| **UTB-8:TestSingleClimbPerTurn**            |       |       |       |       |       |       |       |   X   |       |       |       |       |       |       |       |       |
+| **UTB-9:TestHoldOccupied**                  |       |       |       |       |       |       |       |       |   X   |       |       |       |       |       |       |       |
+| **UTB-10:TestStickAction**                  |       |       |       |       |       |       |       |       |       |   X   |       |       |       |       |       |       |
+| **UTB-11:TestEqualTurnsEnd**                |       |       |       |       |       |       |       |       |       |       |   X   |       |       |       |       |       |
+| **UTB-12:TestConsecutiveFails**             |       |       |       |       |       |       |       |       |       |       |       |   X   |       |       |       |       |
+| **UTB-13:TestFallShortRope**                |       |       |       |       |       |       |       |       |       |       |       |       |   X   |       |       |       |
+| **UTB-14:TestFreeFirstLevelMove**           |       |       |       |       |       |       |       |       |       |       |       |       |       |   X   |       |       |
+| **UTB-15:TestAutoWinner**                   |       |       |       |       |       |       |       |       |       |       |       |       |       |       |   X   |       |
+| **UTB-16:TestRecoverRopeAfterFall**         |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |   X   |
 
 ## 6. Criterios de Aceptación
 

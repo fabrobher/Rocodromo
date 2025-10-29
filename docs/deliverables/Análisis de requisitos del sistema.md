@@ -46,7 +46,7 @@ Este juego aporta valor como herramienta de entretenimiento para niños y adulto
 
 
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
+[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://www.youtube.com/watch?v=AZe7UguvEoc)
 
 ## Tipos de Usuarios / Roles
 
@@ -57,73 +57,129 @@ Este juego aporta valor como herramienta de entretenimiento para niños y adulto
 ## Historias de Usuario
 
 A continuación se definen  todas las historias de usuario a implementar:
-_Os recomentamos usar la siguiente plantilla de contenidos que usa un formato tabular:_
 
  ### HU-01: Visualizar reserva de cuerdas ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605609&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C342))
 |Como jugador, quiero visualizar la reserva de cuerdas ordenadas por color y longitud, para facilitar mi elección.| 
 |-----|
-|Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema|
+|![Mockup acciones](./images/mock-ups/hu-1.png)|
 |Al abrir el menú de cuerdas, se muestra un panel con columnas por color y orden descendente de longitud; se puede seleccionar una cuerda haciendo clic sobre ella. |
 
 ### HU-02: Seleccionar acción del turno ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605636&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C343))
 |Como jugador quiero que el sistema me permita elegir entre preparar una cuerda o escalar para adaptar mi estrategia.|
 |-----|
-|![Mockup acciones](mockups/hu-2.png)|
+|![Mockup acciones](./images/mock-ups/hu-2.png)|
 |Se muestran dos botones: 'Preparar cuerda' y 'Escalar'. Al pulsar uno, se activa la funcionalidad correspondiente.|
 
 ### HU-03: Gestionar inventario de cuerdas ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605808&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C344))
 |Como jugador quiero que el sistema me permita gestionar el inventario de cuerdas para decidir cuáles conservar o devolver.|
 |-----|
-|![Mockup inventario](mockups/hu-3.png)|
-|El jugador ve un panel con las 3 cuerdas actuales, puede hacer clic en una para descartarla si quiere recoger una nueva.|
+|![Mockup inventario](./images/mock-ups/hu-3.png)|
+|![Mockup inventario](./images/mock-ups/hu-4-3.png)|
+
+||El jugador dispone de un panel de inventario dividido por colores. Cada panel muestra las cuerdas disponibles con su longitud y número de mosquetones.  
+Puede utilizar el botón **🗑 Delete Shortest Rope** para eliminar automáticamente la cuerda más corta del color correspondiente, simplificando la gestión del inventario sin necesidad de seleccionar manualmente una cuerda específica.|
 
 ### HU-04: Obtener cuerda más larga pagando mosquetones ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605853&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C345))
 |Como jugador quiero que el sistema me permita pagar mosquetones para obtener una cuerda más larga y así planificar mejor mis movimientos.|
 |-----|
-|![Mockup mosquetones](mockups/hu-4.png)|
-|El jugador hace clic en la cuerda deseada y el sistema le pregunta si quiere gastar X mosquetones para obtenerla. Confirma o cancela.|
+|![Mockup mosquetones](./images/mock-ups/hu-4.png)|
+|![Mockup mosquetones](./images/mock-ups/hu-4-2.png)|
+|El jugador dispone de un panel de inventario dividido por colores.  
+Cada panel muestra las cuerdas disponibles con su longitud y número de mosquetones.  
+Cuando el jugador hace clic sobre el botón de **añadir un mosquetón** a la cuerda más pequeña de un grupo de cuerdas de un color, el sistema la toma automáticamente y **consume un mosquetón** por cada interacción.  
+No se solicita confirmación: cada clic representa directamente el gasto de un mosquetón asociado a la acción de tomar la cuerda.|
 
-### HU-05: Declarar presa destino ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605872&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C346))
-|Como jugador quiero que el sistema me permita declarar una presa destino sin medir distancias para mantener la experiencia original.|
+### HU-05: Cambio de turno automático ([ISSUE])
+|Como jugador quiero que el sistema cambie automáticamente el turno al finalizar mi acción para mantener el flujo del juego sin interrupciones.|
 |-----|
-|![Mockup presa](mockups/hu-5.png)|
-|El jugador selecciona una presa en la pared como destino. No se muestra distancia; se valida al confirmar.|
+|![Mockup cambio de turno](./images/mock-ups/hu-5.png)|
+|Después de realizar una acción de escalada, fallar tres veces, caer o plantarse, el sistema **cambia automáticamente el turno** al siguiente jugador.  
+El jugador actual pasa al estado `WAITING` y el nuevo jugador activo cambia a `ACTIVE`.  
+Este cambio se realiza sin intervención del usuario, garantizando que solo un jugador pueda actuar en cada momento.|
+
 
 ### HU-06: Validar escalada antes del movimiento ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605970&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C347))
 |Como jugador quiero que el sistema valide si una cuerda es válida para escalar antes de mover al personaje para evitar movimientos inválidos.|
 |-----|
-|![Mockup validación](mockups/hu-6.png)|
-|Tras seleccionar origen y destino, el sistema comprueba color y longitud antes de permitir mover al escalador.|
+|El jugador selecciona únicamente una presa destino, y el sistema comprueba automáticamente el color y la longitud de la cuerda antes de permitir el movimiento del escalador.|
 
 ### HU-07: Mostrar motivo de fallo de escalada ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605982&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C348))
 |Como jugador quiero que el sistema me indique por qué ha fallado una escalada para entender la regla aplicada.|
 |-----|
-|![Mockup fallo](mockups/hu-7.png)|
+|![Mockup fallo](./images/mock-ups/hu-7.png)|
 |Si la escalada falla, se muestra un mensaje emergente explicando si fue por longitud, color o presa ocupada.|
 
-### HU-08: Realizar múltiples escaladas por turno ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606008&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C349))
-|Como jugador quiero que el sistema me permita hacer varias escaladas si tengo cuerdas disponibles para maximizar mi progreso.|
+### HU-08: Realizar una única escalada por turno ([ISSUE])
+|Como jugador quiero que el sistema limite mis acciones a una única escalada por turno para mantener el equilibrio del juego y la coherencia del flujo de turnos.|
 |-----|
-|![Mockup múltiples movimientos](mockups/hu-8.png)|
-|Después de una escalada válida, si hay cuerdas, el botón 'Escalar otra vez' aparece hasta que se usen las 3 posibles.|
+|El jugador puede realizar una sola escalada válida por turno.  
+Una vez completado el movimiento (ya sea exitoso o con caída), el sistema **cambia automáticamente el turno** al siguiente jugador.  
+No aparece ningún botón adicional para continuar escalando en el mismo turno, asegurando que cada acción de escalada corresponda a un turno completo.|
 
 ### HU-9: Impedir ocupar presa ya ocupada ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606401&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C350))
 |Como jugador quiero que el sistema impida mover mi escalador a una presa ocupada para respetar las reglas de espacio.|
 |-----|
-|![Mockup ocupada](mockups/hu-10.png)|
+|![Mockup ocupada](./images/mock-ups/hu-9.png)|
 |Al intentar seleccionar una presa ya ocupada, el sistema lo bloquea y muestra un mensaje indicando que está ocupada.|
 
 ### HU-10: Plantarse al llegar al nivel superior ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606464&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C351))
 |Como jugador quiero que el sistema me permita decidir cuándo plantarme al llegar al nivel superior para poder desencadenar el final de la partida estratégicamente.|
 |-----|
-|![Mockup plantarse](mockups/hu-10.png)|
-|El jugador pulsa un botón 'Plantarse' visible solo cuando su escalador está en el tercer nivel. Esto activa el final de partida.|
+|![Mockup plantarse](./images/mock-ups/hu-10.png)|
+|El jugador pulsa un botón 'Plantarse' visible en todo momento. Esto activa el final de partida.|
 
 ### HU-11: Igualar turnos al final de partida ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606503&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C352))
 |Como jugador quiero que el sistema garantice que todos los jugadores jueguen el mismo número de turnos tras el final para que la partida sea justa.|
 |-----|
-|![Mockup turnos finales](mockups/hu-11.png)|
+|![Mockup turnos finales](./images/mock-ups/hu-11.png)|
 |El sistema lleva la cuenta de los turnos y, tras el plantado de un jugador, permite que el resto juegue una última ronda antes de declarar al ganador.|
+
+
+### HU-12: Controlar errores consecutivos de escalada ([ISSUE])
+|Como jugador quiero que el sistema controle mis intentos fallidos de escalada sin la cuerda de el hold para que mi turno termine automáticamente si fallo tres veces seguidas.|
+|-----|
+|![Mockup errores consecutivos](./images/mock-ups/hu-12.png)|
+|Durante su turno, el jugador puede fallar una escalada hasta tres veces consecutivas. Estos fallos son si van a un hold del que no tienen cuerdas.  
+Cada fallo aumenta un contador de errores.  
+Al alcanzar tres fallos seguidos, el sistema muestra un mensaje indicando el fin del turno y cambia automáticamente al siguiente jugador.|
+
+---
+
+### HU-13: Caída por cuerda insuficiente ([ISSUE])
+|Como jugador quiero que el sistema detecte cuando mi cuerda no llega a la presa destino y gestione automáticamente la caída según mi posición en la pared.|
+|-----|
+|![Mockup caída](./images/mock-ups/hu-13.png)|
+|![Mockup caída2](./images/mock-ups/hu-13F2.png)|
+|Si la distancia entre la presa actual y la presa destino supera la longitud de la cuerda usada, el jugador **cae automáticamente**.  
+El sistema verifica si el jugador era el más alto:  
+- Si no lo era, cambia su estado a `PREPARING` y le permite tomar una nueva cuerda.  
+- Si lo era, pierde el turno.  
+En ambos casos se muestra un mensaje con la causa de la caída.|
+
+---
+
+### HU-14: Movimiento libre en el primer nivel ([ISSUE])
+|Como jugador quiero poder moverme libremente entre las presas del primer nivel para iniciar la partida sin gastar cuerdas.|
+|-----|
+|Al comenzar la partida, el jugador puede moverse libremente hacia cualquier presa del **primer nivel** (aquellas con una altura ≤ 15.0).  
+No se requiere cuerda para estos movimientos iniciales.  
+Una vez supera esa altura, el sistema marca el atributo `isStartLineCrossed = true`, obligando a usar cuerdas a partir de ese punto.|
+
+### HU-15: Determinar automáticamente el ganador al finalizar la partida ([ISSUE])
+|Como jugador quiero que el sistema determine automáticamente al ganador cuando todos los turnos finales se hayan completado para conocer el resultado sin intervención manual.|
+|-----|
+|![Mockup ganador](./images/mock-ups/hu-15.png)|
+|Cuando todos los jugadores han completado su turno tras el plantado de un jugador, el sistema calcula automáticamente la altura alcanzada por cada uno y **declara ganador al jugador situado más alto**.  
+En caso de empate, se aplica un criterio de desempate basado en el número de turnos o en los recursos restantes (cuerdas).  
+El sistema muestra un mensaje emergente con el nombre del ganador y la posibilidad de **iniciar una nueva partida**.|
+
+### HU-16: Recuperar cuerda al caer ([ISSUE])
+|Como jugador quiero que el sistema devuelva automáticamente mi cuerda a la reserva del tablero cuando caigo, para que pueda volver a usarla más adelante.|
+|-----|
+|Cuando el jugador cae porque la cuerda no llega o falla la escalada, la cuerda usada se **devuelve automáticamente** al banco común (`Gameboard`).  
+Esto permite mantener la coherencia del inventario de cuerdas y evitar pérdidas injustificadas de recursos.  
+El sistema actualiza el estado de la partida y muestra un mensaje informativo sobre la caída y la devolución de la cuerda.|
+
 
 ## Diagrama conceptual del sistema
 
