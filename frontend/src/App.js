@@ -18,6 +18,10 @@ import PlanList from "./public/plan";
 import SwaggerDocs from "./public/swagger";
 import tokenService from "./services/token.service";
 import VictoryPage from "./match/game/components/endGame/VictoryPage";
+import ProfilePage from "./profile/ProfilePage.js"; 
+import ProfileEdit from "./profile/ProfileEdit";
+import EditMatch from "./match/EditMatch";
+
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -52,7 +56,12 @@ function App() {
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
           <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
+          <Route path="/profile" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
+          <Route path="/profile/:id" element={<PrivateRoute><ProfileEdit /></PrivateRoute>} />
+
+
           <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
+          <Route path="/matches/:code/edit" element={<PrivateRoute><EditMatch /></PrivateRoute>} />
           <Route path="/matches/:code/lobby" element={<PrivateRoute><MatchLobby /></PrivateRoute>} />
           <Route path="/matches/:code/play" element={<PrivateRoute><MatchPlay /></PrivateRoute>} />
           <Route path="/matches/:code/victory" element={<PrivateRoute><VictoryPage /></PrivateRoute>} />
@@ -62,6 +71,9 @@ function App() {
     if (role === "PLAYER") {
       playerRoutes = (
         <>
+          <Route path="/profile" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
+          <Route path="/profile/:id" element={<PrivateRoute><ProfileEdit /></PrivateRoute>} />
+
           <Route path="/matches" element={<MatchListing />} />
           <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
           <Route path="/matches/:code/lobby" element={<PrivateRoute><MatchLobby /></PrivateRoute>} />
@@ -98,7 +110,6 @@ function App() {
         <AppNavbar />
         <Routes>
           <Route path="/" exact={true} element={<Home />} />
-          <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/currentuser" element={<CurrentUser />} />
           <Route path="/matches" element={<MatchListing />} />

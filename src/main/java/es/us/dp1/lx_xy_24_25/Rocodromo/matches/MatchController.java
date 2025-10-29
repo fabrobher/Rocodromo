@@ -10,9 +10,11 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -114,6 +116,7 @@ public class MatchController {
 
 
 
+
     @GetMapping("/code/{code}/ropes")
     public ResponseEntity<List<Rope>> getRopesByMatchCode(@PathVariable("code") String code) {
         Gameboard gameboard = matchService.getGameboardByMatchCode(code);
@@ -125,6 +128,53 @@ public class MatchController {
 
 
     
+    // DELETE -----------------------------------------------------------------------------
+
+    // DELETE by numeric id
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteMatchById(@PathVariable("id") Integer id) {
+        try {
+            matchService.deleteMatch(id);
+            return ResponseEntity.noContent().build();
+
+        } catch (IllegalArgumentException e) {
+            // El ID no existe
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Match not found with id " + id);
+
+        } catch (DataIntegrityViolationException e) {
+            // Hay jugadores asociados al match
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("Cannot delete match because it still has players associated.");
+
+        } catch (Exception e) {
+            // Otros errores inesperados
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Unexpected error while deleting the match: " + e.getMessage());
+        }
+    }
+
+
+    // DELETE by code (string)
+    @DeleteMapping("/code/{code}")
+    public ResponseEntity<?> deleteMatchByCode(@PathVariable("code") String code) {
+        Match match = matchService.getMatchByCode(code);
+        if (match == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Match not found");
+        }
+
+        try {
+            matchService.deleteMatch(match.getId()); // ✅ pasa el ID en lugar del objeto
+            return ResponseEntity.noContent().build();
+        } catch (DataIntegrityViolationException e) {
+            // Por ejemplo, si hay jugadores asociados
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("Cannot delete match because there are players linked to it.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Unexpected error while deleting the match: " + e.getMessage());
+        }
+    }
 
 
     // POST--------------------------------------------------------------------------------
@@ -143,6 +193,53 @@ public class MatchController {
 
 
     // PUT--------------------------------------------------------------------------------
+
+    // EDITAR MATCH
+
+    @PutMapping("/code/{id}/edit")
+    public ResponseEntity<Match> editMatch(@PathVariable Integer id, @RequestBody @Valid Match incoming) {
+        Optional<Match> opt = matchService.getMatchById2(id);
+        if (!opt.isPresent()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        Match matchToBeUpdated = opt.get();
+
+        // Update only the fields that make sense for your domain and exist on the entity.
+        // Use null checks to avoid unintentionally overwriting fields with null.
+        if (incoming.getName() != null) {
+            matchToBeUpdated.setName(incoming.getName());
+        }
+        if (incoming.getCode() != null) {
+            matchToBeUpdated.setCode(incoming.getCode());
+        }
+        if (incoming.getIsPublic() != null) {
+            matchToBeUpdated.setIsPublic(incoming.getIsPublic());
+        }
+        if (incoming.getStartDate() != null) {
+            matchToBeUpdated.setStartDate(incoming.getStartDate());
+        }
+        if (incoming.getEndDate() != null) {
+            matchToBeUpdated.setEndDate(incoming.getEndDate());
+        }
+        if (incoming.getStatusGame() != null) {
+            matchToBeUpdated.setStatusGame(incoming.getStatusGame());
+        }
+        if (incoming.getTurnsToEnd() != null) {
+            matchToBeUpdated.setTurnsToEnd(incoming.getTurnsToEnd());
+        }
+        if (incoming.getWinners() != null) {
+            matchToBeUpdated.setWinners(incoming.getWinners());
+        }
+        if (incoming.getCreator() != null) {
+            matchToBeUpdated.setCreator(incoming.getCreator());
+        }
+
+        Match updatedMatch = matchService.saveMatch(matchToBeUpdated);
+        return ResponseEntity.ok(updatedMatch);
+    }
+
+
     @PutMapping("/start/{code}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<String> startMatch(@PathVariable("code") String code) {

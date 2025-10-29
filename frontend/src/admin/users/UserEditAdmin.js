@@ -15,6 +15,8 @@ export default function UserEditAdmin() {
     id: null,
     username: "",
     password: "",
+    email: "",
+    phone: "",
     authority: null,
   };
   const id = getIdFromUrl(2);
@@ -30,36 +32,71 @@ export default function UserEditAdmin() {
   );
   const auths = useFetchData(`/api/v1/users/authorities`, jwt);
 
+  // ✅ limpiar error al cambiar campos
   function handleChange(event) {
     const target = event.target;
     const value = target.value;
     const name = target.name;
+    if (visible) setVisible(false);
     if (name === "authority") {
       const auth = auths.find((a) => a.id === Number(value));
       setUser({ ...user, authority: auth });
     } else setUser({ ...user, [name]: value });
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    fetch("/api/v1/users" + (user.id ? "/" + user.id : ""), {
-      method: user.id ? "PUT" : "POST",
-      headers: {
-        Authorization: `Bearer ${jwt}`,
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(user),
-    })
-      .then((response) => response.json())
-      .then((json) => {
-        if (json.message) {
-          setMessage(json.message);
-          setVisible(true);
-        } else window.location.href = "/users";
-      })
-      .catch((message) => alert(message));
+    try {
+      const response = await fetch("/api/v1/users" + (user.id ? "/" + user.id : ""), {
+        method: user.id ? "PUT" : "POST",
+        headers: {
+          Authorization: `Bearer ${jwt}`,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(user),
+      });
+
+      const text = await response.text(); // ⚠️ puede no ser JSON
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = text; // si no es JSON, lo tratamos como texto
+      }
+
+      if (!response.ok) {
+        let msg =
+          typeof data === "string"
+            ? data
+            : data?.message || JSON.stringify(data);
+
+        // 🔍 filtramos errores comunes
+        if (/constraint|unique|duplicate|clave|index/i.test(msg)) {
+        if (/USERNAME/i.test(msg))
+          msg = "Username is already in use. Please choose another.";
+        else if (/EMAIL/i.test(msg))
+          msg = "Email is already in use. Please choose another.";
+        else if (/PHONE|NUMBER/i.test(msg))
+          msg = "Phone number is already in use. Please choose another.";
+        else
+          msg = "A unique field (username, email or phone) is already in use.";
+      }
+
+
+        setMessage(msg);
+        setVisible(true);
+        return;
+      }
+
+      // ✅ éxito → limpiar mensaje y redirigir
+      setMessage(null);
+      window.location.href = "/users";
+    } catch (err) {
+      setMessage("Unexpected error: " + err.message);
+      setVisible(true);
+    }
   }
 
   const modal = getErrorModal(setVisible, visible, message);
@@ -71,12 +108,12 @@ export default function UserEditAdmin() {
 
   return (
     <div className="auth-page-container">
-      {<h2>{user.id ? "Edit User" : "Add User"}</h2>}
+      <h2>{user.id ? "Edit User" : "Add User"}</h2>
       {modal}
       <div className="auth-form-container">
         <Form onSubmit={handleSubmit}>
           <div className="custom-form-input">
-            <Label for="username" className="custom-form-input-label">
+            <Label for="username" className="custom-form-input-label-required">
               Username
             </Label>
             <Input
@@ -89,8 +126,39 @@ export default function UserEditAdmin() {
               className="custom-input"
             />
           </div>
+
           <div className="custom-form-input">
-            <Label for="lastName" className="custom-form-input-label">
+            <Label for="email" className="custom-form-input-label">
+              Email
+            </Label>
+            <Input
+              type="text"
+              name="email"
+              id="email"
+              value={user.email || ""}
+              onChange={handleChange}
+              className="custom-input"
+            />
+          </div>
+
+          <div className="custom-form-input">
+            <Label for="number" className="custom-form-input-label">
+              Number
+            </Label>
+            <Input
+              type="text"
+              name="number"
+              id="number"
+              value={user.number || ""}
+              onChange={handleChange}
+              pattern="[0-9]{9}"
+              title="Must contain exactly 9 numeric digits"
+              className="custom-input"
+            />
+          </div>
+
+          <div className="custom-form-input">
+            <Label for="password" className="custom-form-input-label-required">
               Password
             </Label>
             <Input
@@ -103,40 +171,29 @@ export default function UserEditAdmin() {
               className="custom-input"
             />
           </div>
-          <Label for="authority" className="custom-form-input-label">
+
+          <Label for="authority" className="custom-form-input-label-required">
             Authority
           </Label>
           <div className="custom-form-input">
-            {user.id ? (
-              <Input
-                type="select"
-                disabled
-                name="authority"
-                id="authority"
-                value={user.authority?.id || ""}
-                onChange={handleChange}
-                className="custom-input"
-              >
-                <option value="">None</option>
-                {authOptions}
-              </Input>
-            ) : (
-              <Input
-                type="select"
-                required
-                name="authority"
-                id="authority"
-                value={user.authority?.id || ""}
-                onChange={handleChange}
-                className="custom-input"
-              >
-                <option value="">None</option>
-                {authOptions}
-              </Input>
-            )}
+            <Input
+              type="select"
+              required
+              name="authority"
+              id="authority"
+              value={user.authority?.id || ""}
+              onChange={handleChange}
+              className="custom-input"
+            >
+              <option value="">None</option>
+              {authOptions}
+            </Input>
           </div>
+
           <div className="custom-button-row">
-            <button className="auth-button">Save</button>
+            <button className="auth-button" type="submit">
+              Save
+            </button>
             <Link
               to={`/users`}
               className="auth-button"

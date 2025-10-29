@@ -14,28 +14,40 @@
  * limitations under the License.
  */
 package es.us.dp1.lx_xy_24_25.Rocodromo.user;
+import java.util.List;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.services.UserDetailsServiceImpl;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_xy_24_25.Rocodromo.matches.MatchRepository;
+import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerRepository;
 import jakarta.validation.Valid;
 
 @Service
 public class UserService {
 
-	private UserRepository userRepository;	
+	private UserRepository userRepository;
+	private MatchRepository matchRepository;
+	private PlayerRepository playerRepository;
+
 
 	@Autowired
-	public UserService(UserRepository userRepository) {
+	public UserService(UserRepository userRepository, MatchRepository matchRepository, PlayerRepository playerRepository) {
 		this.userRepository = userRepository;
-		
+		this.matchRepository = matchRepository;
+		this.playerRepository = playerRepository;
 	}
+
+	@Autowired
+    private UserDetailsServiceImpl userDetailsService;
 
 	@Transactional
 	public User saveUser(User user) throws DataAccessException {
@@ -78,21 +90,78 @@ public class UserService {
 	}
 
 	@Transactional
-	public User updateUser(@Valid User user, Integer idToUpdate) {
-		User toUpdate = findUser(idToUpdate);
-		BeanUtils.copyProperties(user, toUpdate, "id");
-		userRepository.save(toUpdate);
+    public User updateUser(@Valid User incoming, Integer idToUpdate) {
+        User toUpdate = userRepository.findById(idToUpdate)
+            .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-		return toUpdate;
-	}
+        String oldUsername = toUpdate.getUsername();
+
+        // Si vienen valores no nulos, aplicarlos (no reasignar colecciones)
+        if (incoming.getUsername() != null && !incoming.getUsername().isBlank()) {
+            // comprobar unicidad
+            userRepository.findByUsername(incoming.getUsername()).ifPresent(existing -> {
+                if (!existing.getId().equals(idToUpdate)) {
+                    throw new IllegalArgumentException("Username ya existe");
+                }
+            });
+            toUpdate.setUsername(incoming.getUsername());
+        }
+
+        if (incoming.getEmail() != null) toUpdate.setEmail(incoming.getEmail());
+        if (incoming.getNumber() != null) toUpdate.setNumber(incoming.getNumber());
+        if (incoming.getAuthority() != null) {
+            toUpdate.setAuthority(incoming.getAuthority());
+        }
+
+        // no reasignar colecciones tipo players (si se necesita, actualizar manualmente)
+        User saved = userRepository.save(toUpdate);
+
+        // actualizar Authentication en el SecurityContext para la petición actual
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.getName().equals(oldUsername)) {
+                UserDetails ud = userDetailsService.loadUserByUsername(saved.getUsername());
+                UsernamePasswordAuthenticationToken newAuth =
+                    new UsernamePasswordAuthenticationToken(ud, auth.getCredentials(), ud.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(newAuth);
+            }
+        } catch (Exception ex) {
+            // no bloquear la actualización por un fallo al recargar auth
+        }
+
+        return saved;
+    }
 
 	@Transactional
-	public void deleteUser(Integer id) {
-		User toDelete = findUser(id);
-//		deleteRelations(id, toDelete.getAuthority().getAuthority());
-//		this.userRepository.deletePlayerRelation(id);
-		this.userRepository.delete(toDelete);
-	}
+    public void deleteUser(Integer id) {
+        // carga la entidad gestionada (lanza si no existe)
+        User toDelete = findUser(id);
+
+        // 1) eliminar players asociados por query (más eficiente)
+        if (playerRepository != null) {
+            playerRepository.deleteByUserId(toDelete.getId());
+        }
+
+        // 2) eliminar matches creados por el usuario por query
+        if (matchRepository != null) {
+            matchRepository.deleteByCreatorId(toDelete.getId());
+        }
+
+        // 3) como medida de seguridad: si por algún motivo quedan matches con creator = id,
+        //    desasociarlos antes de borrar (fallback)
+        if (matchRepository != null) {
+            List<Match> remaining = matchRepository.findByCreatorId(toDelete.getId());
+            if (remaining != null && !remaining.isEmpty()) {
+                for (Match m : remaining) {
+                    m.setCreator(null);
+                    matchRepository.save(m);
+                }
+            }
+        }
+
+        // 4) eliminar usuario
+        userRepository.delete(toDelete);
+    }
 	
 
 }

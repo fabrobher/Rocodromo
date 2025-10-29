@@ -158,6 +158,25 @@ public class MatchService {
         }
     }
 
+    @Transactional
+    public void deleteById(Integer id) {
+        matchRepository.findById(id).ifPresent(matchRepository::delete);
+    }
+
+     @Transactional
+    public void deleteMatch(Integer id) {
+        Match match = matchRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Match not found"));
+
+        // Si hay jugadores, bórralos primero
+        if (!match.getPlayers().isEmpty()) {
+            playerRepository.deleteAllByMatchId(id);
+        }
+
+        matchRepository.delete(match);
+    }
+
+
 
     // FUNCTIONS------------------------------------------------------------------------------
 
