@@ -58,3 +58,99 @@
   justify-content: space-evenly;
   align-items: center;
 }
+
+/* --- New styles for admin user list and pagination --- */
+.admin-table-container{
+  width: 100%;
+  max-width: 1100px;
+  background: #ffffff;
+  padding: 18px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  margin-top: 16px;
+  color: #1f2733;
+}
+
+/* make the table more airy */
+.admin-table-container .table {
+  margin-bottom: 0;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+}
+
+.admin-table-container .table thead th{
+  border-bottom: none;
+  background: transparent;
+  font-weight: 700;
+  color: #0f1720;
+  padding: 10px 12px;
+}
+
+/* row card style */
+.admin-table-container .table tbody tr{
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 32, 0.03);
+  transition: transform 0.12s ease;
+}
+
+.admin-table-container .table tbody tr:hover{
+  transform: translateY(-3px);
+}
+
+/* cell spacing */
+.admin-table-container .table td{
+  vertical-align: middle;
+  padding: 12px;
+  border: none;
+}
+
+/* pagination styling */
+.admin-pagination {
+  margin-top: 18px;
+  padding: 12px;
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.admin-pagination .page-item .page-link {
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+  color: #2b2f36;
+  margin: 0 6px;
+  min-width: 38px;
+  text-align: center;
+  padding: 6px 10px;
+  background: #fff;
+}
+
+.admin-pagination .page-item.active .page-link {
+  background-color: #2f8fdd;
+  border-color: #2f8fdd;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(47,143,221,0.18);
+}
+
+.admin-pagination .page-item .page-link:hover {
+  background-color: #eaf6ff;
+  color: #1a6fb3;
+  border-color: #d0eafc;
+}
+
+/* previous/next arrows slightly muted when disabled */
+.admin-pagination .page-item.disabled .page-link {
+  opacity: 0.6;
+}
+
+/* small responsiveness */
+@media (max-width: 768px) {
+  .admin-table-container {
+    padding: 12px;
+  }
+  .admin-pagination .page-item .page-link {
+    margin: 0 4px;
+    min-width: 34px;
+  }
+}

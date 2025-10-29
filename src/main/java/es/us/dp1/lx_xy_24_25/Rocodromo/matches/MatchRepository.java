@@ -4,11 +4,14 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.user.User;
+import jakarta.transaction.Transactional;
 
 @Repository
 public interface MatchRepository extends CrudRepository<Match,Integer> {
@@ -24,6 +27,18 @@ public interface MatchRepository extends CrudRepository<Match,Integer> {
 
     List<Match> findByCreator(User creator);
 
+    // Borra matches cuyo creator.id = :creatorId
+    @Modifying
+    @Transactional
+    @Query("delete from Match m where m.creator.id = :creatorId")
+    void deleteByCreatorId(@Param("creatorId") Integer creatorId);
 
 
+     // Devuelve matches cuyo creator.id = :creatorId (método requerido por UserService)
+    @Query("select m from Match m where m.creator.id = :creatorId")
+    List<Match> findByCreatorId(@Param("creatorId") Integer creatorId);
 }
+
+
+
+

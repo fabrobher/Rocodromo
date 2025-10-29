@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 package es.us.dp1.lx_xy_24_25.Rocodromo.user;
-import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.services.UserDetailsServiceImpl;
-import org.springframework.beans.BeanUtils;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -24,20 +24,26 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import es.us.dp1.lx_xy_24_25.Rocodromo.configuration.services.UserDetailsServiceImpl;
 import es.us.dp1.lx_xy_24_25.Rocodromo.exceptions.ResourceNotFoundException;
+import es.us.dp1.lx_xy_24_25.Rocodromo.matches.MatchRepository;
+import es.us.dp1.lx_xy_24_25.Rocodromo.matches.Match;
+import es.us.dp1.lx_xy_24_25.Rocodromo.players.PlayerRepository;
 import jakarta.validation.Valid;
 
 @Service
 public class UserService {
 
 	private UserRepository userRepository;
+	private MatchRepository matchRepository;
+	private PlayerRepository playerRepository;
 
 
 	@Autowired
-	public UserService(UserRepository userRepository) {
+	public UserService(UserRepository userRepository, MatchRepository matchRepository, PlayerRepository playerRepository) {
 		this.userRepository = userRepository;
-		
+		this.matchRepository = matchRepository;
+		this.playerRepository = playerRepository;
 	}
 
 	@Autowired
@@ -127,12 +133,35 @@ public class UserService {
     }
 
 	@Transactional
-	public void deleteUser(Integer id) {
-		User toDelete = findUser(id);
-//		deleteRelations(id, toDelete.getAuthority().getAuthority());
-//		this.userRepository.deletePlayerRelation(id);
-		this.userRepository.delete(toDelete);
-	}
+    public void deleteUser(Integer id) {
+        // carga la entidad gestionada (lanza si no existe)
+        User toDelete = findUser(id);
+
+        // 1) eliminar players asociados por query (más eficiente)
+        if (playerRepository != null) {
+            playerRepository.deleteByUserId(toDelete.getId());
+        }
+
+        // 2) eliminar matches creados por el usuario por query
+        if (matchRepository != null) {
+            matchRepository.deleteByCreatorId(toDelete.getId());
+        }
+
+        // 3) como medida de seguridad: si por algún motivo quedan matches con creator = id,
+        //    desasociarlos antes de borrar (fallback)
+        if (matchRepository != null) {
+            List<Match> remaining = matchRepository.findByCreatorId(toDelete.getId());
+            if (remaining != null && !remaining.isEmpty()) {
+                for (Match m : remaining) {
+                    m.setCreator(null);
+                    matchRepository.save(m);
+                }
+            }
+        }
+
+        // 4) eliminar usuario
+        userRepository.delete(toDelete);
+    }
 	
 
 }

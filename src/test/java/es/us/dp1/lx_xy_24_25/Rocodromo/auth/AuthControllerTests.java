@@ -85,8 +85,6 @@ class AuthControllerTests {
 		signupRequest = new SignupRequest();
 		signupRequest.setUsername("username");
 		signupRequest.setPassword("password");
-		signupRequest.setFirstName("Test");
-		signupRequest.setLastName("Test");
 		signupRequest.setNumber(999999999);
 		signupRequest.setAuthority("OWNER");
 

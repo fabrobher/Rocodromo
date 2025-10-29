@@ -28,7 +28,7 @@ public class User extends BaseEntity {
 
 	String password;
 
-	@Column(unique = true)
+	@Column()
     String email;
 
     @Column(unique = true, name = "phone")
