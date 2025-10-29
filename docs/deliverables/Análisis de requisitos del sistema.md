@@ -190,115 +190,112 @@ A continuación se muestra el diagrama de clases conceptual del proyecto *Rocód
 ```mermaid
 
 classDiagram
-    %% Clases principales
-    class Match {
-        code
-        startDate
-        endDate
-        isPublic
-        
-    }
+class Match {
+    code
+    startDate
+    endDate
+    isPublic
+    statusGame
+    winners
+    isFinalRound
+}
+class User {
+    username
+    password
+    email
+    number
+    authority
+}
+class Stage {
+    name
+    bottomColors
+    topColors
+    level
+}
+class Hold {
+    name
+    holdColor
+    isThereAPlayer
+    isTargetHold
+    position_x
+    position_y
+}
+class Rope{
+    name
+    ropeColor
+    length
+    numberCarabiners
+}
+class Section{
+    level
+}
+class GameBoard {}
+class Player{
+    username
+    numberCarabiners
+    lobbyState
+    playerState
+    numberTurns
+    totalErrors
+    isStartLineCrossed
+    isSticked
+    hasTakenRopeThisTurn
+}
+class Color {
+    <<enumeration>>
+    PURPLE
+    RED 
+    YELLOW 
+    GREEN 
+    BLUE   
+}
+class PlayerActions {
+    <<enumeration>>
+    PREPARING
+    CLIMBING
+    WAITING
+    ACTIVE
+}
+class LobbyActions {
+    <<enumeration>>
+    NOT_READY
+    READY
+}
+class StatusGame {
+    <<enumeration>>
+    IN_PROGRESS
+    FINISHED
+    NOT_STARTED
+}
 
-    class User {
-        username
-        password
-        email
-        number
-        authority
-    }
+%% Relaciones principales
+User "1" --> "0..*" Match : crea
+Match "1" --> "1" User : tiene como creador
 
+Match "1" --* "1" GameBoard : tiene
+GameBoard "1" --> "1" Match : pertenece a
 
-    class Stage {
-        name
-        bottomColors
-        topColors
-        level
-    }
+Match "1" --* "1..4" Player : tiene
+Player "1" --> "1" Match : pertenece a
 
-    class Hold {
-        name
-        holdColor
-        isThereAPlayer
-        isTargetHold
-        position_x
-        position_y
+User "1" *-- "0..*" Player : juega con
+Player "1" --> "1" User : pertenece a
 
-    }
+Player "0..1" --> "0..1" Hold : ocupa
+Hold "0..1" --> "0..1" Player : ocupado por
 
-    class Rope{
-        name
-        ropeColor
-        length
-        numberCarabiners
-        
-    }
+Hold "1" --> "1" Stage : pertenece a
+Stage "1" --* "1..7" Hold : tiene
 
-    class Section{
-        level
+Stage "1" --> "1" Section : pertenece a
+Section "1" --* "1..2" Stage : tiene
 
-    }
+GameBoard "1" --* "1..20" Rope : contiene
+Rope "1" --> "1" GameBoard : pertenece a
 
+GameBoard "1" --* "1..21" Hold : contiene
+Hold "1" --> "1" GameBoard : pertenece a
 
-    class GameBoard {
-    }
-
-    class Player{
-        username
-        playerState
-        isSticked
-    }
-
-
-
-
-    class Color {
-        <<enumeration>>
-        PURPLE
-        RED 
-        YELLOW 
-        GREEN 
-        BLUE   
-    }
-
-    class PlayerActions {
-        <<enumeration>>
-        PREPARING
-        CLIMBING 
-        WAITING
-        ACTIVE
-        INACTIVE
-    }
-
-
-
-    %% Relaciones  Gameboard 
-    GameBoard "1" --* "1..20" Rope :  contiene
-    GameBoard "1" --* "1..3" Section :  contiene
-    
-    %% Relaciones Match
-    Match "1" --* "1..4" Player : tiene
-    Match "1" --*"1" GameBoard : tiene
-    Match "1" --> "1..4" Player : crea
-
-    %% Relaciones Hold
-    Hold "0..1"<-- "0..1" Player : está en
-
-    %% Relaciones Section
-    Section "1" --* "1..2" Stage :  tiene
-
-    %% Relaciones Stage
-    Stage "1" --* "1..7" Hold :  tiene
-
-    %% Relaciones Rope
-
-
-    %% Relaciones User
-    User "1" -- >"0..*" Match : crea
-    User "1" *-- "0..*" Player: juega con
-
-    %% Relaciones Player
-    Player "1" --o "0..3" Rope: tiene
-    Player "1" --> "1" User : pertenece a
 
     
 ```
