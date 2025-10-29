@@ -73,7 +73,7 @@ export default function Register() {
       const data = await loginResponse.json();
       tokenService.setUser(data);
       tokenService.updateLocalAccessToken(data.token);
-      window.location.href = "/matches";
+      window.location.href = "/profile";
   
     } catch (error) {
       console.error("Error during request:", error);

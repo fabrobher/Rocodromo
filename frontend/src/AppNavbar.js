@@ -58,11 +58,16 @@ function AppNavbar() {
                 <NavItem>
                     <NavLink style={{ color: "white" }} id="matches" tag={Link} to="/matches">Matches</NavLink>
                 </NavItem>
+
+                
             </>
         )
         userLogout = (
             <>
                 <NavbarText style={{ color: "white" }} className="justify-content-end">{username}</NavbarText>
+                <NavItem className="d-flex">
+                    <NavLink style={{ color: "white" }} id="profile" tag={Link} to="/profile">Profile</NavLink>
+                </NavItem>
                 <NavItem className="d-flex">
                     <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Logout</NavLink>
                 </NavItem>

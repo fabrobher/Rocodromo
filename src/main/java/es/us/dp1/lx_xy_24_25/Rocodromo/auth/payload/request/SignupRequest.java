@@ -25,13 +25,6 @@ public class SignupRequest {
 	@Column(unique = true, name = "phone")
     Integer number;
 	
-	//Both
-	@NotBlank
-	private String firstName;
-	
-	@NotBlank
-	private String lastName;
-		
 	/* 
 	//Owner
 	private String city;
