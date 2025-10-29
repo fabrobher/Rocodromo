@@ -42,6 +42,8 @@ public class SecurityConfiguration {
 	DataSource dataSource;
 
 	private static final String ADMIN = "ADMIN";
+	private static final String PLAYER = "PLAYER";
+
 	private static final String CLINIC_OWNER = "CLINIC_OWNER";
 	
 
@@ -66,8 +68,9 @@ public class SecurityConfiguration {
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/auth/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/v3/api-docs/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui.html")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui/**")).permitAll()												
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/developers")).permitAll()												
+			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui/**")).permitAll()
+
+			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/matches/**")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/plan")).permitAll()
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/users/**")).hasAuthority(ADMIN)
 			.requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).permitAll()

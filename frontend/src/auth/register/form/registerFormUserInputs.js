@@ -1,6 +1,6 @@
 import { formValidators } from "../../../validators/formValidators";
 
-export const registerFormClinicOwnerInputs = [
+export const registerFormUserInputs = [
   {
     tag: "Username",
     name: "username",
@@ -33,4 +33,21 @@ export const registerFormClinicOwnerInputs = [
     isRequired: true,
     validators: [formValidators.notEmptyValidator],
   },
+  {
+    tag: "Email",
+    name: "email",
+    type: "text",
+    defaultValue: "",
+    isRequired: false,
+    validators: [formValidators.notEmptyValidator],
+  },
+  {
+    tag: "Number",
+    name: "number",
+    type: "number",
+    defaultValue: "",
+    isRequired: false,
+    validators: [formValidators.telephoneValidator],
+  },
+
 ];

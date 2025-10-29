@@ -36,29 +36,17 @@ public class AuthService {
 		User user = new User();
 		user.setUsername(request.getUsername());
 		user.setPassword(encoder.encode(request.getPassword()));
-		String strRoles = request.getAuthority();
-		Authorities role;
+		user.setNumber(request.getNumber());
+		user.setEmail(request.getEmail());
 
-		switch (strRoles.toLowerCase()) {
-		case "admin":
-			role = authoritiesService.findByAuthority("ADMIN");
-			user.setAuthority(role);
-			userService.saveUser(user);
-			break;
-		default:
-			role = authoritiesService.findByAuthority("PLAYER");
-			user.setAuthority(role);
-			userService.saveUser(user);
-			/*Player player = new Player();
-			player.setFirstName(request.getFirstName());
-			player.setLastName(request.getLastName());
-			player.setAddress(request.getAddress());
-			player.setCity(request.getCity());
-			player.setTelephone(request.getTelephone());
-			player.setUser(user);
-			playerService.savePlayer(player);
-			*/
-		}
+		String strAuth = request.getAuthority();
+		Authorities auth = strAuth.equalsIgnoreCase("admin")
+        ? authoritiesService.findByAuthority("ADMIN")
+        : authoritiesService.findByAuthority("PLAYER");
+		user.setAuthority(auth);
+		
+		System.out.println("USER: " + user);
+		userService.saveUser(user);
 	}
 
 }
