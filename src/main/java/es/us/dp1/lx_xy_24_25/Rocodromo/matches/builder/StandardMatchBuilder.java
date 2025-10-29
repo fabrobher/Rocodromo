@@ -170,7 +170,8 @@ public class StandardMatchBuilder extends AbstractMatchBuilder{
                         .withName(colorNames[j] + " Rope " + (i + 1))  
                         .withColor(colors[j])  
                         .withLength(28.65 + (i * 10))  
-                        .withNumberCarabiners(0)  
+                        .withNumberCarabiners(0)
+                        .withGameboard(gameboard)  
                         .build();
                 ropes.add(rope);  
             }
