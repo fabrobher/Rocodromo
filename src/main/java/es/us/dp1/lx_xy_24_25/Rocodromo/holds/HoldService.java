@@ -1,5 +1,6 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.holds;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ public class HoldService {
         this.holdRepository = holdRepository;
     }
 
+    // GETS--------------------------------------------------------------------------------
     @Transactional(readOnly = true)
     public Iterable<Hold> getAllHolds()throws DataAccessException{
         return holdRepository.findAll();
@@ -30,7 +32,15 @@ public class HoldService {
         return h.isEmpty()?null:h.get();
     }
 
-    
+
+    @Transactional(readOnly = true)
+    public List<HoldDTO> findAllHoldsAsDTO() {
+        List<Hold> holds = holdRepository.findAll();
+        return HoldMapper.toDTOList(holds);
+    }
+
+
+    // SAVE--------------------------------------------------------------------------------
     @Transactional
     public Hold save(Hold hold) throws DataAccessException {
         holdRepository.save(hold);
@@ -44,7 +54,7 @@ public class HoldService {
 		return save(toUpdate);
 	}
 
-
+    // FUNCTIONS--------------------------------------------------------------------------------
     @Transactional
     public Double distanceBetweenHold(Integer holdId1, Integer holdId2) throws DataAccessException {
 

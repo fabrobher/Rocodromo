@@ -1,9 +1,13 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.sections;
 
 
+import org.jpatterns.gof.BuilderPattern;
+
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
 import es.us.dp1.lx_xy_24_25.Rocodromo.stages.Stage;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
@@ -16,6 +20,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "sections")
+@BuilderPattern.Product // Indica que esta clase es un producto del patrón de diseño Builder
 public class Section extends BaseEntity {
 
     @NotNull
@@ -23,10 +28,12 @@ public class Section extends BaseEntity {
     @Min(1)
     Integer level;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "stage_left_id")
     Stage stageLeft;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "stage_right_id")
     Stage stageRight;
     
 }

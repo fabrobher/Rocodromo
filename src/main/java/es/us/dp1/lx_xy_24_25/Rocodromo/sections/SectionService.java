@@ -9,8 +9,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
-
 @Service
 public class SectionService {
 
@@ -20,7 +18,7 @@ public class SectionService {
     public SectionService(SectionRepository sectionRepository) {
         this.sectionRepository = sectionRepository;
     }
-
+    // GETS--------------------------------------------------------------------------------
     @Transactional(readOnly = true)
 	public Collection<Section> findAll() {
 		return (List<Section>) sectionRepository.findAll();
@@ -37,7 +35,7 @@ public class SectionService {
         return sectionRepository.findByLevel(level);
     }
     
-
+    // SAVE--------------------------------------------------------------------------------
     @Transactional
     public Section save(Section section) throws DataAccessException {
         sectionRepository.save(section);

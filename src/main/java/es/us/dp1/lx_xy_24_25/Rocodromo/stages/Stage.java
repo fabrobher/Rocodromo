@@ -1,17 +1,25 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.stages;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import org.jpatterns.gof.BuilderPattern;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
 import es.us.dp1.lx_xy_24_25.Rocodromo.model.BaseEntity;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
@@ -27,6 +35,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "stages")
+@BuilderPattern.Product // Indica que esta clase es un producto del patrón de diseño Builder
+
 public class Stage extends BaseEntity{
 
     @NotNull
@@ -34,9 +44,7 @@ public class Stage extends BaseEntity{
     @Size(min = 1, max = 255)
     String name;
 
-    @NotNull
-    @OneToMany
-    List<Hold> holds;
+    
 
     @ElementCollection(targetClass = Color.class)
     @CollectionTable(name = "stage_bottom_colors", joinColumns = @JoinColumn(name = "stage_id"))
@@ -53,6 +61,12 @@ public class Stage extends BaseEntity{
     @Min(1)
     @Max(3)
     Integer level;
+
+    @NotNull
+    @OneToMany(mappedBy = "stage", cascade = CascadeType.PERSIST)
+    @JsonManagedReference("stage-holds")
+    private List<Hold> holds;
+
 
     
     

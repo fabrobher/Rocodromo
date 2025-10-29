@@ -74,9 +74,27 @@ class UserRestController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<User> create(@RequestBody @Valid User user) {
-		User savedUser = userService.saveUser(user);
-		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
+	public ResponseEntity<?> create(@RequestBody @Valid User user) {
+		if (user.getUsername() == null || user.getUsername().isBlank()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Username is required");
+		}
+		if (user.getPassword() == null || user.getPassword().isBlank()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Password is required");
+		}
+		if (user.getEmail() == null || !user.getEmail().contains("@")) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Valid email is required");
+		}
+		if (user.getAuthority() == null) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Authority is required");
+		}
+
+		try {
+			User savedUser = userService.saveUser(user);
+			return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body("An error occurred while creating the user: " + e.getMessage());
+		}
 	}
 
 	@PutMapping(value = "{userId}")

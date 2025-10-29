@@ -1,0 +1,96 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 20px;
+  background-color: #f4f4f4;
+}
+
+.color-group {
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.color-title {
+  pointer-events:none;
+  text-align: center;
+  font-size: 1.2em;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  border:1px solid transparent;
+}
+
+
+.color-title.red { color: crimson; }
+.color-title.blue { color: royalblue; }
+.color-title.green { color: forestgreen; }
+.color-title.purple { color: purple; }
+.color-title.orange { color: darkorange; }
+
+.rope-stack {
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.rope {
+  background-color: #eee;
+  padding: 6px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.buttons button {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  margin: 4px 0;
+  border: none;
+  border-radius: 5px;
+  background-color: #333;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.buttons button:hover {
+  background-color: #555;
+}
+
+
+
+.color-title.red {
+  color: crimson;
+  outline: 2px solid crimson;
+  border: 2px solid crimson;
+}
+
+.color-title.blue {
+  color: royalblue;
+  outline: 2px solid royalblue;
+  border: 2px solid royalblue;
+}
+
+.color-title.green {
+  color: forestgreen;
+  outline: 2px solid forestgreen;
+  border: 2px solid forestgreen;
+}
+
+.color-title.purple {
+  color: purple;
+  outline: 2px solid purple;
+  border: 2px solid purple;
+}
+
+.color-title.orange {
+  color: darkorange;
+  outline: 2px solid darkorange;
+  border: 2px solid darkorange;
+}

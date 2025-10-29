@@ -1,0 +1,142 @@
+.edit-page-container {
+  max-width: 900px;
+  margin: 28px auto;
+  padding: 16px;
+  font-family: inherit; /* inherit project font */
+}
+
+.edit-card {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(20,40,30,0.06);
+  overflow: hidden;
+  border: 1px solid #eef3f2;
+}
+
+.edit-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #f1f6f5;
+  background: linear-gradient(90deg, rgba(16,194,122,0.03), rgba(11,122,86,0.02));
+}
+
+.edit-title {
+  margin: 0;
+  color: #0b3a2d;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.edit-subtitle {
+  margin: 4px 0 0;
+  color: #516065;
+  font-size: 13px;
+}
+
+.edit-card-body {
+  padding: 18px 24px 28px;
+}
+
+.edit-alert {
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.form-row {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: #2b3b37;
+  font-size: 14px;
+}
+
+.form-label-inline {
+  font-weight: 700;
+  color: #2b3b37;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-input {
+  border-radius: 8px;
+  border: 1px solid #dfe9e7;
+  padding: 10px 12px;
+  width: 100%;
+  font-size: 14px;
+  color: #123;
+  background: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+.form-input:focus {
+  outline: none;
+  box-shadow: 0 6px 18px rgba(16,124,87,0.08);
+  border-color: rgba(16,124,87,0.5);
+}
+
+.form-hint {
+  display: block;
+  margin-top: 6px;
+  color: #6b7774;
+  font-size: 12px;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  align-items: center;
+}
+
+.btn-save {
+  background: linear-gradient(90deg,#10c27c,#0b7b59);
+  border: none;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(11,122,86,0.12);
+}
+
+.btn-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-cancel {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: transparent;
+  color: #516065;
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+
+.edit-loading {
+  text-align: center;
+  padding: 40px 10px;
+  color: #516065;
+}
+
+/* responsive */
+@media (max-width: 720px) {
+  .edit-card {
+    margin: 8px;
+    box-shadow: none;
+    border: 1px solid #eef3f2;
+  }
+  .edit-card-header { padding: 14px; }
+  .edit-card-body { padding: 14px; }
+  .edit-title { font-size: 18px; }
+}
