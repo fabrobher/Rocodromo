@@ -13,6 +13,7 @@ public class ConcreteRopeBuilder extends AbstractRopeBuilder {
         rope.setName(name);
         rope.setRopeColor(ropeColor);
         rope.setLength(length);
+        rope.setGameboard(gameboard);
 
         // Establecer número de mosquetones por defecto si no se indicó
         if (numberCarabiners == null) {

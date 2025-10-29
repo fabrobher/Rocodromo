@@ -33,38 +33,160 @@ El vencedor es el jugador que **ha escalado más alto** en el muro, determinado 
 
 ### Diagrama de Dominio/Diseño
 
-_En esta sección debe proporcionar un diagrama UML de clases que describa el modelo de dominio, recuerda que debe estar basado en el diagrama conceptual del documento de análisis de requisitos del sistema pero que debe:_
-•	_Especificar la direccionalidad de las relaciones (a no ser que sean bidireccionales)_
-•	_Especificar la cardinalidad de las relaciones_
-•	_Especificar el tipo de los atributos_
-•	_Especificar las restricciones simples aplicadas a cada atributo de cada clase de domino_
-•	_Incluir las clases específicas de la tecnología usada, como por ejemplo BaseEntity, NamedEntity, etc._
-•	_Incluir los validadores específicos creados para las distintas clases de dominio (indicando en su caso una relación de uso con el estereotipo <<validates>>._
-
-_Un ejemplo de diagrama para los ejercicios planteados en los boletines de laboratorio sería (hemos omitido las generalizaciones hacia BaseEntity para simplificar el diagrama):_
 
 
-_Ej:_
 
 ```mermaid
 classDiagram
-    note "From Duck till Zebra"
-    Animal <|-- Duck
-    note for Duck "can fly\ncan swim\ncan dive\ncan help in debugging"
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : age
-    Animal : gender
-    class Duck{
-        beakColor        
-    }
-    class Fish{
-       sizeInFeet
-    }
-    class Zebra{
-        is_wild
-        
-    }
+direction TB
+
+%% ========== ENTIDADES PRINCIPALES ==========
+class BaseEntity {
+  <<abstract>>
+  - id : Integer
+  - version : Integer
+}
+
+class User {
+  <<Entity>>
+  - username : String [@NotBlank, unique]
+  - password : String [@NotBlank, size(min=4)]
+  - email : String [@Email, unique]
+  - phone : String [unique]
+  - authority : Authority [@NotNull]
+}
+
+class Match {
+  <<Entity>>
+  - code : String [@NotBlank, unique, length(6..12)]
+  - name : String [@NotBlank]
+  - startDate : LocalDateTime [@PastOrPresent]
+  - endDate : LocalDateTime [@FutureOrPresent, nullable]
+  - isPublic : Boolean [@NotNull]
+  - statusGame : StatusGame [@NotNull]
+  - isFinalRound : Boolean [default=false]
+  - winners : List~String~
+}
+
+class Player {
+  <<Entity>>
+  - numberCarabiners : Integer [@Min(0)]
+  - playerState : PlayerActions [@NotNull]
+  - lobbyState : LobbyActions [@NotNull]
+  - numberTurns : Integer [@Min(0)]
+  - totalErrors : Integer [@Min(0), @Max(3)]
+  - isStartLineCrossed : Boolean [default=false]
+  - isSticked : Boolean [default=false]
+  - hasTakenRopeThisTurn : Boolean [default=false]
+}
+
+class Gameboard {
+  <<Entity>>
+  - id : Integer
+  - name : String
+}
+
+class Rope {
+  <<Entity>>
+  - name : String [@NotBlank]
+  - ropeColor : Color [@NotNull]
+  - length : Double [@Positive]
+  - numberCarabiners : Integer [@Min(0)]
+}
+
+class Section {
+  <<Entity>>
+  - level : Integer [@Range(1,3)]
+}
+
+class Stage {
+  <<Entity>>
+  - name : String [@NotBlank]
+  - level : Integer [@Range(1,3)]
+  - bottomColors : List~Color~
+  - topColors : List~Color~
+}
+
+class Hold {
+  <<Entity>>
+  - name : String [@NotBlank]
+  - holdColor : Color [@NotNull]
+  - isThereAPlayer : Boolean [default=false]
+  - isTargetHold : Boolean [default=false]
+  - position_x : Double [@Positive]
+  - position_y : Double [@Positive]
+}
+
+%% ========== ENUMERACIONES ==========
+class Color {
+  <<enumeration>>
+  PURPLE
+  RED
+  YELLOW
+  GREEN
+  BLUE
+}
+
+class PlayerActions {
+  <<enumeration>>
+  PREPARING
+  CLIMBING
+  WAITING
+  ACTIVE
+}
+
+class LobbyActions {
+  <<enumeration>>
+  NOT_READY
+  READY
+}
+
+class StatusGame {
+  <<enumeration>>
+  NOT_STARTED
+  IN_PROGRESS
+  FINISHED
+}
+
+%% ========== RELACIONES ==========
+User "1" --> "0..*" Match : crea
+User "1" --> "0..*" Player : representa
+
+Match "1" --> "1" Gameboard : contiene
+Match "1" --> "1..4" Player : agrupa
+Match "1" --> "1" User : creador
+
+Player "1" --> "1" User : pertenece
+Player "1" --> "1" Match : juegaEn
+Player "1" --> "0..3" Rope : posee
+Player "0..1" --> "0..1" Hold : ocupa
+
+Gameboard "1" --> "1..3" Section : compone
+Gameboard "1" --> "1..20" Rope : incluye
+
+Section "1" --> "1..2" Stage : forma
+
+Stage "1" --> "1..7" Hold : contiene
+Hold "1" --> "1" Stage : pertenece
+
+%% ========== HERENCIAS ==========
+Match --|> BaseEntity
+Player --|> BaseEntity
+Gameboard --|> BaseEntity
+Rope --|> BaseEntity
+Section --|> BaseEntity
+Stage --|> BaseEntity
+Hold --|> BaseEntity
+User --|> BaseEntity
+
+%% ========== NOTAS ==========
+note for Match "Representa una partida activa o finalizada, gestiona turnos y determina el ganador automáticamente."
+note for Player "Modela el estado dinámico de un jugador durante la partida."
+note for Hold "Cada presa pertenece a un Stage y puede estar ocupada por un jugador."
+note for Rope "Recurso que pertenece al tablero o al inventario del jugador."
+note for Gameboard "Tablero del juego con secciones, stages, holds y cuerdas."
+
+
 ```
 _En este caso hemos vuelto a usar mermaid para crear el diagrama de dominio/diseño, pero recuerda que puedes usar cualquier otra herramienta que consideres oportuno para crear tus diagramas e inclurlos en este document como imagen tal y como se explica en [este tutorial](https://www.baeldung.com/ops/github-readme-insert-image)_
 

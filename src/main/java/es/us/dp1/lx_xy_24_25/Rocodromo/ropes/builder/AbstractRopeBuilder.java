@@ -1,6 +1,7 @@
 package es.us.dp1.lx_xy_24_25.Rocodromo.ropes.builder;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
+import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 
 public abstract class AbstractRopeBuilder implements RopeBuilder{
 
@@ -8,6 +9,7 @@ public abstract class AbstractRopeBuilder implements RopeBuilder{
     protected Color ropeColor;
     protected Double length;
     protected Integer numberCarabiners;
+    protected Gameboard gameboard;
 
     @Override
     public RopeBuilder withName(String name) {
@@ -27,8 +29,15 @@ public abstract class AbstractRopeBuilder implements RopeBuilder{
         return this;
     }
 
-     public RopeBuilder withNumberCarabiners(Integer numberCarabiners) {
+    public RopeBuilder withNumberCarabiners(Integer numberCarabiners) {
         this.numberCarabiners = numberCarabiners;
+        return this;
+    }
+
+
+    @Override
+    public RopeBuilder withGameboard(Gameboard gameboard) {
+        this.gameboard = gameboard;
         return this;
     }
 
