@@ -1,4 +1,3 @@
-// ...existing code...
 import jwt_decode from "jwt-decode";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -193,13 +192,13 @@ export default function MatchListing() {
                       <div className="match-actions">
                         {(isCreator || role === "ADMIN") && (
                           <ButtonGroup className="mr-2">
-                            <Button size="sm" color="warning" outline onClick={() => navigate(`/matches/edit/${match.id}`)}>
+                            <Button size="sm" color="warning" outline onClick={() => navigate(`/matches/${match.id}/edit`)}>
                               Edit
                             </Button>
                           </ButtonGroup>
                         )}
 
-                        {role !== "ADMIN" && match.finish == null && match.winner == null && match.users.length < 4 && status !== "PLAYING" && (
+                        {match.finish == null && match.winner == null && match.users.length < 4 && status !== "PLAYING" && (
                           <Button size="sm" color="primary" onClick={() => handleJoinClick(match)}>
                             Join
                           </Button>
@@ -238,4 +237,3 @@ export default function MatchListing() {
     </div>
   );
 }
-// ...existing code...

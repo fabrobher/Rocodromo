@@ -217,7 +217,7 @@
   .match-card { min-height: 120px; }
   .match-card::before { display: none; } /* keep simple on very small screens */
 }
-```/* filepath: c:\Users\minou\OneDrive\Escritorio\US\3 Software\Primer cuatrimestre\DP1\CONVOCATORIA JULIO\DP1-2024-2025--2Conv-G1\frontend\src\static\css\matches\matchListing.css */
+/* filepath: c:\Users\minou\OneDrive\Escritorio\US\3 Software\Primer cuatrimestre\DP1\CONVOCATORIA JULIO\DP1-2024-2025--2Conv-G1\frontend\src\static\css\matches\matchListing.css */
 .match-listing-container {
   max-width: 1100px;
   margin: 20px auto;

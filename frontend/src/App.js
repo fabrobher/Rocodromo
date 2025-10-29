@@ -20,6 +20,7 @@ import tokenService from "./services/token.service";
 import VictoryPage from "./match/game/components/endGame/VictoryPage";
 import ProfilePage from "./profile/ProfilePage.js"; 
 import ProfileEdit from "./profile/ProfileEdit";
+import EditMatch from "./match/EditMatch";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
@@ -60,6 +61,7 @@ function App() {
 
 
           <Route path="/matches/create" element={<PrivateRoute><CreateMatch /></PrivateRoute>} />
+          <Route path="/matches/:code/edit" element={<PrivateRoute><EditMatch /></PrivateRoute>} />
           <Route path="/matches/:code/lobby" element={<PrivateRoute><MatchLobby /></PrivateRoute>} />
           <Route path="/matches/:code/play" element={<PrivateRoute><MatchPlay /></PrivateRoute>} />
           <Route path="/matches/:code/victory" element={<PrivateRoute><VictoryPage /></PrivateRoute>} />

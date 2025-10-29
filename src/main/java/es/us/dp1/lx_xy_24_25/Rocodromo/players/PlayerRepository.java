@@ -36,6 +36,13 @@ public interface PlayerRepository extends CrudRepository<Player, Integer> {
     @Query("delete from Player p where p.user.id = :userId")
     void deleteByUserId(@Param("userId") Integer userId);
 
+
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM Player p WHERE p.match.id = :matchId")
+    void deleteAllByMatchId(@Param("matchId") Integer matchId);
+
+
     
     
 
