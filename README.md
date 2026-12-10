@@ -1,96 +1,56 @@
-# React Petclinic
-Small project based on spring-petclinic for teaching SPA architectures with react, java and spring developer for teaching DP1 at the Software Engineering degree of University of Sevilla.
+# Rocódromo
 
-This is a fork of https://github.com/spring-projects/spring-petclinic  The main changes that have been performed were:
-- Trimming several parts of the application to keep the example low
-- Reorganize some parts of the code according to best practices introduced in the course
-- Modifying the Controllers to work as RestControllers creating several API endpoings
-- Modifying the security configuration to use JWT
-- Creating a React frontend.
+Rocódromo es la adaptación web del juego de mesa de escalada. De 2 a 4 jugadores compiten por llegar lo más alto posible en una pared modular de tres niveles. En cada turno pueden preparar su equipo o escalar, gestionando cuerdas y mosquetones para alcanzar nuevas presas.
 
-## Understanding the Spring Petclinic application  backend with a few diagrams
-<a href="https://speakerdeck.com/michaelisvy/spring-petclinic-sample-application">See the presentation here</a>
+Proyecto académico del grupo 1 de Diseño y Pruebas I (DP1), Universidad de Sevilla, curso 2024–2025.
 
-## Running petclinic backend locally
-Petclinic is a [Spring Boot](https://spring.io/guides/gs/spring-boot) application built using [Maven](https://spring.io/guides/gs/maven/). You can build a jar file and run it from the command line:
+## Funcionalidades
 
+| Área | Qué puedes hacer |
+| --- | --- |
+| Cuenta y perfil | Registrarte, iniciar o cerrar sesión y editar los datos de tu perfil. |
+| Partidas multijugador | Consultar el listado de partidas, crear una pública o privada y unirte. Las partidas privadas piden un código de acceso. |
+| Sala de espera | Ver quién se ha unido, copiar el código de la partida y marcarte como listo. La partida arranca tras una cuenta atrás cuando todos están listos y hay al menos dos jugadores. |
+| Tablero interactivo | Seleccionar una presa para mover a tu escalador y consultar el turno actual, la posición de los participantes y su equipo. La aplicación valida los movimientos y gestiona el cambio de turno. |
+| Cuerdas y mosquetones | Consultar la reserva por colores, gestionar el inventario y usar mosquetones para conseguir cuerdas más largas. |
+| Final de partida | Plantarte en el tercer nivel para abrir la ronda final. Cuando todos han jugado el mismo número de turnos, la aplicación muestra quién quedó a mayor altura y admite empates. |
+| Administración | Crear, editar y eliminar usuarios desde **Users**, y editar o eliminar partidas desde **Matches**. |
 
-```
-git clone https://github.com/gii-is-DP1/spring-petclinic.git
-cd spring-petclinic
-./mvnw package
-java -jar target/*.jar
-```
+## Cómo jugar
 
-You can then access petclinic backend here: [http://localhost:8080/](http://localhost:8080/swagger-ui/index.html)
+1. Crea una cuenta desde **Register** o inicia sesión desde **Login**.
+2. Abre **Matches** y selecciona **Create match** para crear una partida o **Join** para unirte a una existente. Si es privada, comparte o introduce el código que pide la aplicación.
+3. En la sala de espera, pulsa **Ready** cuando estéis preparados. Al terminar la cuenta atrás se abrirá el tablero.
+4. En tu turno, elige entre preparar el equipo y escalar. Tu primer movimiento a una presa libre del primer nivel no requiere cuerda. Para los siguientes movimientos, la aplicación comprueba que tienes una cuerda del color de la presa y con longitud suficiente.
+5. Si alcanzas una presa del tercer nivel, puedes pulsar **To stick** para iniciar la ronda final.
 
+## Puesta en marcha local
 
+Necesitas un **JDK 17** y **Node.js con npm**. El proyecto toma Node.js 18 como versión de referencia.
 
-Or you can run it from Maven directly using the Spring Boot Maven plugin. If you do this it will pick up changes that you make in the project immediately (changes to Java source files require a compile as well - most people use an IDE for this):
+1. Desde la raíz del repositorio, inicia el backend en una terminal de PowerShell.
 
-```
-./mvnw spring-boot:run
-```
-## Database configuration
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
 
-In its default configuration, Petclinic uses an in-memory database (H2) which
-gets populated at startup with data. The INSERTs are specified in the file data.sql.
+   En Windows, `JAVA_HOME` debe apuntar al JDK 17. En macOS o Linux, ejecuta `sh ./mvnw spring-boot:run`.
 
-## Working with React Petclinic in your IDE
+2. Abre otra terminal en la raíz e inicia el frontend.
 
-### Prerequisites
-The following items should be installed in your system:
-* Java 17 or newer.
-* Node.js 18 or newer.
-* git command line tool (https://help.github.com/articles/set-up-git)
-* Your preferred IDE 
-  * Eclipse with the m2e plugin. Note: when m2e is available, there is an m2 icon in `Help -> About` dialog. If m2e is
-  not there, just follow the install process here: https://www.eclipse.org/m2e/
-  * [Spring Tools Suite](https://spring.io/tools) (STS)
-  * IntelliJ IDEA
-  * [VS Code](https://code.visualstudio.com)
+   ```powershell
+   cd frontend
+   npm.cmd install
+   npm.cmd start
+   ```
 
-### Steps:
+   En macOS o Linux, usa `npm install` y `npm start` desde `frontend/`.
 
-1) On the command line
-```
-git clone https://github.com/gii-is-DP1/spring-petclinic.git
-```
-2) Inside Eclipse or STS
-```
-File -> Import -> Maven -> Existing Maven project
-```
+3. Abre la [aplicación web](http://localhost:3000). Durante el desarrollo, React reenvía las peticiones de la API al backend en el puerto `8080`. La configuración local usa H2 en memoria, por lo que las cuentas y partidas creadas durante la sesión se pierden al reiniciar el backend.
 
-Then either build on the command line `./mvnw generate-resources` or using the Eclipse launcher (right click on project and `Run As -> Maven install`) to generate the css. Run the application main method by right clicking on it and choosing `Run As -> Java Application`.
+## Tecnología y documentación
 
-3) Inside IntelliJ IDEA
-
-In the main menu, choose `File -> Open` and select the Petclinic [pom.xml](pom.xml). Click on the `Open` button.
-
-CSS files are generated from the Maven build. You can either build them on the command line `./mvnw generate-resources`
-or right click on the `spring-petclinic` project then `Maven -> Generates sources and Update Folders`.
-
-A run configuration named `PetClinicApplication` should have been created for you if you're using a recent Ultimate
-version. Otherwise, run the application by right clicking on the `PetClinicApplication` main class and choosing
-`Run 'PetClinicApplication'`.
-
-4) Navigate to Petclinic
-Visit [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html) in your browser.
-
-
-## Looking for something in particular?
-
-|Spring Boot Configuration | Class or Java property files  |
-|--------------------------|---|
-|The Main Class | [PetClinicApplication](https://github.com/gii-is-DP1/spring-petclinic/blob/master/src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java) |
-|Properties Files | [application.properties](https://github.com/gii-is-DP1/spring-petclinic/blob/master/src/main/resources) |
-
-
-## Starting the frontend
-
-The Spring Petclinic is implemented with a React frontend in the folder named "frontend".
-You can start the development server to see frontend using the command (maybe you should use the command npm insall prior to this):
-```
-npm start
-```
-You can then access the PetClinic frontend at [http://localhost:3000](http://localhost:3000)
+- **Frontend.** React 18 con React Router y Bootstrap. [Código del frontend](frontend/src/)
+- **Backend.** Java 17 y Spring Boot 3.3 con una API REST, autenticación JWT y persistencia con Spring Data JPA. [Código del backend](src/main/java/)
+- **API.** Documentación interactiva en [Swagger UI](http://localhost:8080/swagger-ui/index.html) con el backend en ejecución.
+- **Documentación del proyecto.** [Análisis de requisitos](docs/deliverables/An%C3%A1lisis%20de%20requisitos%20del%20sistema.md) · [Diseño del sistema](docs/deliverables/Dise%C3%B1o%20del%20Sistema.md) · [Plan de pruebas](docs/deliverables/Plan%20de%20Pruebas.md)
