@@ -196,7 +196,7 @@ export default function MatchPlay() {
                 )}
             </div>
 
-            <div>
+            <div className="rope-supply-layout">
                 <RopeBoard
                     ropesByColor={ropesByColor}
                     inventory={currentPlayer?.ropesInventory}

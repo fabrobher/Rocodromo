@@ -8,11 +8,6 @@
   transition: transform 0.2s ease-out;
 }
 
-.player-area-container,
-.player-area-container * {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
 .player-area-container.hidden {
   transform: translateX(calc(100% + 12px));
 }

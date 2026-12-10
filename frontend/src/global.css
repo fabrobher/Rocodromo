@@ -1,4 +1,5 @@
 :root{
+    --app-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     --main-red-color: #c42323;
     --main-blue-color: #2333c4;
     --main-green-color: #23c483;
@@ -7,15 +8,18 @@
     --red-shadow-color: rgba(229, 46, 46, 0.4);
 }
 
-@font-face {
-    font-family: 'american-typewriter'; /*a name to be used later*/
-    src: url('./static/fonts/American\ Typewriter\ Bold.ttf'); /*URL to font*/
+body {
+    --bs-body-font-family: var(--app-font-family);
+    --bs-font-monospace: var(--app-font-family);
+    font-family: var(--app-font-family);
 }
 
-* {
-    font-family: 'american-typewriter';
+body :is(button, input, select, textarea, code, kbd, pre, samp) {
+    font-family: inherit;
 }
 
-/* div {
-    border: 1px dotted red;
-} */
+/* Swagger UI defines its own fonts for its controls and code samples. */
+body .swagger-ui,
+body .swagger-ui * {
+    font-family: var(--app-font-family) !important;
+}
