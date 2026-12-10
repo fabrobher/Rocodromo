@@ -1,365 +1,215 @@
-import { default as jwtDecode } from "jwt-decode";
+import jwtDecode from "jwt-decode";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Button } from "reactstrap";
+import { useNavigate, useParams } from "react-router-dom";
 import tokenService from "../services/token.service";
+import useAutoFetchState from "../util/useAutoFetchState";
+import lobbyPhoto from "../static/images/Rocodromo-img02.jpg";
 import "../static/css/matches/lobby.css";
-import getIdFromUrl from "../util/getIdFromUrl";
 
-const jwt = tokenService.getLocalAccessToken();
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 4;
+const COUNTDOWN_SECONDS = 5;
 
-export default function Lobby() {
-  const [match, setMatch] = useState(null);
-  const [players, setPlayers] = useState([]);
-  const [copiedToClipboard, setCopiedToClipboard] = useState(false);
-  const [copiedMsgFadeOut, setCopiedMsgFadeOut] = useState(false);
-  const [startMatchPopup, setStartMatchPopup] = useState(false);
-  const [startMatchFadeOut, setStartMatchFadeOut] = useState(false);
-  const [currentPlayer, setCurrentPlayer] = useState(null);
-  const [countdown, setCountdown] = useState(null); // Temporizador
-  const [allReady, setAllReady] = useState(false); // Control para jugadores listos
+async function updateLobby(path, jwt) {
+  const response = await fetch(`/api/v1/${path}`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${jwt}` },
+  });
+  if (!response.ok) throw new Error(`Lobby request failed (${response.status})`);
+}
+
+export default function MatchLobby() {
+  const { code } = useParams();
   const navigate = useNavigate();
-  const code = getIdFromUrl(2);
+  const jwt = tokenService.getLocalAccessToken();
+  const username = jwt ? jwtDecode(jwt).sub : null;
+  const [loadError, setLoadError] = useState(null);
+  const [match, , refreshMatch] = useAutoFetchState(null, `/api/v1/matches/code/${code}`, jwt, setLoadError);
+  const [readyPending, setReadyPending] = useState(false);
+  const [readyError, setReadyError] = useState(false);
+  const [copyStatus, setCopyStatus] = useState(null);
+  const [countdown, setCountdown] = useState(null);
+  const [startStatus, setStartStatus] = useState(null);
 
-  
-  
- 
-
-
-    useEffect(() => {
-      fetchMatch();
-      // Refrescar cada 5 segundos para actualizar la lista
-      const interval = setInterval(() => {
-          fetchMatch();
-      }, 5000);
-
-      return () => clearInterval(interval);
-  }, []);
-
-
-
-  const fetchMatch = async () => {
-    try {
-      const response = await fetch(`/api/v1/matches/code/${code}`, {
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-        },
-      });
-      if (!response.ok) {
-        console.error("Error fetching match data");
-        return;
-      }
-      const data = await response.json();
-      setMatch(data);
-      if (data.players) {
-        setPlayers(data.players);
-      } else {
-        setPlayers([]);
-      }
-      setCurrentPlayer(
-        data.players.find((player) => player.username === jwtDecode(jwt).sub)
-      );
-      setAllReady(data.players.every((player) => player.lobbyState === "READY")); // Verifica si todos los jugadores están listos
-    } catch (error) {
-      console.error("Error fetching match data:", error);
-    }
-  };
-
-  // Actualización inicial de datos
-  useEffect(() => {
-    fetchMatch();
-
-    // Actualización cada segundo
-    const interval = setInterval(() => {
-      fetchMatch();
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-
-  const copyToClipboard = (text) => {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        setCopiedToClipboard(true);
-        setCopiedMsgFadeOut(false);
-
-        setTimeout(() => {
-          setCopiedMsgFadeOut(true);
-          setTimeout(() => {
-            setCopiedToClipboard(false);
-          }, 1000);
-        }, 2000);
-      })
-      .catch((error) => {
-        console.error("Error copying to clipboard:", error);
-        setCopiedToClipboard(false);
-      });
-  };
-
-
-  const toggleReadyStatus = async () => {
-    try {
-      const response = await fetch(`/api/v1/players/${match.code}/toggleReady`, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-          "Content-Type": "application/json",
-        },
-      });
-      if (!response.ok) {
-        throw new Error("Failed to toggle player status");
-      }
-      fetchMatch(); // Recarga el estado de la partida después de cambiar
-    } catch (error) {
-      console.error("Error toggling player status:", error);
-    }
-  };
-
+  const players = match?.players ?? [];
+  const currentPlayer = players.find((player) => player.username === username);
+  const readyCount = players.filter((player) => player.lobbyState === "READY").length;
+  const enoughPlayers = players.length >= MIN_PLAYERS;
+  const allReady = enoughPlayers && readyCount === players.length;
+  const isReady = currentPlayer?.lobbyState === "READY";
+  const isPrivate = match?.isPublic === false;
 
   useEffect(() => {
-    if (allReady && countdown === null) {
-      const currentPlayer = match.players.find(
-        (player) => player.username === jwtDecode(jwt).sub
-      );
-
-      setCountdown(5); // Inicia el temporizador si todos están listos
-      startGame();      // Carga todo
-
-    } else if (!allReady) {
-      setCountdown(null); // Detiene el temporizador si alguien no está listo
+    if (!allReady) {
+      setCountdown(null);
+      setStartStatus(null);
+      return;
     }
-  }, [allReady]);
 
-
-  const updateStatusToPlaying = async () => {
-    try {
-      const response = await fetch(`/api/v1/matches/start/${match?.code}`, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to update match status to Playing");
+    let active = true;
+    setCountdown(COUNTDOWN_SECONDS);
+    setStartStatus("starting");
+    async function startGame() {
+      try {
+        await updateLobby(`matches/${code}/initializeTurn`, jwt);
+        if (!active) return;
+        await updateLobby(`matches/start/${code}`, jwt);
+        if (active) setStartStatus("started");
+      } catch (error) {
+        if (active) {
+          setCountdown(null);
+          setStartStatus("failed");
+        }
+        console.error("Error starting the match:", error);
       }
-
-      const data = await response.text();
-      console.log("Match status updated to Playing:", data);
-    } catch (error) {
-      console.error("Error updating match status:", error);
     }
-  };
 
-
-
-  const changeStatusToNotReady = async () => {
-    try {
-      const response = await fetch(`/api/v1/players/${match.code}/notReady`, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to update player status");
-      }
-
-      const data = await response.json();
-      console.log("Player status updated to PREPARING (Not Ready):", data);
-
-      // Opcional: recargar el estado del match si lo necesitas
-      fetchMatch?.();
-    } catch (error) {
-      console.error("Error updating player status:", error);
-    }
-  };
-
-
-  
-
-  const gameBoard = match?.gameBoard; // Obtén el gameBoard del match 
-  
-
-
-  
-  
-
-  const initializeTurn = async () => {
-    const jwt = tokenService.getLocalAccessToken(); // Obtén el token JWT del usuario actual
-
-    try {
-      const response = await fetch(`/api/v1/matches/${match?.code}/initializeTurn`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Error initializing turn');
-      }
-
-      const updatedMatch = await response.json(); // Match actualizado con el primer turno asignado
-      console.log('Turn initialized successfully:', updatedMatch);
-      return updatedMatch;
-    } catch (error) {
-      console.error('Error initializing turn:', error);
-      throw error;
-    }
-  };
-
-  
-
-  const startGame = async () => {
-    try {
-      // Llamar a las funciones necesarias de manera secuencial
-       await initializeTurn(); // Asignar turnos
-      await updateStatusToPlaying(); // Actualizar estado a "Playing"
-
-      console.log("Game setup completed successfully!");
-    } catch (error) {
-      console.error("Error starting the game:", error);
-      alert("Failed to start the game. Please try again.");
-    }
-  };
+    startGame();
+    return () => { active = false; };
+  }, [allReady, code, jwt]);
 
   useEffect(() => {
-    if (countdown === null) return;
-  
+    if (countdown === null || !allReady) return;
     if (countdown > 0) {
-      const timer = setTimeout(() => {
-        setCountdown((prev) => prev - 1);
-      }, 1000);
-  
-      return () => clearTimeout(timer);
+      const timer = window.setTimeout(() => setCountdown(countdown - 1), 1000);
+      return () => window.clearTimeout(timer);
     }
+    if (startStatus === "started") {
+      navigate(`/matches/${code}/play`);
+      // Give other clients time to finish their countdown before resetting the ready state.
+      window.setTimeout(() => {
+        updateLobby(`players/${code}/notReady`, jwt).catch(console.error);
+      }, 6000);
+    }
+  }, [allReady, countdown, startStatus, code, jwt, navigate]);
 
-    if (countdown === 0) {
-      console.log("Game setup completed successfully!");
-      navigate(`/matches/${match.code}/play`); // Navegar a la página de juego
-      const executeFunctions = async () => {
-  
-        // Agregar un retraso de 2 segundos antes de ejecutar changeStatusToNotReady
-        setTimeout(() => {
-          changeStatusToNotReady();
-        }, 6000);
-      };
-      
-      executeFunctions(); // Ejecutar las funciones en orden
+  useEffect(() => {
+    if (copyStatus !== "copied") return;
+    const timer = window.setTimeout(() => setCopyStatus(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [copyStatus]);
+
+  async function toggleReady() {
+    setReadyPending(true);
+    setReadyError(false);
+    try {
+      await updateLobby(`players/${code}/toggleReady`, jwt);
+      await refreshMatch();
+    } catch (error) {
+      setReadyError(true);
+      console.error("Error updating ready status:", error);
+    } finally {
+      setReadyPending(false);
     }
-  }, [countdown]);
-  
+  }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+  }
+
+  let startMessage = "La partida empieza cuando todos estén listos.";
+  if (!match) startMessage = "Cargando la partida…";
+  else if (!enoughPlayers) startMessage = "Se necesitan al menos dos jugadores para empezar.";
+  else if (countdown > 0) startMessage = `La partida empieza en ${countdown} s`;
+  else if (countdown === 0) startMessage = "Abriendo el tablero…";
 
   return (
-    <div className="auth-page-container">
-      <div className="lobby-page-container">
-        <div className="welcome-div">
-          <h1>!Bienvenido al lobby!</h1>
-        </div>
+    <main className="match-lobby">
+      <div className="lobby-shell">
+        <header className="lobby-hero">
+          <div className="lobby-hero-content">
+            <p className="lobby-context">Sala de espera</p>
+            <h1>{match?.name || "Rocódromo"}</h1>
+            {match && <p className="lobby-visibility">{isPrivate ? "Partida privada" : "Partida pública"}</p>}
+          </div>
+          <img className="lobby-hero-image" src={lobbyPhoto} alt="" />
+        </header>
 
-        <div className="players-div">
-          {players.length > 0 ? (
-            players.map((player, index) => (
-              <div key={index} className="player-square">
-                <div className="playersName-div">{player.username}</div>
-                <div
-                  className="player-status"
-                  style={{
-                    color: player.lobbyState === 'READY' ? "blue" : "red", // Azul para Ready, rojo para Not Ready
-                    fontWeight: "bold",
-                  }}
-                >
-                  {player.lobbyState === 'READY' ? "Listo" : "No Listo"}
-                </div>
+        <div className="lobby-layout">
+          <section className="lobby-card lobby-roster" aria-labelledby="lobby-players-title">
+            <div className="lobby-card-heading">
+              <h2 id="lobby-players-title">Jugadores</h2>
+              {match && <span className="lobby-capacity">{players.length} / {MAX_PLAYERS} plazas</span>}
+            </div>
+            {players.length > 0 ? (
+              <ul className="lobby-players">
+                {players.map((player) => {
+                  const playerReady = player.lobbyState === "READY";
+                  const isYou = player.username === username;
+                  return (
+                    <li key={player.id ?? player.username} className="lobby-player">
+                      <span className={`lobby-avatar${isYou ? " lobby-avatar--you" : ""}`} aria-hidden="true">
+                        {Array.from(player.username)[0]?.toLocaleUpperCase()}
+                      </span>
+                      <div className="lobby-player-name">
+                        <strong>{player.username}</strong>
+                        {isYou && <span>Tú</span>}
+                      </div>
+                      <span className={`lobby-player-status${playerReady ? " lobby-player-status--ready" : ""}`}>
+                        {playerReady ? "Listo" : "Pendiente"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="lobby-empty" role="status">
+                <p>{match ? "Aún no hay jugadores en esta partida." : loadError || "Cargando jugadores…"}</p>
+                {!match && loadError && (
+                  <button type="button" className="lobby-button lobby-button--secondary" onClick={refreshMatch}>
+                    Reintentar
+                  </button>
+                )}
               </div>
-            ))
-          ) : (
-            <div className="no-players">No hay jugadores en esta partida.</div>
-          )}
-        </div>
+            )}
+          </section>
 
-        {countdown !== null && (
-          <div className="countdown-timer">
-            <h2>Comenzando el juego en {countdown}...</h2>
+          <div className="lobby-sidebar">
+            <section className="lobby-card lobby-start" aria-labelledby="lobby-start-title">
+              <h2 id="lobby-start-title">Inicio de partida</h2>
+              <p className={countdown === null ? "lobby-detail" : "lobby-countdown"} role="status">
+                {startMessage}
+              </p>
+              <div className="lobby-progress-group">
+                <span>{readyCount} de {players.length} listos</span>
+                <progress aria-label="Jugadores listos" value={readyCount} max={Math.max(MIN_PLAYERS, players.length)} />
+              </div>
+              <button
+                type="button"
+                className={`lobby-button${isReady ? " lobby-button--secondary" : ""}`}
+                onClick={toggleReady}
+                disabled={!enoughPlayers || !currentPlayer || readyPending}
+              >
+                {readyPending ? "Guardando…" : isReady ? "Not Ready" : "Ready"}
+              </button>
+              {readyError && <p className="lobby-error" role="alert">No se pudo actualizar tu estado. Inténtalo de nuevo.</p>}
+              {startStatus === "failed" && (
+                <p className="lobby-error" role="alert">No se pudo iniciar la partida. Pulsa Not Ready y vuelve a marcarte como listo.</p>
+              )}
+            </section>
+
+            {isPrivate && (
+              <section className="lobby-card lobby-invite" aria-labelledby="lobby-invite-title">
+                <h2 id="lobby-invite-title">Invitar jugadores</h2>
+                <p className="lobby-detail">Comparte este código para que se unan a la partida.</p>
+                <div className="lobby-invite-code">
+                  <code>{code}</code>
+                  <button type="button" className="lobby-button lobby-button--secondary" onClick={copyCode} aria-label="Copiar código de partida">
+                    {copyStatus === "copied" ? "Copiado" : "Copiar"}
+                  </button>
+                </div>
+                {copyStatus === "copied" && <span className="visually-hidden" role="status">Código copiado</span>}
+                {copyStatus === "failed" && <p className="lobby-error" role="status">Puedes seleccionar y copiar el código manualmente.</p>}
+              </section>
+            )}
           </div>
-        )}
-
-        <div className="waitingText-div">
-          {players.length >= 2 ? (
-            <h2>
-              Esperando a más jugadores... 
-              <span style={{ color: "green" }}> [{players.length} / 4]</span>
-              <span
-                style={{
-                  color: "green",
-                  alignItems: "center",
-                  marginTop: "10px",
-                  display: "flex",
-                }}
-              >
-                ¡Puedes empezar el juego ahora!
-              </span>
-            </h2>
-          ) : (
-            <h2>Esperando a más jugadores... [{players.length} / 4]</h2>
-          )}
         </div>
-
-        {/* <p>{jwt}</p> */}
-
-        <div className="buttons-div">
-          {match && match.isPublic === false && (
-            <div>
-              <Button
-                className="room-code-button"
-                onClick={() => copyToClipboard(match.code)}
-              >
-                Copiar código de partida
-              </Button>
-            </div>
-          )}
-
-          {copiedToClipboard && (
-            <div className={`popup-message ${copiedMsgFadeOut ? "fade-out" : ""}`}>
-              ¡Copiado al portapapeles!
-            </div>
-          )}
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-          { players.length >= 2 && (
-              <Button
-                color={currentPlayer?.lobbyState === "READY" ? "danger" : "primary"} // 🔵 Azul si está Ready, 🔴 Rojo si está Not Ready
-                onClick={toggleReadyStatus}
-              >
-                {currentPlayer?.lobbyState === "READY" ? "Not Ready" : "Ready"}
-              </Button>
-          )}
-          </div>
-          {startMatchPopup && (
-            <div
-              className={`popup-message ${startMatchFadeOut ? "fade-out" : ""}`}
-              style={{ backgroundColor: "red" }}
-            >
-              ¡No hay suficientes jugadores para empezar el juego!
-            </div>
-          )}
-        </div>
-
       </div>
-    </div>
+    </main>
   );
 }
