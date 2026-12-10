@@ -2,7 +2,7 @@
 
 ## 1. Introducción
 
-Este documento describe el plan de pruebas para el proyecto **[Nombre del Proyecto]** desarrollado en el marco de la asignatura **Diseño y Pruebas 1** por el grupo **LX-XY**. El objetivo del plan de pruebas es garantizar que el software desarrollado cumple con los requisitos especificados en las historias de usuario y que se han realizado las pruebas necesarias para validar su funcionamiento.
+Este documento describe cómo verificar las historias de usuario de la versión web de **Rocódromo**, proyecto del grupo 1 de **Diseño y Pruebas I**. Recoge la cobertura automatizada disponible y las comprobaciones en navegador del flujo multijugador y de la interfaz.
 
 ## 2. Alcance
 
@@ -13,6 +13,7 @@ El alcance de este plan de pruebas incluye:
   - Pruebas unitarias de frontend: pruebas de las funciones javascript creadas en frontend.
   - Pruebas unitarias de interfaz de usuario. Usan la interfaz de  usuario de nuestros componentes frontend.
 - Pruebas de integración.  En nuestro caso principalmente son pruebas de controladores.
+- Pruebas funcionales en navegador desde la sala de espera hasta la pantalla de resultados, y acceso al manual con y sin sesión.
 
 ## 3. Estrategia de Pruebas
 
@@ -40,51 +41,38 @@ Las pruebas se ejecutarán en el entorno de desarrollo y, eventualmente, en el e
 
 ### 5.1 Cobertura de Pruebas
 
-El informe de cobertura de pruebas se puede consultar [aquí](
-https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/target/site/jacoco/index.html).
+JaCoCo genera el informe del backend en `target/site/jacoco/index.html` durante la fase `prepare-package` de Maven.
 
-### 5.2 Matriz de Trazabilidad
+### 5.2 Trazabilidad con las pruebas automatizadas
 
-| Historia de Usuario | Prueba | Descripción | Estado | Tipo |
-|----------------------|--------|--------------|---------|------|
-| **HU-01:** Visualizar reserva de cuerdas | [UTB-1:TestViewRopes](./src/test/java/es/us/dp1/rocodromo/tests/TestViewRopes.java) | Verifica que las cuerdas se muestran ordenadas por color y longitud. | Implementada | Unitaria en backend |
-| **HU-02:** Seleccionar acción del turno | [UTB-2:TestSelectAction](./src/test/java/es/us/dp1/rocodromo/tests/TestSelectAction.java) | Comprueba que el jugador puede elegir entre escalar o preparar cuerda. | Implementada | Integración backend-frontend |
-| **HU-03:** Gestionar inventario de cuerdas | [UTB-3:TestInventoryManagement](./src/test/java/es/us/dp1/rocodromo/tests/TestInventoryManagement.java) | Valida que el jugador puede eliminar la cuerda más corta por color. | Implementada | Unitaria en backend |
-| **HU-04:** Obtener cuerda más larga pagando mosquetones | [UTB-4:TestLongerRopeByCarabiners](./src/test/java/es/us/dp1/rocodromo/tests/TestLongerRopeByCarabiners.java) | Verifica que se puede añadir un mosquetón y obtener una cuerda más larga. | Implementada | Unitaria en backend |
-| **HU-05:** Cambio de turno automático | [UTB-5:TestAutomaticTurnChange](./src/test/java/es/us/dp1/rocodromo/tests/TestAutomaticTurnChange.java) | Comprueba que el turno avanza automáticamente al cumplirse una condición de cierre. | Implementada | Unitaria en backend |
-| **HU-06:** Validar escalada antes del movimiento | [UTB-6:TestValidateClimb](./src/test/java/es/us/dp1/rocodromo/tests/TestValidateClimb.java) | Comprueba que el sistema valida el color y longitud de la cuerda antes de mover al jugador. | Implementada | Unitaria en backend |
-| **HU-07:** Mostrar motivo de fallo de escalada | [UTB-7:TestFailReason](./src/test/java/es/us/dp1/rocodromo/tests/TestFailReason.java) | Verifica que se muestra un mensaje indicando el motivo del fallo (color, longitud o presa ocupada). | Implementada | Unitaria en backend |
-| **HU-08:** Encadenar hasta tres escaladas válidas por turno | [UTB-8:Escaladas por turno](../../src/test/java/es/us/dp1/lx_xy_24_25/Rocodromo/match/MatchServiceTest.java) | Comprueba que el turno continúa si quedan cuerdas y movimientos, y se cierra al llegar al límite, al agotar las cuerdas o al terminarlo voluntariamente. | Implementada | Unitaria en backend |
-| **HU-09:** Impedir ocupar presa ya ocupada | [UTB-9:TestHoldOccupied](./src/test/java/es/us/dp1/rocodromo/tests/TestHoldOccupied.java) | Comprueba que el sistema bloquea el intento de escalar hacia una presa ocupada. | Implementada | Unitaria en backend |
-| **HU-10:** Plantarse al llegar al nivel superior | [UTB-10:TestStickAction](./src/test/java/es/us/dp1/rocodromo/tests/TestStickAction.java) | Verifica que el jugador puede plantarse al alcanzar el nivel superior y activar el final de la partida. | Implementada | Integración backend-frontend |
-| **HU-11:** Igualar turnos al final de partida | [UTB-11:TestEqualTurnsEnd](./src/test/java/es/us/dp1/rocodromo/tests/TestEqualTurnsEnd.java) | Asegura que todos los jugadores juegan el mismo número de turnos tras el plantado. | Implementada | Unitaria en backend |
-| **HU-12:** Controlar errores consecutivos de escalada | [UTB-12:TestConsecutiveFails](./src/test/java/es/us/dp1/rocodromo/tests/TestConsecutiveFails.java) | Verifica que al fallar tres veces consecutivas, el jugador pierde el turno. | Implementada | Unitaria en backend |
-| **HU-13:** Caída por cuerda insuficiente | [UTB-13:TestFallShortRope](./src/test/java/es/us/dp1/rocodromo/tests/TestFallShortRope.java) | Comprueba que si la cuerda no llega a la presa destino, el jugador cae y se gestiona su estado. | Implementada | Unitaria en backend |
-| **HU-14:** Movimiento libre en el primer nivel | [UTB-14:TestFreeFirstLevelMove](../../src/test/java/es/us/dp1/lx_xy_24_25/Rocodromo/match/MatchServiceTest.java) | Verifica que el jugador puede iniciar la escalada con el inventario vacío y que el primer movimiento está limitado a las presas de altura ≤ 15.0. | Implementada | Unitaria en backend |
-| **HU-15:** Determinar automáticamente el ganador | [UTB-15:TestAutoWinner](./src/test/java/es/us/dp1/rocodromo/tests/TestAutoWinner.java) | Valida que el sistema determina correctamente el ganador al finalizar la partida. | Implementada | Unitaria en backend |
-| **HU-16:** Recuperar cuerda al caer | [UTB-16:TestRecoverRopeAfterFall](./src/test/java/es/us/dp1/rocodromo/tests/TestRecoverRopeAfterFall.java) | Comprueba que al caer, la cuerda usada vuelve al banco común del tablero. | Implementada | Unitaria en backend |
+Las pruebas de [MatchServiceTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Rocodromo/match/MatchServiceTest.java) verifican reglas de juego. Las de [MatchControllerTest](../../src/test/java/es/us/dp1/lx_xy_24_25/Rocodromo/match/MatchControllerTest.java) verifican las respuestas HTTP de las operaciones de partida.
 
+| Historias | Pruebas disponibles | Qué comprueban |
+| --- | --- | --- |
+| HU-02 y HU-06 | `setPlayerStateInMatch_ok_and_badRequest`, `movePlayer_ok_and_badRequest` | La API acepta las acciones válidas y devuelve un error cuando se rechazan. |
+| HU-03 | `deleteShortestRopeFromCurrentPlayer_returns_rope_and_updates_gameboard`, `assignLongerRopeBasedOnCarabiners_rejectsFullInventory` | Se devuelve la cuerda más corta del color elegido y se rechaza tomar otra larga con el inventario lleno. |
+| HU-04 y HU-05 | `assignShortestRopeToCurrentPlayer_assigns_rope_and_updates_entities`, `assignLongerRopeBasedOnCarabiners_selects_correct_longer_rope`, `addCarabinerToShortestRope_updates_counts_and_saves`, `changeTurn_advances_to_next_player_and_updates_states` | Se actualizan el inventario, los mosquetones y el jugador activo. |
+| HU-08 y HU-14 | `movePlayerToHold_countsFreeStartAndEndsTurnAfterThirdClimb`, `movePlayerToHold_allowsFreeStartWithoutRopesAndAutomaticallyEndsTurn`, `movePlayerToHold_firstMove_above15_throws` | La salida libre cuenta, el límite de altura se valida y el turno termina al tercer movimiento válido o al agotar cuerdas. |
+| HU-10, HU-11 y HU-15 | `stick_success_activatesFinalRound_and_changesTurn_fixedStage`, `stick_triggers_finish_and_setsWinners_fixedStage`, `stick_throws_when_player_not_on_level3` | Plantarse habilita la ronda final desde el nivel requerido y se registran los ganadores cuando se alcanza el objetivo de turnos. |
+| HU-13 y HU-16 | `movePlayerToHold_withRope_fall_setsPreparing_and_returnsRopeToGameboard_fixedLength`, `movePlayerToHold_withRope_succeeds_removeRopeFromPlayer_and_addToGameboard` | La cuerda vuelve a la reserva tanto tras una caída como tras un movimiento válido. |
+| HU-17 | `endTurn_passesTurnDuringPreparationWithoutTakingARope`, `endTurn_passesTurnAfterSuccessfulClimb`, `endTurn_rejectsWhenNoActionWasChosen`, `endTurn_rejectsClimbingWhenNoClimbHasSucceeded`, `endTurn_rejectsAnotherPlayer` | Se puede ceder el turno durante la preparación o tras escalar con éxito. Se rechazan los demás estados y el acceso de otro jugador. |
+| HU-18 | `createMatch_returns_created`, `addPlayerToMatch_success`, `startMatch_sets_status_ok` | Los endpoints admiten crear la partida, incorporar a un jugador e iniciar el juego. |
+| HU-19 | [AppNavbar.test.js](../../frontend/src/AppNavbar.test.js) | El enlace al manual es público y aparece junto a **Matches** al iniciar sesión. |
 
-### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
+### 5.3 Comprobaciones en navegador
 
-| Prueba                                      | HU-01 | HU-02 | HU-03 | HU-04 | HU-05 | HU-06 | HU-07 | HU-08 | HU-09 | HU-10 | HU-11 | HU-12 | HU-13 | HU-14 | HU-15 | HU-16 |
-|---------------------------------------------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
-| **UTB-1:TestViewRopes**                     |   X   |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
-| **UTB-2:TestSelectAction**                  |       |   X   |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
-| **UTB-3:TestInventoryManagement**           |       |       |   X   |       |       |       |       |       |       |       |       |       |       |       |       |       |
-| **UTB-4:TestLongerRopeByCarabiners**        |       |       |       |   X   |       |       |       |       |       |       |       |       |       |       |       |       |
-| **UTB-5:TestAutomaticTurnChange**           |       |       |       |       |   X   |       |       |       |       |       |       |       |       |       |       |       |
-| **UTB-6:TestValidateClimb**                 |       |       |       |       |       |   X   |       |       |       |       |       |       |       |       |       |       |
-| **UTB-7:TestFailReason**                    |       |       |       |       |       |       |   X   |       |       |       |       |       |       |       |       |       |
-| **UTB-8:Escaladas por turno**              |       |       |       |       |       |       |       |   X   |       |       |       |       |       |       |       |       |
-| **UTB-9:TestHoldOccupied**                  |       |       |       |       |       |       |       |       |   X   |       |       |       |       |       |       |       |
-| **UTB-10:TestStickAction**                  |       |       |       |       |       |       |       |       |       |   X   |       |       |       |       |       |       |
-| **UTB-11:TestEqualTurnsEnd**                |       |       |       |       |       |       |       |       |       |       |   X   |       |       |       |       |       |
-| **UTB-12:TestConsecutiveFails**             |       |       |       |       |       |       |       |       |       |       |       |   X   |       |       |       |       |
-| **UTB-13:TestFallShortRope**                |       |       |       |       |       |       |       |       |       |       |       |       |   X   |       |       |       |
-| **UTB-14:TestFreeFirstLevelMove**           |       |       |       |       |       |       |       |       |       |       |       |       |       |   X   |       |       |
-| **UTB-15:TestAutoWinner**                   |       |       |       |       |       |       |       |       |       |       |       |       |       |       |   X   |       |
-| **UTB-16:TestRecoverRopeAfterFall**         |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |   X   |
+Para los casos multijugador, inicia el backend y el frontend según el [README](../../README.md#puesta-en-marcha-local) y usa dos sesiones independientes. Repite las comprobaciones de interfaz con un ancho de escritorio y uno de móvil.
+
+| Caso | Historias | Pasos y resultado esperado |
+| --- | --- | --- |
+| PF-01. Consultar el manual | HU-19 | Abrir `/manual` sin sesión, cambiar entre los tres idiomas y abrir un enlace directo en francés. Comprobar el índice y el enlace a **Login**. Con sesión, abrir **Manual** junto a **Matches** y volver al listado desde la guía. |
+| PF-02. Arrancar desde la sala de espera | HU-18 | Crear una partida privada, copiar el código y unirse desde otra sesión. Verificar los estados individuales y que el ancho de la pantalla permita usar los controles. Marcar **Ready** a ambos y comprobar la cuenta atrás de cinco segundos y la apertura del tablero. |
+| PF-03. Elegir y ceder el turno | HU-02, HU-05 y HU-17 | Desplazarse por el tablero antes de elegir y verificar que el aviso sigue visible en ambas sesiones. Elegir **Preparing** y probar **End turn** encima del tablero o debajo de **Players** sin tomar cuerda. Repetir después de una escalada válida que deje el turno activo. El nombre del jugador activo debe actualizarse en ambas sesiones. |
+| PF-04. Leer la reserva | HU-01 | Abrir y plegar **Players** y comparar la posición horizontal de la reserva. Comprobar el orden ascendente de longitud, el color de los nombres y la tipografía común en partida, lobby y manual. |
+| PF-05. Gestionar equipo | HU-03 y HU-04 | Llenar el inventario con tres cuerdas. Las acciones de tomar quedan inhabilitadas y **Return rope** se resalta para los colores del inventario. Devolver una, añadir un mosquetón a la cuerda más corta de un grupo y comprobar la longitud de la opción **Skip**. Tomar esa cuerda debe ceder el turno. |
+| PF-06. Escalar y resolver errores | HU-06 a HU-09, HU-12 a HU-14 y HU-16 | Verificar la distancia mostrada al pasar el cursor por una presa. Probar una presa ocupada, tres intentos sin el color requerido y una cuerda insuficiente tanto en cabeza como por detrás. Comprobar los mensajes, el relevo o la compensación y la devolución de la cuerda. Con equipo suficiente, encadenar tres movimientos válidos y comprobar el relevo. |
+| PF-07. Revisar la ronda final | HU-10, HU-11 y HU-15 | Plantarse en el tercer nivel y comprobar que el resultado aparece cuando el resto iguala los turnos completados. Verificar con una partida o datos de prueba que, a igualdad de nivel y altura, se muestran varios ganadores. |
+| PF-08. Abrir el listado y reconocer el estado | Interfaz | Pulsar **View matches** desde la portada. Verificar en el listado una partida sin empezar, una en curso y una terminada. Los tres estados muestran texto y colores distintos. |
 
 ## 6. Criterios de Aceptación
 

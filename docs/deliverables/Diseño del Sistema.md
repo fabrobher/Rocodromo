@@ -22,10 +22,10 @@ El desarrollo de la partida consiste en turnos alternos en los que los jugadores
 ### Duración y finalización
 La duración de una partida depende del número de jugadores y de sus decisiones estratégicas, pero suele concluir en aproximadamente **10 a 15 minutos**.
 
-La partida termina cuando **todos los jugadores han decidido plantarse** o **no pueden continuar escalando por falta de recursos o posiciones válidas**.
+Un jugador situado en una presa del tercer nivel puede plantarse durante su turno. Su turno se cierra y su total de turnos completados fija el objetivo de la ronda final. La partida termina cuando el resto alcanza ese total.
 
 ### Criterio de victoria
-El vencedor es el jugador que **ha escalado más alto** en el muro, determinado por su nivel alcanzado y posición final. En caso de empate, se pueden considerar criterios adicionales como el uso de cuerdas o el número de presas alcanzadas.
+El servicio compara el nivel de la presa final y, dentro de ese nivel, su coordenada vertical. Todos los jugadores que igualan el mejor nivel y la mejor altura aparecen como ganadores en la pantalla de resultados.
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
 
@@ -65,6 +65,7 @@ class Match {
   - isPublic : Boolean [@NotNull]
   - statusGame : StatusGame [@NotNull]
   - isFinalRound : Boolean [default=false]
+  - turnsToEnd : Integer [nullable]
   - winners : List~String~
 }
 
@@ -74,6 +75,7 @@ class Player {
   - playerState : PlayerActions [@NotNull]
   - lobbyState : LobbyActions [@NotNull]
   - numberTurns : Integer [@Min(0)]
+  - climbsThisTurn : Integer [default=0]
   - totalErrors : Integer [@Min(0), @Max(3)]
   - isStartLineCrossed : Boolean [default=false]
   - isSticked : Boolean [default=false]
@@ -122,9 +124,10 @@ class Color {
   <<enumeration>>
   PURPLE
   RED
-  YELLOW
+  ORANGE
   GREEN
   BLUE
+  GRAY
 }
 
 class PlayerActions {
@@ -200,22 +203,21 @@ _Tal y como se muestra en el diagrama de ejemplo, para el caso de los repositori
 
 _En este caso, como mermaid no soporta la definición de paquetes, hemos usado una [herramienta muy similar llamada plantUML}(https://www.plantuml.com/). Esta otra herramienta tiene un formulario para visualizar los diagramas previamente disponible en [https://www.plantuml.com/plantuml/uml/}(https://www.plantuml.com/plantuml/uml/). Lo que hemos hecho es preparar el diagrama en ese formulario, y una vez teníamos el diagrama lista, grabarlo en un fichero aparte dentro del propio repositorio, y enlazarlo con el formulario para que éste nos genera la imagen del diagrama usando una funcionalizad que nos permite especificar el código del diagrama a partir de una url. Por ejemplo, si accedes a esta url verás el editor con el código cargado a partir del fichero del repositorio original: [http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/gii-is-DP1/group-project-seed/main/docs/diagrams/LayersUMLPackageDiagram.iuml)._
 
-## Descomposición del mockups del tablero de juego en componentes
+## Componentes de la interfaz
 
-En esta sección procesamos el mockup del tablero de juego del proyecto **Rocódromo**. Se han identificado visualmente las zonas y componentes principales que conforman la interfaz de usuario. Para cada una de ellas, se detalla su jerarquía de componentes, los estados que deben mantener, las llamadas a la API implicadas y los parámetros globales necesarios para su correcto funcionamiento.
+El [mockup inicial](images/Mock-up%20Rocodromo.png) recoge la primera distribución de la pantalla. La estructura de la versión web es la siguiente.
 
-El objetivo es construir una interfaz clara, modular y fácilmente implementable desde el punto de vista del desarrollo frontend.
-
-El siguiente mockup representa el **estado inicial de la partida** dentro del juego Rocódromo:
-
-![Descomposición en componentes de la interfaz de Rocodromo](https://github.com/gii-is-DP1/DP1-2024-2025--2Conv-G1/blob/fabrobher/docs/deliverables/images/Mock-up%20Rocodromo.png)
-
-- App – Componente principal de la aplicación
-  - $\color{orange}{\textsf{NavBar – Barra superior de navegación}}$
-    - $\color{darkred}{\textsf{[ NavButton ] – Botón de navegación con icono (Rocódromo, Matches, Logout)}}$
-  - $\color{darkblue}{\textsf{GameBoard – Área central del juego que agrupa el tablero de juego}}$  
-  - $\color{cyan}{\textsf{RopeInventoryPanel – Panel lateral izquierdo con las cuerdas disponibles por color}}$  
-  - $\color{lightgreen}{\textsf{PlayersInfoPanel – Panel lateral derecho con el estado de cada jugador}}$
+| Componente | Responsabilidad |
+| --- | --- |
+| `App` y `AppNavbar` | Definen las rutas y la navegación principal. **Manual** se sitúa junto a **Matches** al iniciar sesión. |
+| `Home` y `MatchListing` | La portada enlaza a **Matches**. El listado muestra las tarjetas de partida con un color y una etiqueta de estado. |
+| `GameManual` | Sirve la guía pública en `/manual` con un índice en español, inglés o francés. Enlaza a **Matches** o **Login** según la sesión. |
+| `MatchLobby` | Presenta los participantes, cuántos están listos, la capacidad y la cuenta atrás de cinco segundos. En partidas privadas incluye la tarjeta de invitación con el código copiable. |
+| `MatchPlay` y `TurnActionChoice` | Muestran el aviso persistente y los botones **Preparing** y **Climbing** cuando el jugador activo puede elegir. Gestionan las peticiones de juego y actualizan la vista con el estado de la API. |
+| `GameboardView` | Presenta el muro, las presas y los escaladores. Al pasar el ratón, muestra el color, las coordenadas y la distancia a la presa desde la posición propia. |
+| `PlayerArea` | Ofrece un panel derecho plegable con estado, turnos, mosquetones e inventario de cada participante. Aloja la segunda ubicación de **End turn**. |
+| `RopeBoard` | Muestra la reserva centrada debajo del muro. Organiza las cuerdas por color y longitud, muestra el espacio del inventario y habilita las acciones de preparación según el turno. |
+| `VictoryPage` | Presenta el resultado, los ganadores y los datos de cierre de la partida. |
 
 
 
@@ -590,9 +592,7 @@ Durante la implementación se identificó que este sistema generaba una experien
 
 #### Justificación de la solución adoptada:
 
-Se adoptó la **Alternativa B**, implementando la opción de **eliminar directamente la cuerda más corta del color seleccionado**.  
-De este modo, el jugador no necesita seleccionar manualmente una cuerda: basta con pulsar el botón “🗑 Delete Shortest Rope” en el panel de inventario del color correspondiente, y el sistema elimina automáticamente la cuerda más corta disponible.  
-Este cambio **simplifica la experiencia de juego**, reduce el número de interacciones necesarias y mejora la legibilidad de la interfaz.
+Se adoptó la **Alternativa B**. Al pulsar **Return rope** en la reserva durante **Preparing**, el sistema devuelve al banco común la cuerda más corta del color seleccionado que el jugador lleve. Con tres cuerdas en el inventario, se resaltan en su color los botones de los grupos que el jugador puede devolver. Esta acción libera espacio y permite continuar preparando el equipo.
 
 La decisión optimiza tanto la usabilidad como la mantenibilidad del código, eliminando la necesidad de estados intermedios y reduciendo la lógica de validación.  
 Siguiendo los principios de diseño **KISS (Keep It Simple, Stupid)** y **YAGNI (You Aren’t Gonna Need It)**, se prioriza una interacción clara, rápida y coherente con el resto de mecánicas del juego.
@@ -642,7 +642,7 @@ Cada operación de juego (por ejemplo, movimientos de jugador, selección de pre
 
 Esta arquitectura permite que los errores se gestionen de forma predecible y uniforme, manteniendo la integridad del juego y ofreciendo al jugador información clara sobre las causas de cada acción no permitida.
 
-Además, el uso de la anotación `@Transactional(noRollbackFor = IllegalStateException.class)` permite lanzar mensajes de error sin deshacer la transacción ni alterar el estado del juego, garantizando así la continuidad del turno y la consistencia de los datos.
+En la resolución de una escalada, `@Transactional(noRollbackFor = IllegalStateException.class)` conserva efectos válidos asociados a algunos fallos, como incrementar el contador, devolver la cuerda o cambiar el turno. El frontend actualiza el estado de la partida, el tablero y la reserva tras resolver el intento.
 
 La decisión se alinea con los principios **Single Source of Truth** y **Separation of Concerns**, al concentrar la lógica de validación en el backend y reservar el frontend para la presentación y comunicación visual de los errores mediante modales de alerta.
 
@@ -843,7 +843,7 @@ Se adoptó la **Alternativa B**, implementando el **cambio de turno automático*
 El método `changeTurn(Match match)` gestiona internamente la transición del turno al siguiente jugador activo, actualizando los estados de los jugadores y de la partida.  
 El turno cambia automáticamente al tomar una cuerda durante la preparación, al alcanzar tres intentos fallidos por falta de color, al completar la tercera escalada válida o al quedarse sin cuerdas después de un movimiento válido. Si el líder cae por falta de longitud, pierde el turno. Si cae un jugador que va por detrás, pasa a Preparar para obtener la cuerda de compensación y cerrar su turno.
 
-El jugador también puede cerrar su turno con **End turn** tras al menos una escalada válida, o plantarse cuando cumple los requisitos de esa acción.
+El jugador también puede cerrar su turno con **End turn** durante **Preparing**, o durante **Climbing** después de al menos una escalada válida. Puede plantarse en su turno desde una presa del tercer nivel si la ronda final aún está pendiente de iniciar.
 
 Con este enfoque, el sistema garantiza que **solo un jugador puede actuar en cada momento**, y que los turnos avanzan de manera coherente sin intervención externa.  
 El `MatchController` queda simplificado, ya que delega toda la lógica de gestión de turnos al servicio, siguiendo los principios **SRP (Single Responsibility Principle)** y **SoC (Separation of Concerns)**.
@@ -867,6 +867,36 @@ La regla anterior cerraba el turno tras el primer movimiento válido. Permitir v
 Se adopta la **Alternativa B** para dar más ritmo a la partida. El backend lleva la cuenta de los movimientos válidos del turno. La salida libre cuenta como el primero y, en los movimientos posteriores, la cuerda utilizada vuelve a la reserva.
 
 El turno continúa mientras el jugador tenga al menos una cuerda y haya completado menos de tres movimientos válidos. Después de cada movimiento válido, el jugador puede cerrar el turno con **End turn** si el relevo aún no se ha producido. Al llegar a tres o quedarse sin cuerdas, el relevo es automático. Los intentos fallidos por falta de color y las caídas conservan su propio tratamiento.
+
+### Decisión 11. Aviso persistente y fin voluntario del turno
+
+La barra fija durante el desplazamiento muestra **Your turn** al jugador activo y el nombre del jugador activo al resto. Los botones **Preparing** y **Climbing** se integran en ella para poder examinar la pared antes de elegir. El estado se sincroniza mediante consultas periódicas a la API y una actualización inmediata al resolver una acción.
+
+**End turn** se resalta en rojo encima del tablero y debajo de la lista de **Players** para poder acabar el turno desde las dos zonas de juego. Puede usarse en preparación sin tomar cuerda y, al escalar, cuando ya hay al menos un movimiento válido y el turno sigue activo. El servidor valida quién puede actuar y bloquea la fila de la partida durante las mutaciones del juego.
+
+### Decisión 12. Ayudas de escalada y resolución automática
+
+La versión web muestra la distancia al pasar el cursor sobre una presa para poder comparar el recorrido con las longitudes del inventario. El jugador selecciona la presa de destino y `MatchService` usa la cuerda más larga de su inventario que coincida con su color. Comprueba la distancia entre presas y devuelve la cuerda a la reserva tras un movimiento válido o una caída por longitud.
+
+### Decisión 13. Reserva centrada y legible por colores
+
+Se ubica la reserva bajo la pared con márgenes simétricos, de modo que abrir o cerrar el panel lateral no desplace las cuerdas. Las familias usan una cuadrícula adaptable. Dentro de cada familia, la longitud y los mosquetones se alinean en columnas y los nombres se resaltan con un fondo suave y texto del color del grupo. Con el inventario lleno, los botones **Return rope** disponibles recuperan el color de su familia.
+
+Las operaciones de preparación se distinguen en la reserva. **Take shortest** selecciona la cuerda más corta. **Add carabiner** deja un mosquetón en esa cuerda. La opción de tomar una más larga muestra la longitud elegible y el número de posiciones que se saltan. Tomar cualquiera de las dos cuerdas entrega los mosquetones que lleve y cierra el turno.
+
+### Decisión 14. Jerarquía visual del lobby y tipografía común
+
+La sala de espera agrupa en áreas diferenciadas los participantes, el progreso de preparación y la invitación privada. Cada participante tiene un estado visible y el comienzo se anuncia con la cuenta atrás. El panel de jugadores del tablero usa tarjetas con el estado de turno, los recursos y las cuerdas de cada participante.
+
+La paleta de la sala de espera se reutiliza en la reserva y en el manual. La variable `--app-font-family` define American Typewriter para la interfaz React a partir del archivo de fuente incluido en el proyecto. El listado usa ámbar, azul y violeta para distinguir los estados sin empezar, en curso y terminado. El nombre del estado acompaña al color.
+
+### Decisión 15. Manual integrado en la navegación
+
+La ruta pública `/manual` permite conocer las reglas antes de disponer de una cuenta. Su enlace aparece junto a **Matches** para los usuarios que han iniciado sesión. La guía traduce el contenido al español, al inglés y al francés y conserva los nombres de los botones del juego. El parámetro `lang` guarda la selección en la dirección. Los enlaces a cada sección mantienen el mismo identificador en los tres idiomas.
+
+### Decisión 16. Ronda final con igualdad de turnos y victoria compartida
+
+Plantarse en el tercer nivel fija el número de turnos que han de alcanzar los demás. Cuando se cumple esa condición, el servicio registra a quienes igualen el mejor nivel y la mayor altura dentro de ese nivel. La pantalla de resultados muestra un ganador o varios según corresponda.
 
 
 ## Refactorizaciones aplicadas

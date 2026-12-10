@@ -6,11 +6,58 @@ Rocódromo is the web adaptation of the climbing board game. From 2 to 4 players
 
 Academic project by group 1 of Diseño y Pruebas I (DP1), University of Seville, academic year 2024–2025.
 
+## How to play
+
+Follow the [local setup](#local-setup) to run the game on your computer. The **Manual** tab in the app also covers these rules in Spanish, English and French.
+
+### 1. Create or join a match
+
+1. Create an account with **Register** or sign in with **Login**.
+2. Select **View matches** on the home page. In **Matches**, select **Create match** to start a public or private match, or **Join** to enter an existing one. To join a private match, use the code that can be copied from its waiting room.
+3. Select **Ready**. Once 2 to 4 players have joined and everyone is ready, the board opens after a five-second countdown.
+
+The match creator goes first. Each player starts at **START** with two carabiners and no ropes.
+
+### 2. Choose what to do on your turn
+
+When the banner says **Your turn**, choose **Preparing** to manage your equipment or **Climbing** to move up the wall. You can scroll through the board before deciding and check each player's equipment in **Players**.
+
+### 3. Prepare ropes and carabiners
+
+The **Rope supply** beneath the board groups ropes by colour and lists the shortest first. You can carry **up to three ropes**.
+
+| Button | What it does |
+| --- | --- |
+| **Take shortest** | Take the shortest available rope of the selected colour. Any carabiners on that rope go into your inventory. |
+| **Add carabiner** | Place one of your carabiners on the shortest available rope of that colour. Each carabiner on that rope lets you skip one position. Use the button showing the length and **Skip** to take the indicated longer rope. Carabiners stay on any ropes left in the supply. |
+| **Return rope** | Return the shortest rope of that colour from your inventory. If you already carry three ropes, return one first. The buttons for the colours you carry are highlighted when your inventory is full. |
+
+For example, if the two shortest available red ropes are 28.65 m and 38.65 m, a single carabiner on the first enables **Take 38.65 m · Skip 1**. Taking a rope ends your turn. You can also select **End turn** without taking one.
+
+### 4. Climb
+
+1. Your first move from **START** is free. Choose an unoccupied hold at a **height of 15 m or less**.
+2. For every later move, you need a rope that matches the destination hold's colour. Hover over a hold to see its colour and distance from your position. The game automatically uses the longest rope you carry of that colour. If it reaches, you move to the hold and the rope goes back to the supply.
+3. You can make **up to three valid moves** per turn, including the free start. Check the **Climbs** counter. Your turn ends after the third valid move or when you run out of ropes after a move. You can select **End turn** after a valid move if your turn is still active.
+
+| When you try to climb… | What happens |
+| --- | --- |
+| The hold is occupied | The move is blocked and you can choose another hold. |
+| You have no rope of that colour | Your turn ends after three consecutive attempts of this kind. A valid climb resets the counter. |
+| Your rope is too short | You stay on your current hold and the rope returns to the supply. If you are highest, including a tie for the highest position, your turn ends. If someone is above you, you switch to **Preparing** and may take a replacement rope. |
+
+### 5. Start the final round
+
+On your turn, while on a third-level hold, select **To stick** to end your turn and start the final round. The other players play until they reach your total number of turns, including the turn you just ended.
+
+The player on the **highest level** wins. Among players on the same level, the **highest hold** wins. Players tied on both share the victory.
+
 ## Features
 
 | Area | What you can do |
 | --- | --- |
 | Account and profile | Register, log in or out, and edit your profile details. |
+| Game manual | Open **Manual** to learn the rules of the web version in Spanish, English or French. |
 | Multiplayer matches | Browse matches, create a public or private one, and join an existing match. Private matches require an access code. |
 | Waiting room | See who has joined, copy the match code, and mark yourself as ready. The match starts after a countdown when everyone is ready and at least two players have joined. |
 | Interactive board | Select a hold to move your climber and view the current turn, the participants' positions, and their equipment. The application validates moves and manages turn changes. |
@@ -18,27 +65,20 @@ Academic project by group 1 of Diseño y Pruebas I (DP1), University of Seville,
 | End of the match | Reach the third level to open the final round. Once everyone has played the same number of turns, the application shows who reached the highest point and allows ties. |
 | Administration | Create, edit, and delete users from **Users**, and edit or delete matches from **Matches**. |
 
-## How to play
+## Game interface
 
-1. Create an account from **Register** or log in from **Login**.
-2. Open **Matches** and select **Create match** to create a match or **Join** to join an existing one. If it is private, share or enter the access code requested by the application.
-3. In the waiting room, press **Ready** when you are prepared. The board opens once the countdown finishes.
-4. On your turn, choose between preparing your equipment and climbing. You can make up to three valid moves. The first move from the starting line to a free hold at a height of 15 metres or less does not require a rope. For subsequent moves, you need a rope that matches the hold's colour and is long enough. The rope returns to the supply after use. After a successful move, select **End turn** to stop early. Your turn ends automatically after your third successful move or when you run out of ropes.
-5. If you reach a hold on the third level, you can press **To stick** to start the final round.
+- The turn banner stays visible as you scroll. **Preparing** and **Climbing** appear in the banner, and the red **End turn** button appears above the board and below **Players** when you can use it.
+- The waiting room shows who is ready, the countdown and an invitation code you can copy for private matches.
+- The rope supply stays centred when **Players** opens or closes. Rope names use their group's colour. The waiting room, supply and manual share a colour palette, and the React interface uses American Typewriter.
+- The match list uses amber for matches that have yet to start, blue for matches in progress and violet for finished matches.
 
 ## Local setup
 
 You need **JDK 17** and **Node.js with npm**. The project uses Node.js 18 as its reference version.
 
-1. From the repository root, start the backend in a PowerShell terminal.
+1. Open the project in your IDE and run the `main` method in [RocodromoAplication.java](src/main/java/es/us/dp1/lx_xy_24_25/Rocodromo/RocodromoAplication.java). Keep the backend running on port `8080`.
 
-   ```powershell
-   .\mvnw.cmd spring-boot:run
-   ```
-
-   On Windows, `JAVA_HOME` must point to JDK 17. On macOS or Linux, run `sh ./mvnw spring-boot:run`.
-
-2. Open another terminal at the root and start the frontend.
+2. Open a terminal at the repository root and start the frontend.
 
    ```powershell
    cd frontend

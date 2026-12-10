@@ -1,12 +1,9 @@
 .home-page-container{
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: -1;
+    min-height: calc(100dvh - 66px);
+    padding: 1rem;
     background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('../../images/rocodromo_backgroundIA.png');
     background-size: cover;
+    background-position: center;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -24,13 +21,28 @@
 }
 
 .hero-div h1{
-    font-size: 3rem;
+    font-size: clamp(1.7rem, 8vw, 3rem);
     font-weight: 700;
     color: #2f324f;
     text-align: center;
     text-transform: uppercase;
 }
 
-.hero-div h3{
-    text-align: center;
+.home-matches-link {
+    margin-top: 0.75rem;
+    padding: 0.65rem 1.15rem;
+    border-radius: 8px;
+    background: #203e33;
+    color: #fffdf6;
+    text-decoration: none;
+}
+
+.home-matches-link:hover {
+    background: #142c24;
+    color: #fffdf6;
+}
+
+.home-matches-link:focus-visible {
+    outline: 2px solid #fffdf6;
+    outline-offset: -5px;
 }

@@ -1,5 +1,12 @@
+@font-face {
+    font-family: "American Typewriter";
+    src: url("./static/fonts/American Typewriter Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root{
-    --app-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --app-font-family: "American Typewriter", Georgia, serif;
     --main-red-color: #c42323;
     --main-blue-color: #2333c4;
     --main-green-color: #23c483;

@@ -23,6 +23,13 @@ import getErrorModal from "../util/getErrorModal";
 
 const jwt = tokenService.getLocalAccessToken();
 
+const statusLabels = {
+  NOT_STARTED: "Not started",
+  IN_PROGRESS: "In progress",
+  PLAYING: "In progress",
+  FINISHED: "Finished",
+};
+
 export default function MatchListing() {
   const [matches, setMatches] = useState([]);
   const [message, setMessage] = useState(null);
@@ -153,7 +160,7 @@ export default function MatchListing() {
         <>
           <Row className="match-grid">
             {currentMatches.map((match) => {
-              const status = (match.statusGame || "").toUpperCase();
+              const status = (match.statusGame || "UNKNOWN").toUpperCase();
               const isCreator = username === match.playerCreator;
               const playersLabel =
                 !match.users || match.users.length === 0
@@ -171,9 +178,9 @@ export default function MatchListing() {
                           {match.name}
                         </CardTitle>
                         <div className="badges">
-                          <Badge className={`status-badge ${status.toLowerCase()}`}>
-                            {status || "UNKNOWN"}
-                          </Badge>
+                          <span className={`status-badge status-badge--${status.toLowerCase()}`}>
+                            {statusLabels[status] ?? "Unknown"}
+                          </span>
                           <Badge color={match.isPublic ? "success" : "secondary"} className="type-badge">
                             {match.isPublic ? "Public" : "Private"}
                           </Badge>

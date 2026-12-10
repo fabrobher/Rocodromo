@@ -13,8 +13,8 @@ import CreateMatch from "./match/CreateMatch";
 import MatchPlay from "./match/game/MatchPlay.js";
 import MatchListing from "./match/MatchListing";
 import MatchLobby from "./match/MatchLobby";
+import GameManual from "./match/GameManual";
 import PrivateRoute from "./privateRoute";
-import PlanList from "./public/plan";
 import SwaggerDocs from "./public/swagger";
 import tokenService from "./services/token.service";
 import VictoryPage from "./match/game/components/endGame/VictoryPage";
@@ -113,6 +113,7 @@ function App() {
           <Route path="/docs" element={<SwaggerDocs />} />
           <Route path="/currentuser" element={<CurrentUser />} />
           <Route path="/matches" element={<MatchListing />} />
+          <Route path="/manual" element={<GameManual signedIn={Boolean(jwt)} />} />
 
           
           {publicRoutes}

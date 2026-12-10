@@ -1,0 +1,197 @@
+.game-manual {
+  --manual-ink: #20302b;
+  --manual-accent: #35654f;
+  --manual-line: #e2e7e0;
+  min-height: calc(100vh - 66px);
+  padding: clamp(18px, 4vw, 48px) clamp(14px, 4vw, 36px);
+  background: #f4f3ed;
+  color: var(--manual-ink);
+}
+
+.game-manual-shell {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.game-manual-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  overflow: hidden;
+  border-radius: 16px;
+  background: #203e33;
+  color: #fffdf6;
+}
+
+.game-manual-intro {
+  padding: clamp(24px, 5vw, 48px);
+}
+
+.game-manual-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.game-manual-languages a {
+  padding: 5px 9px;
+  border: 1px solid #88a396;
+  border-radius: 6px;
+  color: #fffdf6;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.game-manual-languages a:hover {
+  text-decoration: underline;
+}
+
+.game-manual-languages a:focus-visible {
+  outline: 2px solid #fffdf6;
+  outline-offset: 2px;
+}
+
+.game-manual-languages a[aria-current="true"] {
+  background: #e1eddd;
+  border-color: #e1eddd;
+  color: #203e33;
+}
+
+.game-manual-intro h1 {
+  margin: 0 0 12px;
+  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.game-manual-intro p {
+  max-width: 48ch;
+  margin-bottom: 20px;
+  color: #e1ece0;
+}
+
+.game-manual-play {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 7px;
+  background: #e1eddd;
+  color: #203e33;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.game-manual-play:hover {
+  background: #fffdf6;
+  color: #203e33;
+}
+
+.game-manual-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 40%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.game-manual-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.game-manual-index,
+.game-manual-chapters {
+  border: 1px solid var(--manual-line);
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.game-manual-index {
+  position: sticky;
+  top: 16px;
+  padding: 10px;
+}
+
+.game-manual-index ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-manual-index a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 6px;
+  color: var(--manual-accent);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.game-manual-index a:hover,
+.game-manual-index a:focus-visible {
+  background: #edf2eb;
+  text-decoration: underline;
+}
+
+.game-manual-chapters {
+  padding: 0 clamp(16px, 4vw, 36px);
+  line-height: 1.65;
+}
+
+.game-manual-chapters section {
+  padding-block: 24px;
+}
+
+.game-manual-chapters section + section {
+  border-top: 1px solid var(--manual-line);
+}
+
+.game-manual-chapters h2 {
+  margin-bottom: 12px;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  letter-spacing: -0.025em;
+  scroll-margin-top: 16px;
+}
+
+.game-manual-chapters ol,
+.game-manual-chapters ul {
+  padding-left: 1.5rem;
+}
+
+.game-manual-chapters li + li {
+  margin-top: 8px;
+}
+
+.game-manual-chapters p:last-child,
+.game-manual-chapters ul:last-child,
+.game-manual-chapters dd:last-child {
+  margin-bottom: 0;
+}
+
+.game-manual-actions {
+  padding: 14px 16px;
+  border-left: 3px solid #9ab29e;
+  border-radius: 0 8px 8px 0;
+  background: #f3f5ef;
+}
+
+@media (max-width: 767.98px) {
+  .game-manual-hero,
+  .game-manual-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .game-manual-photo {
+    position: static;
+    width: 100%;
+    height: 140px;
+  }
+
+  .game-manual-index {
+    position: static;
+  }
+}

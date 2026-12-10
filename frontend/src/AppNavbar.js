@@ -1,6 +1,6 @@
 import jwt_decode from "jwt-decode";
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink as RouterNavLink } from 'react-router-dom';
 import { Collapse, Nav, Navbar, NavbarBrand, NavbarText, NavbarToggler, NavItem, NavLink } from 'reactstrap';
 import tokenService from './services/token.service';
 
@@ -84,6 +84,16 @@ function AppNavbar() {
                 <Collapse isOpen={!collapsed} navbar>
                     <Nav className="me-auto mb-2 mb-lg-0" navbar>
                         {userLinks}
+                        <NavItem>
+                            <NavLink
+                                id="game-manual"
+                                tag={RouterNavLink}
+                                to="/manual"
+                                onClick={() => setCollapsed(true)}
+                            >
+                                Manual
+                            </NavLink>
+                        </NavItem>
                         {adminLinks}
                         {ownerLinks}
                     </Nav>
