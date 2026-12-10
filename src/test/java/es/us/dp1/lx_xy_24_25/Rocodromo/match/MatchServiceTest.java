@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.PlayerActions;
+import es.us.dp1.lx_xy_24_25.Rocodromo.enums.StatusGame;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.Gameboard;
 import es.us.dp1.lx_xy_24_25.Rocodromo.gameboard.GameboardRepository;
 import es.us.dp1.lx_xy_24_25.Rocodromo.holds.Hold;
@@ -180,6 +183,7 @@ class MatchServiceTest {
         p1.setMatch(m);
         p1.setPlayerState(PlayerActions.ACTIVE);
         p1.setNumberTurns(0);
+        p1.setClimbsThisTurn(2);
         p1 = playerRepository.save(p1);
 
         Player p2 = new Player();
@@ -188,6 +192,7 @@ class MatchServiceTest {
         p2.setMatch(m);
         p2.setPlayerState(PlayerActions.WAITING);
         p2.setNumberTurns(0);
+        p2.setClimbsThisTurn(1);
         p2 = playerRepository.save(p2);
 
         // attach players using mutable list
@@ -204,7 +209,9 @@ class MatchServiceTest {
 
         assertThat(afterP1.getPlayerState()).isEqualTo(PlayerActions.WAITING);
         assertThat(afterP1.getNumberTurns()).isGreaterThanOrEqualTo(1);
+        assertThat(afterP1.getClimbsThisTurn()).isZero();
         assertThat(afterP2.getPlayerState()).isEqualTo(PlayerActions.ACTIVE);
+        assertThat(afterP2.getClimbsThisTurn()).isZero();
         assertThat(afterMatch.getCurrentTurnPlayer().getId()).isEqualTo(afterP2.getId());
         assertThat(out.getCurrentTurnPlayer().getId()).isEqualTo(afterP2.getId());
     }
@@ -225,6 +232,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("stateMatch");
         m.setCode("STATE01");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setStartDate(LocalDateTime.now());
         m.setEndDate(LocalDateTime.now().plusHours(1));
         m.setPlayers(new ArrayList<>());
@@ -234,7 +242,7 @@ class MatchServiceTest {
         currentPlayer.setUser(current);
         currentPlayer.setUsername(current.getUsername());
         currentPlayer.setMatch(m);
-        currentPlayer.setPlayerState(PlayerActions.PREPARING);
+        currentPlayer.setPlayerState(PlayerActions.ACTIVE);
         currentPlayer.setRopesInventory(new ArrayList<>());
         currentPlayer = playerRepository.save(currentPlayer);
 
@@ -268,6 +276,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("climbMatch");
         m.setCode("CLMB01");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setStartDate(LocalDateTime.now());
         m.setEndDate(LocalDateTime.now().plusHours(1));
         m.setPlayers(new ArrayList<>());
@@ -277,8 +286,8 @@ class MatchServiceTest {
         currentPlayer.setUser(current);
         currentPlayer.setUsername(current.getUsername());
         currentPlayer.setMatch(m);
-        currentPlayer.setPlayerState(PlayerActions.PREPARING);
-        // leave ropesInventory empty to trigger the exception
+        currentPlayer.setPlayerState(PlayerActions.ACTIVE);
+        currentPlayer.setStartLineCrossed(true);
         currentPlayer.setRopesInventory(new ArrayList<>());
         currentPlayer = playerRepository.save(currentPlayer);
 
@@ -340,6 +349,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("ropeMatch");
         m.setCode("ROPE01");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setStartDate(LocalDateTime.now());
         m.setEndDate(LocalDateTime.now().plusHours(1));
         m.setGameboard(gb);
@@ -439,6 +449,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("longPickMatch");
         m.setCode("LONG01");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         m = matchRepository.save(m);
@@ -472,6 +483,23 @@ class MatchServiceTest {
         assertThat(reloadedPlayer.getRopesInventory()).anyMatch(r -> r.getId().equals(r3Id));
         assertThat(reloadedPlayer.isHasTakenRopeThisTurn()).isFalse();
         assertThat(reloadedGb.getRopes()).noneMatch(r -> r.getId().equals(r3Id));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {3, 4})
+    void assignLongerRopeBasedOnCarabiners_rejectsFullInventory(int inventorySize) {
+        Match match = createClimbingMatch("FULL01", inventorySize);
+        Player player = match.getCurrentTurnPlayer();
+        Gameboard gameboard = match.getGameboard();
+        gameboard.getRopes().add(createRope(gameboard, 10.0, 1));
+        gameboard.getRopes().add(createRope(gameboard, 20.0, 0));
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING);
+
+        assertThatThrownBy(() -> matchService.assignLongerRopeBasedOnCarabiners(match.getCode(), Color.GREEN))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("maximum number of ropes");
+        assertThat(player.getRopesInventory()).hasSize(inventorySize);
+        assertThat(gameboard.getRopes()).hasSize(2);
     }
 
     @Test
@@ -525,6 +553,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("addCarMatch");
         m.setCode("ADD01");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         m = matchRepository.save(m);
@@ -593,6 +622,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("delMatch");
         m.setCode("DELROP");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         m = matchRepository.save(m);
@@ -627,6 +657,136 @@ class MatchServiceTest {
 
     // Movement
     @Test
+    void movePlayerToHold_countsFreeStartAndEndsTurnAfterThirdClimb() {
+        Match match = createClimbingMatch("THREE01", 3);
+        Player player = match.getCurrentTurnPlayer();
+        Player nextPlayer = match.getPlayers().get(1);
+        Hold startingHold = createHold("starting", 12.0, Color.GREEN);
+        Hold secondHold = createHold("second", 20.0, Color.GREEN);
+        Hold thirdHold = createHold("third", 30.0, Color.GREEN);
+        Hold wrongColor = createHold("wrong color", 22.0, Color.BLUE);
+
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING);
+        matchService.movePlayerToHold(match.getCode(), player.getUsername(), startingHold.getId());
+
+        assertThat(player.getClimbsThisTurn()).isEqualTo(1);
+        assertThat(player.getRopesInventory()).hasSize(3);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+        assertThat(player.getPlayerState()).isEqualTo(PlayerActions.CLIMBING);
+
+        assertThatThrownBy(() -> matchService.movePlayerToHold(match.getCode(), player.getUsername(), wrongColor.getId()))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("1/3 failed attempts");
+        assertThat(player.getClimbsThisTurn()).isEqualTo(1);
+
+        matchService.movePlayerToHold(match.getCode(), player.getUsername(), secondHold.getId());
+
+        assertThat(player.getClimbsThisTurn()).isEqualTo(2);
+        assertThat(player.getTotalErrors()).isZero();
+        assertThat(player.getRopesInventory()).hasSize(2);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+        assertThat(player.getNumberTurns()).isZero();
+
+        matchService.movePlayerToHold(match.getCode(), player.getUsername(), thirdHold.getId());
+
+        assertThat(player.getCurrentHold()).isEqualTo(thirdHold);
+        assertThat(player.getRopesInventory()).hasSize(1);
+        assertThat(match.getGameboard().getRopes()).hasSize(2);
+        assertThat(player.getClimbsThisTurn()).isZero();
+        assertThat(player.getNumberTurns()).isEqualTo(1);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(nextPlayer);
+    }
+
+    @Test
+    void movePlayerToHold_allowsFreeStartWithoutRopesAndAutomaticallyEndsTurn() {
+        Match match = createClimbingMatch("FREE01", 0);
+        Player player = match.getCurrentTurnPlayer();
+        Player nextPlayer = match.getPlayers().get(1);
+        Hold startingHold = createHold("free start", 15.0, Color.GREEN);
+
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING);
+        matchService.movePlayerToHold(match.getCode(), player.getUsername(), startingHold.getId());
+
+        assertThat(player.isStartLineCrossed()).isTrue();
+        assertThat(player.getCurrentHold()).isEqualTo(startingHold);
+        assertThat(player.getRopesInventory()).isEmpty();
+        assertThat(player.getNumberTurns()).isEqualTo(1);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(nextPlayer);
+    }
+
+    @Test
+    void endTurn_passesTurnAfterSuccessfulClimb() {
+        Match match = createClimbingMatch("END01", 1);
+        Player player = match.getCurrentTurnPlayer();
+        Player nextPlayer = match.getPlayers().get(1);
+        Hold startingHold = createHold("voluntary end", 12.0, Color.GREEN);
+
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING);
+        matchService.movePlayerToHold(match.getCode(), player.getUsername(), startingHold.getId());
+        matchService.endTurn(match.getCode());
+
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(nextPlayer);
+        assertThat(player.getRopesInventory()).hasSize(1);
+        assertThat(player.getClimbsThisTurn()).isZero();
+        assertThat(player.getNumberTurns()).isEqualTo(1);
+    }
+
+    @Test
+    void endTurn_passesTurnDuringPreparationWithoutTakingARope() {
+        Match match = createClimbingMatch("END04", 3);
+        Player player = match.getCurrentTurnPlayer();
+        Player nextPlayer = match.getPlayers().get(1);
+        List<Rope> inventory = List.copyOf(player.getRopesInventory());
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.PREPARING);
+
+        matchService.endTurn(match.getCode());
+
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(nextPlayer);
+        assertThat(nextPlayer.getPlayerState()).isEqualTo(PlayerActions.ACTIVE);
+        assertThat(player.getPlayerState()).isEqualTo(PlayerActions.WAITING);
+        assertThat(player.getRopesInventory()).containsExactlyElementsOf(inventory);
+        assertThat(player.getNumberTurns()).isEqualTo(1);
+    }
+
+    @Test
+    void endTurn_rejectsWhenNoActionWasChosen() {
+        Match match = createClimbingMatch("END05", 1);
+        Player player = match.getCurrentTurnPlayer();
+
+        assertThatThrownBy(() -> matchService.endTurn(match.getCode()))
+            .isInstanceOf(IllegalStateException.class);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+        assertThat(player.getNumberTurns()).isZero();
+    }
+
+    @Test
+    void endTurn_rejectsClimbingWhenNoClimbHasSucceeded() {
+        Match match = createClimbingMatch("END02", 1);
+        Player player = match.getCurrentTurnPlayer();
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING);
+
+        assertThatThrownBy(() -> matchService.endTurn(match.getCode()))
+            .isInstanceOf(IllegalStateException.class);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+        assertThat(player.getNumberTurns()).isZero();
+    }
+
+    @Test
+    void endTurn_rejectsAnotherPlayer() {
+        Match match = createClimbingMatch("END03", 1);
+        Player player = match.getCurrentTurnPlayer();
+        Hold startingHold = createHold("another player", 12.0, Color.GREEN);
+        matchService.setPlayerStateInMatch(match.getCode(), PlayerActions.CLIMBING);
+        matchService.movePlayerToHold(match.getCode(), player.getUsername(), startingHold.getId());
+        when(userService.findCurrentUser()).thenReturn(match.getPlayers().get(1).getUser());
+
+        assertThatThrownBy(() -> matchService.endTurn(match.getCode()))
+            .isInstanceOf(IllegalStateException.class);
+        assertThat(match.getCurrentTurnPlayer()).isEqualTo(player);
+        assertThat(player.getClimbsThisTurn()).isEqualTo(1);
+    }
+
+    @Test
     void movePlayerToHold_firstMove_above15_throws() {
         Authorities auth = new Authorities();
         auth.setAuthority("PLAYER");
@@ -645,6 +805,7 @@ class MatchServiceTest {
         final Match m = new Match();
         m.setName("moveMatch2");
         m.setCode("MOVE02");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         final Match savedM = matchRepository.save(m);
@@ -702,6 +863,7 @@ class MatchServiceTest {
         final Match m = new Match();
         m.setName("moveMatch3");
         m.setCode("MOVE03");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         final Match savedM = matchRepository.save(m);
@@ -764,6 +926,8 @@ class MatchServiceTest {
         // rope should have been removed from player's inventory and added to gameboard
         assertThat(reloaded.getRopesInventory()).noneMatch(r -> r.getId().equals(savedRope.getId()));
         assertThat(reloadedGb.getRopes()).anyMatch(r -> r.getId().equals(savedRope.getId()));
+        assertThat(reloaded.getClimbsThisTurn()).isZero();
+        assertThat(savedM.getCurrentTurnPlayer().getId()).isEqualTo(p2.getId());
     }
 
     @Test
@@ -791,6 +955,7 @@ class MatchServiceTest {
         final Match m = new Match();
         m.setName("moveMatch4_fix");
         m.setCode("MOVE04F");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         final Match savedM = matchRepository.save(m);
@@ -895,6 +1060,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("stickMatchFixed");
         m.setCode("STKFIX01");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         final Match savedM = matchRepository.save(m);
@@ -983,6 +1149,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("finishMatchFixed");
         m.setCode("FINFIX01");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         final Match savedM = matchRepository.save(m);
@@ -1073,6 +1240,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("stickMatch2");
         m.setCode("STICK02");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         final Match savedM = matchRepository.save(m);
@@ -1117,6 +1285,7 @@ class MatchServiceTest {
         Match m = new Match();
         m.setName("stickMatch3");
         m.setCode("STICK03");
+        m.setStatusGame(StatusGame.IN_PROGRESS);
         m.setGameboard(gb);
         m.setPlayers(new ArrayList<>());
         final Match savedM = matchRepository.save(m);
@@ -1139,6 +1308,74 @@ class MatchServiceTest {
         assertThatThrownBy(() -> matchService.stick(savedM.getCode()))
             .isInstanceOf(IllegalStateException.class)
             .hasMessageContaining("You can only stick when you are on a level 3 hold.");
+    }
+
+    private Match createClimbingMatch(String code, int inventorySize) {
+        Authorities authority = new Authorities();
+        authority.setAuthority("PLAYER");
+        authority = authoritiesRepository.save(authority);
+
+        Gameboard gameboard = new Gameboard();
+        gameboard.setRopes(new ArrayList<>());
+        gameboard = gameboardRepository.save(gameboard);
+
+        Match match = new Match();
+        match.setName(code);
+        match.setCode(code);
+        match.setStatusGame(StatusGame.IN_PROGRESS);
+        match.setGameboard(gameboard);
+        match.setPlayers(new ArrayList<>());
+        match = matchRepository.save(match);
+
+        Player current = createPlayer(match, authority, code + "-active", PlayerActions.ACTIVE);
+        Player next = createPlayer(match, authority, code + "-waiting", PlayerActions.WAITING);
+        for (int index = 0; index < inventorySize; index++) {
+            current.getRopesInventory().add(createRope(gameboard, 30.0 + index, 0));
+        }
+        match.getPlayers().add(current);
+        match.getPlayers().add(next);
+        match.setCurrentTurnPlayer(current);
+        when(userService.findCurrentUser()).thenReturn(current.getUser());
+        return matchRepository.save(match);
+    }
+
+    private Player createPlayer(Match match, Authorities authority, String username, PlayerActions state) {
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword("pwd");
+        user.setAuthority(authority);
+        user = userRepository.save(user);
+
+        Player player = new Player();
+        player.setUser(user);
+        player.setUsername(username);
+        player.setMatch(match);
+        player.setPlayerState(state);
+        player.setNumberTurns(0);
+        player.setTotalErrors(0);
+        player.setNumberCarabiners(2);
+        player.setRopesInventory(new ArrayList<>());
+        return playerRepository.save(player);
+    }
+
+    private Rope createRope(Gameboard gameboard, double length, int carabiners) {
+        Rope rope = new Rope();
+        rope.setName("green-" + length);
+        rope.setRopeColor(Color.GREEN);
+        rope.setLength(length);
+        rope.setNumberCarabiners(carabiners);
+        rope.setGameboard(gameboard);
+        return ropeRepository.save(rope);
+    }
+
+    private Hold createHold(String name, double height, Color color) {
+        Hold hold = new Hold();
+        hold.setName(name);
+        hold.setPosition_x(0.0);
+        hold.setPosition_y(height);
+        hold.setHoldColor(color);
+        hold.setIsThereAPlayer(false);
+        return holdRepository.save(hold);
     }
 
 

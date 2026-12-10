@@ -23,8 +23,18 @@ Proyecto académico del grupo 1 de Diseño y Pruebas I (DP1), Universidad de Sev
 1. Crea una cuenta desde **Register** o inicia sesión desde **Login**.
 2. Abre **Matches** y selecciona **Create match** para crear una partida o **Join** para unirte a una existente. Si es privada, comparte o introduce el código que pide la aplicación.
 3. En la sala de espera, pulsa **Ready** cuando estéis preparados. Al terminar la cuenta atrás se abrirá el tablero.
-4. En tu turno, elige entre preparar el equipo y escalar. Puedes encadenar hasta tres movimientos válidos. El primero, desde la salida hasta una presa libre a una altura de hasta 15 metros, no requiere cuerda. En los siguientes, necesitas una cuerda del color de la presa y de longitud suficiente. La cuerda usada vuelve a la reserva. Después de un movimiento válido, pulsa **End turn** si quieres terminar antes. El turno acaba automáticamente al tercer movimiento válido o al quedarte sin cuerdas.
+4. En tu turno, elige **Preparing** para gestionar las cuerdas o **Climbing** para avanzar por el tablero. Consulta el aviso superior para saber de quién es el turno.
 5. Si alcanzas una presa del tercer nivel, puedes pulsar **To stick** para iniciar la ronda final.
+
+## Decisiones de diseño de la partida
+
+- **Aviso de turno.** La barra superior identifica al jugador activo para todos los participantes. Muestra **Your turn** si te toca y permanece visible al desplazarte. Los botones **Preparing** y **Climbing** aparecen en esa misma barra y te permiten explorar el tablero mientras decides.
+- **Fin voluntario del turno.** **End turn** aparece en rojo encima del tablero y debajo de la lista de **Players**. Puedes usarlo mientras estás en **Preparing**, incluso antes de tomar una cuerda, o en **Climbing** después de al menos un movimiento válido. Tomar una cuerda durante la preparación cede el turno automáticamente.
+- **Escaladas encadenadas.** Puedes realizar hasta tres movimientos válidos por turno. Tu primer movimiento, desde la salida hasta una presa libre de hasta 15 metros de altura, es gratuito y cuenta para ese límite. El turno acaba automáticamente tras el tercer movimiento válido o si te quedas sin cuerdas para continuar.
+- **Ayudas del tablero.** Puedes consultar el color y la distancia a la presa al pasar el cursor sobre ella. Después de la salida, el juego elige la cuerda más larga de tu inventario que coincida con el color de la presa y comprueba su longitud. La cuerda utilizada vuelve a la reserva tras un movimiento válido o una caída.
+- **Inventario y descarte.** El límite es de tres cuerdas, tanto al tomar una cuerda corta como una larga. Si el inventario está lleno mientras preparas, los botones **Delete Shortest Rope** de los colores que tienes se resaltan con su color. Al pulsar uno, devuelves a la reserva la cuerda más corta de ese color y liberas espacio para tomar otra.
+- **Intentos fallidos y caídas.** Tres intentos consecutivos sin cuerda del color necesario ceden el turno. Si la cuerda es demasiado corta y vas en cabeza, termina tu turno. Si vas por detrás, vuelves a **Preparing** y puedes tomar una cuerda de compensación.
+- **Ronda final.** Plantarse desde el tercer nivel fija cuántos turnos debe completar el resto. Al igualar el número de turnos, gana quien haya llegado más alto. La partida admite empates.
 
 ## Puesta en marcha local
 
@@ -54,18 +64,9 @@ npm start
 
 La instalación de dependencias solo hace falta la primera vez o cuando cambien. En los arranques siguientes, ejecuta el comando de inicio desde `frontend/`.
 
+Si una instalación anterior muestra `Environment key "jest/globals" is unknown`, detén React con **Ctrl+C** y repite los comandos desde una terminal nueva. La instalación aplicará la versión de TypeScript compatible con `react-scripts`.
+
 Cuando React termine de compilar, abre la [aplicación web](http://localhost:3000). Mantén el backend y el frontend en ejecución mientras juegas. React reenvía las peticiones de la API al puerto `8080`. La configuración local usa H2 en memoria, por lo que las cuentas y partidas creadas durante la sesión se pierden al reiniciar el backend.
-
-### Si React se detiene por `jest/globals`
-
-Si aparece `Environment key "jest/globals" is unknown`, pulsa **Ctrl+C** para detener el servidor de desarrollo. Desde `frontend/`, vuelve a arrancarlo con la comprobación de ESLint desactivada en esa terminal. En PowerShell usa estos comandos.
-
-```powershell
-$env:DISABLE_ESLINT_PLUGIN = 'true'
-npm.cmd start
-```
-
-En el Símbolo del sistema de Windows (`cmd`), ejecuta `set "DISABLE_ESLINT_PLUGIN=true"` y después `npm start`. En macOS, Linux o Git Bash usa `DISABLE_ESLINT_PLUGIN=true npm start`.
 
 ## Tecnología y documentación
 

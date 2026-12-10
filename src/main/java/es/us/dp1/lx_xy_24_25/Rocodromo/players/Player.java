@@ -64,6 +64,12 @@ public class Player extends BaseEntity {
 	// Número de turnos que el jugador ha hecho en la partida.
 	Integer numberTurns;
 
+	private Integer climbsThisTurn = 0;
+
+	public Integer getClimbsThisTurn() {
+		return climbsThisTurn == null ? 0 : climbsThisTurn;
+	}
+
 	// Número total de errores cometidos por turno.
 	Integer totalErrors;
 
@@ -90,7 +96,7 @@ public class Player extends BaseEntity {
 	
 	// Se usa este atributo derivado para saber si el usuario tiene el inventario de cuerdas lleno
 	public boolean hasFullRopeInventory() {
-    	return ropesInventory.size() == 3;
+		return ropesInventory != null && ropesInventory.size() >= 3;
 	}
 
 	// Se usa este atributo derivado para saber si el jugador es su turno actual

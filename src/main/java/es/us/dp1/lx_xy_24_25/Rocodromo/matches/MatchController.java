@@ -352,13 +352,12 @@ public class MatchController {
 
     // Cambio de turno
     @PutMapping("/{code}/changeTurn")
-    public ResponseEntity<Match> changeTurn(@PathVariable("code") String code) {
-        Match match = matchService.getMatchByCode(code);
-
-        RestPreconditions.checkNotNull(match, "Match", "code", code);
-
-        Match updatedMatch = matchService.changeTurn(match);
-        return new ResponseEntity<>(updatedMatch, HttpStatus.OK);
+    public ResponseEntity<?> changeTurn(@PathVariable("code") String code) {
+        try {
+            return ResponseEntity.ok(matchService.endTurn(code));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // Cambio de estado jugador
@@ -457,6 +456,8 @@ public class MatchController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));
 
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             // Errores inesperados del servidor
             e.printStackTrace();

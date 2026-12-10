@@ -1,57 +1,196 @@
 .player-area-container {
   position: fixed;
   top: 80px;
-  right: 0;
-  width: 230px;
-  background-color: #f8f9fa;
-  border-left: 1px solid #ccc;
-  padding: 12px;
+  right: 12px;
+  width: min(248px, calc(100vw - 80px));
   z-index: 1000;
-  transition: transform 0.3s ease-in-out;
-  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+  color: #24292f;
+  transition: transform 0.2s ease-out;
+}
+
+.player-area-container,
+.player-area-container * {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .player-area-container.hidden {
-  transform: translateX(100%);
+  transform: translateX(calc(100% + 12px));
 }
 
-.toggle-btn {
+.player-area-toggle {
   position: absolute;
-  left: -90px;
-  top: 0;
-  padding: 6px 10px;
-  background-color: #333;
-  color: white;
-  border: none;
+  right: calc(100% + 8px);
+  top: 8px;
+  padding: 6px 9px;
+  border: 1px solid #dfe3e8;
+  border-radius: 6px;
+  background-color: #fff;
+  color: #364152;
   cursor: pointer;
-  border-radius: 4px 0 0 4px;
-  font-size: 0.8em;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.player-area-toggle:hover {
+  background-color: #f1f3f5;
+}
+
+.player-area-toggle:focus-visible {
+  outline: 2px solid #285799;
+  outline-offset: 2px;
+}
+
+.player-area-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 92px);
+  max-height: calc(100dvh - 92px);
+  border: 1px solid #dfe3e8;
+  border-radius: 12px;
+  background-color: #f7f8fa;
+  box-shadow: 0 4px 14px rgba(31, 41, 55, 0.09);
+}
+
+.player-area-title {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 .player-area-content {
-  margin-top: 24px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
 }
 
 .player-card {
-  background-color: white;
-  border-radius: 8px;
+  min-width: 0;
   padding: 10px;
-  margin-bottom: 12px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e1e5ea;
+  border-radius: 8px;
+  background-color: #fff;
 }
 
-.player-card strong {
-  font-size: 1.1em;
+.player-card--on-turn {
+  border-inline-start: 3px solid var(--player-color);
+  padding-inline-start: 8px;
 }
 
-.player-card em {
-  font-style: italic;
-  color: #555;
-  display: block;
-  margin-top: 4px;
+.player-card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.player-card div {
-  margin-top: 4px;
-  font-size: 0.9em;
+.player-card-marker,
+.player-rope-color {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.player-card-marker {
+  flex: 0 0 8px;
+  background-color: var(--player-color);
+}
+
+.player-card-name {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.player-card-self {
+  margin-inline-start: auto;
+  color: #59636e;
+  font-size: 0.75rem;
+}
+
+.player-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 2px 0 0 14px;
+  color: #59636e;
+  font-size: 0.75rem;
+}
+
+.player-card-status strong {
+  color: #263445;
+  font-weight: 650;
+}
+
+.player-card-status strong:not(:last-child)::after {
+  content: "·";
+  margin-inline-start: 6px;
+}
+
+.player-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+  padding: 7px 0;
+  border-block: 1px solid #edf0f2;
+}
+
+.player-card-stats dt,
+.player-card-equipment h4 {
+  margin: 0;
+  color: #59636e;
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+
+.player-card-stats dd {
+  margin: 1px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.player-card-ropes {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-card-ropes li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 6px;
+  padding: 2px 0;
+  font-size: 0.75rem;
+}
+
+.player-rope-name {
+  overflow-wrap: anywhere;
+}
+
+.player-rope-length {
+  color: #59636e;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.player-card-empty {
+  margin: 4px 0 0;
+  color: #59636e;
+  font-size: 0.75rem;
+}
+
+.player-area-actions {
+  display: grid;
+  padding: 0 12px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-area-container {
+    transition: none;
+  }
 }

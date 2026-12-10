@@ -90,12 +90,10 @@ Cuando el jugador hace clic sobre el botón de **añadir un mosquetón** a la cu
 No se solicita confirmación: cada clic representa directamente el gasto de un mosquetón asociado a la acción de tomar la cuerda.|
 
 ### HU-05: Cambio de turno automático ([ISSUE])
-|Como jugador quiero que el sistema cambie automáticamente el turno al finalizar mi acción para mantener el flujo del juego sin interrupciones.|
+|Como jugador quiero que el sistema cambie automáticamente el turno al cumplirse las condiciones de cierre para mantener el flujo de la partida.|
 |-----|
 |![Mockup cambio de turno](./images/mock-ups/hu-5.png)|
-|Después de realizar una acción de escalada, fallar tres veces, caer o plantarse, el sistema **cambia automáticamente el turno** al siguiente jugador.  
-El jugador actual pasa al estado `WAITING` y el nuevo jugador activo cambia a `ACTIVE`.  
-Este cambio se realiza sin intervención del usuario, garantizando que solo un jugador pueda actuar en cada momento.|
+|El sistema cambia automáticamente el turno tras tomar una cuerda al preparar, completar la tercera escalada válida, quedarse sin cuerdas tras una escalada válida, alcanzar tres intentos fallidos por falta de color o plantarse. Las caídas se resuelven según la HU-13. El jugador saliente pasa a `WAITING` y el siguiente pasa a `ACTIVE`.|
 
 
 ### HU-06: Validar escalada antes del movimiento ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117605970&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C347))
@@ -109,12 +107,10 @@ Este cambio se realiza sin intervención del usuario, garantizando que solo un j
 |![Mockup fallo](./images/mock-ups/hu-7.png)|
 |Si la escalada falla, se muestra un mensaje emergente explicando si fue por longitud, color o presa ocupada.|
 
-### HU-08: Realizar una única escalada por turno ([ISSUE])
-|Como jugador quiero que el sistema limite mis acciones a una única escalada por turno para mantener el equilibrio del juego y la coherencia del flujo de turnos.|
+### HU-08: Encadenar hasta tres escaladas válidas por turno ([ISSUE])
+|Como jugador quiero poder encadenar hasta tres escaladas válidas para aprovechar las cuerdas que he preparado y decidir cuándo cerrar el turno.|
 |-----|
-|El jugador puede realizar una sola escalada válida por turno.  
-Una vez completado el movimiento (ya sea exitoso o con caída), el sistema **cambia automáticamente el turno** al siguiente jugador.  
-No aparece ningún botón adicional para continuar escalando en el mismo turno, asegurando que cada acción de escalada corresponda a un turno completo.|
+|Cada movimiento válido, incluida la salida libre de la HU-14, cuenta para el límite de tres. La cuerda utilizada vuelve a la reserva. Mientras siga siendo su turno, el jugador puede continuar escalando o pulsar **End turn**. El turno acaba automáticamente tras el tercer movimiento válido o al quedarse sin cuerdas tras un movimiento válido. Los intentos fallidos por falta de color y las caídas siguen las reglas de la HU-12 y la HU-13.|
 
 ### HU-9: Impedir ocupar presa ya ocupada ([ISSUE](https://github.com/orgs/gii-is-DP1/projects/250/views/1?pane=issue&itemId=117606401&issue=gii-is-DP1%7CDP1-2024-2025--l5-03%7C350))
 |Como jugador quiero que el sistema impida mover mi escalador a una presa ocupada para respetar las reglas de espacio.|
@@ -159,11 +155,9 @@ En ambos casos se muestra un mensaje con la causa de la caída.|
 ---
 
 ### HU-14: Movimiento libre en el primer nivel ([ISSUE])
-|Como jugador quiero poder moverme libremente entre las presas del primer nivel para iniciar la partida sin gastar cuerdas.|
+|Como jugador quiero poder iniciar la escalada desde la base sin tener que preparar una cuerda.|
 |-----|
-|Al comenzar la partida, el jugador puede moverse libremente hacia cualquier presa del **primer nivel** (aquellas con una altura ≤ 15.0).  
-No se requiere cuerda para estos movimientos iniciales.  
-Una vez supera esa altura, el sistema marca el atributo `isStartLineCrossed = true`, obligando a usar cuerdas a partir de ese punto.|
+|Al elegir Escalar por primera vez, el jugador puede moverse sin cuerda a una presa libre con altura ≤ 15.0. Este movimiento cuenta para el límite de la HU-08. Al completar la salida, el sistema marca `isStartLineCrossed = true`. Los movimientos siguientes requieren cuerda.|
 
 ### HU-15: Determinar automáticamente el ganador al finalizar la partida ([ISSUE])
 |Como jugador quiero que el sistema determine automáticamente al ganador cuando todos los turnos finales se hayan completado para conocer el resultado sin intervención manual.|
@@ -318,7 +312,7 @@ _Las cuerdas están agrupadas por color y ordenadas por longitud._
 _Cada jugador puede realizar solo una acción por turno: preparar o escalar._
 
 ### R-05 Límite de escaladas por turno
-_Un jugador puede realizar un máximo de 3 escaladas por turno, siempre que tenga cuerdas disponibles._
+_Un jugador puede realizar hasta tres movimientos válidos por turno, incluida la salida libre. Cada movimiento posterior requiere cuerda. Tras un movimiento válido, puede terminar el turno voluntariamente. El turno se cierra al tercer movimiento válido o si se queda sin cuerdas._
 
 ### R-06 Límite de preparación
 _La acción de preparar solo permite obtener una cuerda por turno._

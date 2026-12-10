@@ -224,7 +224,7 @@ class MatchControllerTest {
         Match m = new Match(); m.setCode("T1");
         when(matchService.getMatchByCode("T1")).thenReturn(m);
         when(matchService.initializeFirstTurn(any())).thenReturn(m);
-        when(matchService.changeTurn(any())).thenReturn(m);
+        when(matchService.endTurn("T1")).thenReturn(m);
 
         mockMvc.perform(put("/api/v1/matches/{code}/initializeTurn", "T1"))
             .andExpect(status().isOk())

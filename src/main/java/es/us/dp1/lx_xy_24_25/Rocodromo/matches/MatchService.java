@@ -12,6 +12,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.Color;
 import es.us.dp1.lx_xy_24_25.Rocodromo.enums.MatchType;
@@ -34,6 +35,8 @@ import jakarta.validation.Valid;
 
 @Service
 public class MatchService {
+
+    private static final int MAX_CLIMBS_PER_TURN = 3;
 
     private MatchRepository matchRepository;
 
@@ -188,6 +191,9 @@ public class MatchService {
         if (match == null || match.getPlayers() == null || match.getPlayers().isEmpty()) {
             throw new IllegalStateException("La partida no tiene jugadores para asignar el turno.");
         }
+        if (match.getCurrentTurnPlayer() != null) {
+            return match;
+        }
 
         User creator = match.getCreator();
         if (creator == null) {
@@ -202,6 +208,7 @@ public class MatchService {
 
         // Establecer el estado del creador a ACTIVE y asignarlo como turno actual
         creatorPlayer.setPlayerState(PlayerActions.ACTIVE);
+        creatorPlayer.setClimbsThisTurn(0);
         playerRepository.save(creatorPlayer);
 
         match.setCurrentTurnPlayer(creatorPlayer);
@@ -229,11 +236,13 @@ public class MatchService {
             current.setPlayerState(PlayerActions.WAITING); //  Current Player a Waiting
             current.setNumberTurns((current.getNumberTurns() == null ? 0 : current.getNumberTurns()) + 1);
             current.setTotalErrors(0);
+            current.setClimbsThisTurn(0);
             playerRepository.save(current);
         }
 
         nextPlayer.setPlayerState(PlayerActions.ACTIVE); // NextPlayer a Active
         nextPlayer.setHasTakenRopeThisTurn(false);
+        nextPlayer.setClimbsThisTurn(0);
         playerRepository.save(nextPlayer);
 
         match.setCurrentTurnPlayer(nextPlayer);
@@ -246,49 +255,69 @@ public class MatchService {
         return matchRepository.save(match);
     }
 
-        @Transactional
-        public Player setPlayerStateInMatch(String matchCode, PlayerActions state) {
-            Match match = getMatchByCode(matchCode);
-            if (match == null) throw new IllegalStateException("Match not found");
-
-            Player currentTurnPlayer = match.getCurrentTurnPlayer();
-            if (currentTurnPlayer == null) {
-                throw new IllegalStateException("No current turn player set for this match!");
-            }
-
-            User user = userService.findCurrentUser();
-            if (!user.getUsername().equals(currentTurnPlayer.getUser().getUsername())) {
-                throw new IllegalStateException("You can only change your own state during your turn!");
-            }
-
-            //  Solo comprobamos si intenta escalar (CLIMBING)
-            if (state == PlayerActions.CLIMBING) {
-                // Debe tener al menos una cuerda
-                if (currentTurnPlayer.getRopesInventory() == null || currentTurnPlayer.getRopesInventory().isEmpty()) {
-                    throw new IllegalStateException("You need at least one rope to start climbing!");
-                }
-            }
-
-            // Cambiar al estado solicitado
-            currentTurnPlayer.setPlayerState(state);
-            playerRepository.save(currentTurnPlayer);
-            matchRepository.save(match);
-
-            return currentTurnPlayer;
+    @Transactional
+    public Match endTurn(String matchCode) {
+        Match match = getInProgressMatchForUpdate(matchCode);
+        Player player = requireCurrentPlayer(match);
+        PlayerActions state = player.getPlayerState();
+        boolean hasClimbed = state == PlayerActions.CLIMBING && player.getClimbsThisTurn() > 0;
+        if (state != PlayerActions.PREPARING && !hasClimbed) {
+            throw new IllegalStateException("You can end your turn while preparing or after a successful climb.");
         }
 
-    
+        return changeTurn(match);
+    }
+
+    @Transactional
+    public Player setPlayerStateInMatch(String matchCode, PlayerActions state) {
+        Match match = getInProgressMatchForUpdate(matchCode);
+        Player player = requireCurrentPlayer(match);
+
+        if (state != PlayerActions.PREPARING && state != PlayerActions.CLIMBING) {
+            throw new IllegalStateException("Choose either PREPARING or CLIMBING.");
+        }
+        if (player.getPlayerState() == state) {
+            return player;
+        }
+        if (player.getPlayerState() != PlayerActions.ACTIVE) {
+            throw new IllegalStateException("You already chose an action for this turn.");
+        }
+        if (state == PlayerActions.CLIMBING && player.isStartLineCrossed()
+                && CollectionUtils.isEmpty(player.getRopesInventory())) {
+            throw new IllegalStateException("You need at least one rope to start climbing!");
+        }
+
+        player.setPlayerState(state);
+        return playerRepository.save(player);
+    }
+
+    private Match getInProgressMatchForUpdate(String code) {
+        Match match = matchRepository.findByCodeForUpdate(code);
+        if (match == null) {
+            throw new ResourceNotFoundException("Match with code " + code + " not found.");
+        }
+        if (match.getStatusGame() != StatusGame.IN_PROGRESS) {
+            throw new IllegalStateException("The match is not in progress.");
+        }
+        return match;
+    }
+
+    private Player requireCurrentPlayer(Match match) {
+        Player player = match.getCurrentTurnPlayer();
+        User user = userService.findCurrentUser();
+        if (player == null || user == null || !player.getUser().getUsername().equals(user.getUsername())) {
+            throw new IllegalStateException("It's not your turn!");
+        }
+        return player;
+    }
+
     // CUERDAS ------------------------------------------------------------------------------------------------------------------------
 
 
     // Asignar la cuerda más corta al jugador actual
     @Transactional
     public Rope assignShortestRopeToCurrentPlayer(String matchCode, Color color) {
-        Match match = getMatchByCode(matchCode);
-
-        if (match == null) {
-            throw new ResourceNotFoundException("Match with code " + matchCode + " not found.");
-        }
+        Match match = getInProgressMatchForUpdate(matchCode);
 
         Gameboard gameboard = match.getGameboard();
         List<Rope> ropes = ropeRepository.findAllByColorAndGameboardIdOrdered(color, gameboard.getId());
@@ -318,15 +347,7 @@ public class MatchService {
             throw new IllegalStateException("You are not in PREPARING state. To manage the ropes, you must be in PREPARING state.");
         }
 
-        // Verificar si ya ha cogido una cuerda en este turno
-        if (currentPlayer.isHasTakenRopeThisTurn()) {
-            throw new IllegalStateException("You can only pick one rope per turn.");
-        }
-
-        // Verificar que el jugador no tenga ya 3 cuerdas
-        if (currentPlayer.hasFullRopeInventory()) {
-            throw new IllegalStateException("The player already has the maximum number of ropes (3).");
-        }
+        checkCanTakeRope(currentPlayer);
 
         // Sumar mosquetones si la cuerda los tiene
         if(selectedRope.getNumberCarabiners() !=0){
@@ -358,8 +379,7 @@ public class MatchService {
 
     @Transactional
     public Rope assignLongerRopeBasedOnCarabiners(String matchCode, Color color) {
-        Match match = getMatchByCode(matchCode);
-        if (match == null) throw new IllegalStateException("Match not found");
+        Match match = getInProgressMatchForUpdate(matchCode);
 
         Player currentPlayer = match.getCurrentTurnPlayer();
         if (currentPlayer == null) {
@@ -377,6 +397,7 @@ public class MatchService {
             throw new IllegalStateException("You are not in PREPARING state. To manage the ropes, you must be in PREPARING state.");
         }
 
+        checkCanTakeRope(currentPlayer);
 
         // Obtener todas las cuerdas del tablero de ese color, ordenadas
         Gameboard gameboard = match.getGameboard();
@@ -425,13 +446,20 @@ public class MatchService {
         return chosen;
     }
 
+    private void checkCanTakeRope(Player player) {
+        if (player.isHasTakenRopeThisTurn()) {
+            throw new IllegalStateException("You can only pick one rope per turn.");
+        }
+        if (player.hasFullRopeInventory()) {
+            throw new IllegalStateException("The player already has the maximum number of ropes (3).");
+        }
+    }
 
     
 
     @Transactional
     public Rope addCarabinerToShortestRope(String matchCode, Color color) {
-        Match match = getMatchByCode(matchCode);
-        if (match == null) throw new IllegalStateException("Match not found");
+        Match match = getInProgressMatchForUpdate(matchCode);
 
         Gameboard gameboard = match.getGameboard();
         List<Rope> ropes = ropeRepository.findAllByColorAndGameboardIdOrdered(color, gameboard.getId());
@@ -486,8 +514,7 @@ public class MatchService {
 
     @Transactional
     public Rope deleteShortestRopeFromCurrentPlayer(String matchCode, Color color) {
-        Match match = getMatchByCode(matchCode);
-        if (match == null) throw new IllegalStateException("Match not found");
+        Match match = getInProgressMatchForUpdate(matchCode);
 
         Player currentPlayer = match.getCurrentTurnPlayer();
         if (currentPlayer == null) {
@@ -540,88 +567,54 @@ public class MatchService {
     // MOVIMIENTO PRINCIPAL DEL JUGADOR-------------------------------------------------
     @Transactional(noRollbackFor = IllegalStateException.class)
     public Player movePlayerToHold(String matchCode, String username, Integer holdId) {
-        // --- 1. Buscar la partida ---
-        Match match = getMatchByCode(matchCode);
-        if (match == null)
-            throw new IllegalStateException("Match not found");
-
-        // --- 2. Obtener el tablero ---
-        Gameboard gameboard = match.getGameboard();
-        if (gameboard == null)
-            throw new IllegalStateException("No gameboard associated with this match");
-
-        // --- 3. Buscar al jugador actual ---
-        Player currentPlayer = match.getPlayers().stream()
-            .filter(p -> p.getUser().getUsername().equals(username))
-            .findFirst()
-            .orElseThrow(() -> new IllegalStateException("Player not found in match"));
-
-        // --- 4. Verificar turno ---
-        if (!match.getCurrentTurnPlayer().getId().equals(currentPlayer.getId())) {
-            throw new IllegalStateException("It's not your turn!");
+        Match match = getInProgressMatchForUpdate(matchCode);
+        Player currentPlayer = requireCurrentPlayer(match);
+        if (!currentPlayer.getUser().getUsername().equals(username)) {
+            throw new IllegalStateException("You can only move your own climber.");
         }
 
-        // --- 5. Verificar estado ---
+        Gameboard gameboard = match.getGameboard();
+        if (gameboard == null) {
+            throw new IllegalStateException("No gameboard associated with this match");
+        }
+
         if (currentPlayer.getPlayerState() != PlayerActions.CLIMBING) {
             throw new IllegalStateException("You must be in CLIMBING state to move.");
         }
 
-        // --- 6. Obtener el hold destino ---
         Hold targetHold = holdRepository.findById(holdId)
             .orElseThrow(() -> new IllegalStateException("Hold not found"));
 
-        // Verificar si el hold está ocupado
         if (Boolean.TRUE.equals(targetHold.getIsThereAPlayer())) {
             throw new IllegalStateException("Target hold is already occupied!");
         }
 
-        // --- 7. Movimiento libre si aún no ha cruzado la línea de salida ---
         if (!currentPlayer.isStartLineCrossed()) {
-            
-
-            // Si intenta moverse por encima del nivel permitido (altura > 15.0)
             if (targetHold.getPosition_y() > 15.0) {
-                throw new IllegalStateException(
-                    "First climb is limited to holds at or below 15 meters. Choose a lower hold."
-                );
-            }
-                    
-            System.out.println(" Player can move freely to the holds of the first level.");
-
-            // Puede moverse libremente en el primer nivel (altura <= 15.0)
-            if (targetHold.getPosition_y() <= 15.0) {
-                updateHoldPosition(currentPlayer, targetHold);
-                currentPlayer.setStartLineCrossed(true);
-                changeTurn(match);
-
-                playerRepository.save(currentPlayer);
-                holdRepository.save(targetHold);
-                matchRepository.save(match);
+                throw new IllegalStateException("First climb is limited to holds at or below 15 meters. Choose a lower hold.");
             }
 
+            updateHoldPosition(currentPlayer, targetHold);
+            currentPlayer.setStartLineCrossed(true);
+            holdRepository.save(targetHold);
+            completeClimb(match, currentPlayer);
             return currentPlayer;
         }
 
-        // --- 8. Si ya cruzó la línea de inicio, debe usar una cuerda ---
+        // Después del primer movimiento, se usa la cuerda más larga del color de la presa.
         Rope usedRope = currentPlayer.getRopesInventory().stream()
             .filter(r -> r.getRopeColor() == targetHold.getHoldColor())
             .max(Comparator.comparingDouble(Rope::getLength))
             .orElseGet(() -> {
-                // Incrementar contador de errores
-                Integer currentFails = currentPlayer.getTotalErrors() + 1;
+                int currentFails = Optional.ofNullable(currentPlayer.getTotalErrors()).orElse(0) + 1;
                 currentPlayer.setTotalErrors(currentFails);
-                playerRepository.save(currentPlayer);
 
-                // Si llega a 3 o más → cambio de turno
                 if (currentFails >= 3) {
                     changeTurn(match);
-                    matchRepository.save(match);
-                    throw new IllegalStateException(
-                        "You failed 3 times in a row. Your turn ends!"
-                    );
+                    throw new IllegalStateException("You failed 3 times in a row. Your turn ends!");
                 }
 
-                // Si aún no llega a 3, simplemente lanza el error normal
+                playerRepository.save(currentPlayer);
                 throw new IllegalStateException(
                     "You don't have any rope of color " + targetHold.getHoldColor() +
                     " (" + currentFails + "/3 failed attempts)"
@@ -629,37 +622,36 @@ public class MatchService {
             });
 
 
-        // --- 9. Calcular distancia entre holds ---
         double distance = calculateDistance(currentPlayer.getCurrentHold(), targetHold);
-
-        // --- 10. Verificar caída ---
         String fallMessage = checkFallAndHandle(currentPlayer, gameboard, match, usedRope, distance);
 
         if (fallMessage != null) {
             throw new IllegalStateException(fallMessage);
         }
 
-        // --- 11. Movimiento válido ---
         updateHoldPosition(currentPlayer, targetHold);
 
         // Devuelve la cuerda usada al banco
         currentPlayer.getRopesInventory().remove(usedRope);
         gameboard.getRopes().add(usedRope);
 
-        // Guardar cambios
         holdRepository.save(targetHold);
-        playerRepository.save(currentPlayer);
         gameboardRepository.save(gameboard);
-        matchRepository.save(match);
-
-        // --- 12. Cambio de turno ---
-        changeTurn(match);
-        matchRepository.save(match);
-
+        completeClimb(match, currentPlayer);
         return currentPlayer;
     }
 
+    private void completeClimb(Match match, Player player) {
+        int climbs = player.getClimbsThisTurn() + 1;
+        player.setClimbsThisTurn(climbs);
+        player.setTotalErrors(0);
 
+        if (climbs >= MAX_CLIMBS_PER_TURN || CollectionUtils.isEmpty(player.getRopesInventory())) {
+            changeTurn(match);
+        } else {
+            playerRepository.save(player);
+        }
+    }
 
 
     private double calculateDistance(Hold currentHold, Hold targetHold) {
@@ -734,9 +726,7 @@ public class MatchService {
 
     @Transactional
     public Match stick(String matchCode) {
-        Match match = getMatchByCode(matchCode);
-        if (match == null)
-            throw new IllegalStateException("Match not found.");
+        Match match = getInProgressMatchForUpdate(matchCode);
 
         Player current = match.getCurrentTurnPlayer();
         if (current == null)
@@ -762,50 +752,15 @@ public class MatchService {
             throw new IllegalStateException("You can only stick when you are on a level 3 hold.");
         }
 
-        //  Al plantarse, se suma un turno
-        current.setNumberTurns((current.getNumberTurns() == null ? 0 : current.getNumberTurns()) + 1);
         current.setSticked(true);
-        playerRepository.save(current);
-
-        //  Si es el primero en plantarse, activa la ronda final
-        if (!Boolean.TRUE.equals(match.getIsFinalRound())) {
-            match.setFinalRound(true);
-            match.setTurnsToEnd(current.getNumberTurns());
-        }
-
-        //  Cambio de turno inmediato
-        List<Player> players = match.getPlayers();
-        Player nextPlayer = getNextPlayer(match, players, current);
-
-        if (nextPlayer != null) {
-            current.setPlayerState(PlayerActions.WAITING);
-            nextPlayer.setPlayerState(PlayerActions.ACTIVE);
-            nextPlayer.setHasTakenRopeThisTurn(false);
-            match.setCurrentTurnPlayer(nextPlayer);
-            playerRepository.save(current);
-            playerRepository.save(nextPlayer);
-        }
-
-        matchRepository.save(match);
-
-        //  Verificar si ya todos alcanzaron el turno del jugador que se plantó
-        if (match.shouldFinishNow(players)) {
-            finishMatchByHeight(match, players);
-        }
+        match.setFinalRound(true);
+        match.setTurnsToEnd(Optional.ofNullable(current.getNumberTurns()).orElse(0) + 1);
 
         
 
-        // Guarda y devuelve el match actualizado
-        return matchRepository.save(match);
+        return changeTurn(match);
     }
 
-
-    private Player getNextPlayer(Match match, List<Player> players, Player current) {
-        if (players == null || players.isEmpty()) return null;
-        int currentIndex = players.indexOf(current);
-        int nextIndex = (currentIndex + 1) % players.size();
-        return players.get(nextIndex);
-    }
 
 
 

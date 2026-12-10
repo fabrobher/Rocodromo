@@ -37,7 +37,7 @@ const calculateDistance = (hold, currentPlayer) => {
 
 
 
-const getHoldStyle = (hold, level, isRightSide) => {
+const getHoldStyle = (hold, canClick) => {
   const totalStages = 3;
   
   // Usar directamente las posiciones del backend
@@ -67,7 +67,7 @@ const getHoldStyle = (hold, level, isRightSide) => {
     zIndex: 2,
     appearance: "none",
     outline: "none",
-    cursor: "pointer",
+    cursor: canClick ? "pointer" : "default",
   };
 };
 
@@ -215,7 +215,8 @@ export default function GameboardView({ sections, onHoldClick, currentPlayer, ma
             <button
               key={`left-${section.level}-${i}`}
               type="button"
-              style={getHoldStyle(hold, section.level, false)}
+              aria-disabled={!onHoldClick}
+              style={getHoldStyle(hold, Boolean(onHoldClick))}
               title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})${
               currentPlayer && currentPlayer.currentHold
                 ? ` | Distance: ${calculateDistance(hold, currentPlayer)}`
@@ -244,7 +245,8 @@ export default function GameboardView({ sections, onHoldClick, currentPlayer, ma
             <button
               key={`right-${section.level}-${i}`}
               type="button"
-              style={getHoldStyle(hold, section.level, true)}
+              aria-disabled={!onHoldClick}
+              style={getHoldStyle(hold, Boolean(onHoldClick))}
               title={`[${hold.holdColor}] (${hold.position_x}, ${hold.position_y})${
                 currentPlayer && currentPlayer.currentHold
                   ? ` | Distance: ${calculateDistance(hold, currentPlayer)}m `

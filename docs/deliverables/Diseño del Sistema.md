@@ -696,13 +696,11 @@ Gracias a esta unificación, el `MatchController` se simplifica, limitándose a 
 
 Esta decisión sigue los principios de diseño **SRP (Single Responsibility Principle)** y **SoC (Separation of Concerns)**, mejorando la mantenibilidad y escalabilidad del sistema.
 
-a### Decisión 7: Incorporación del atributo `isStartLineCrossed` en la entidad `Player`
+### Decisión 7: Incorporación del atributo `isStartLineCrossed` en la entidad `Player`
 
 #### Descripción del problema:
 
-Durante la implementación de la lógica de movimiento de los jugadores se detectó una discrepancia con las reglas originales del juego.  
-Según el manual de **Rocódromo**, el jugador puede iniciar su primera escalada libremente desde el suelo hasta una presa del **primer nivel** (altura igual o inferior a 15 metros), sin necesidad de utilizar una cuerda.  
-En el modelo inicial, todos los movimientos requerían el uso de una cuerda, incluso el primero, lo que obligaba a los jugadores a gastar recursos desde el inicio y rompía la coherencia con las reglas del juego físico.
+En la adaptación web, el jugador puede moverse por primera vez desde la salida hasta una presa libre de altura igual o inferior a 15 metros sin usar cuerda. En el modelo inicial, todos los movimientos requerían cuerda.
 
 Además, no existía ningún mecanismo claro para distinguir si un jugador aún se encontraba en la fase inicial (antes de cruzar la línea de salida) o si ya había comenzado a escalar con normalidad.
 
@@ -738,12 +736,9 @@ Además, no existía ningún mecanismo claro para distinguir si un jugador aún 
 Se adoptó la **Alternativa B**, añadiendo el atributo booleano **`isStartLineCrossed`** a la entidad `Player`.  
 Este atributo permite distinguir entre la fase inicial de escalada (movimiento libre) y los movimientos posteriores que requieren cuerda.
 
-La lógica implementada en el método `movePlayerToHold` de `MatchService` establece que:
-- Si `isStartLineCrossed = false`, el jugador puede moverse libremente **a cualquier presa del primer nivel (altura ≤ 15.0)** sin necesidad de cuerda.  
-- Tras completar este primer movimiento válido, el atributo pasa a `true`, indicando que el jugador ha iniciado su escalada normal y, a partir de entonces, **deberá usar cuerdas** para continuar ascendiendo.
+Si `isStartLineCrossed = false`, el jugador puede elegir Escalar con el inventario vacío. Su primer movimiento válido tiene como destino una presa libre de altura ≤ 15.0, cuenta para el límite de la Decisión 10 y establece `isStartLineCrossed = true`. Los movimientos posteriores requieren cuerda.
 
-Esta modificación hace que el sistema sea fiel a las reglas oficiales del juego y mantiene una experiencia de usuario más intuitiva.  
-Además, simplifica la lógica de movimiento, ya que la verificación del estado inicial se realiza mediante un único atributo booleano en lugar de múltiples comprobaciones condicionales.
+Un único atributo booleano registra si el jugador ya ha realizado la salida libre.
 
 La decisión sigue los principios de diseño **KISS (Keep It Simple, Stupid)** y **SRP (Single Responsibility Principle)**, al separar claramente la gestión del estado de inicio de la lógica general de escalada y garantizar una implementación sencilla, coherente y mantenible.
 
@@ -846,12 +841,9 @@ Además, el controlador (`MatchController`) contenía lógica parcial para actua
 
 Se adoptó la **Alternativa B**, implementando el **cambio de turno automático** dentro del servicio `MatchService`.  
 El método `changeTurn(Match match)` gestiona internamente la transición del turno al siguiente jugador activo, actualizando los estados de los jugadores y de la partida.  
-Este cambio se invoca automáticamente tras cada acción relevante del jugador, como:
+El turno cambia automáticamente al tomar una cuerda durante la preparación, al alcanzar tres intentos fallidos por falta de color, al completar la tercera escalada válida o al quedarse sin cuerdas después de un movimiento válido. Si el líder cae por falta de longitud, pierde el turno. Si cae un jugador que va por detrás, pasa a Preparar para obtener la cuerda de compensación y cerrar su turno.
 
-- Caídas por cuerda insuficiente (`checkFallAndHandle`).  
-- Alcanzar el límite de errores consecutivos (3 fallos).  
-- Movimiento válido completado.  
-- Acción de **plantarse** (`stick()`).
+El jugador también puede cerrar su turno con **End turn** tras al menos una escalada válida, o plantarse cuando cumple los requisitos de esa acción.
 
 Con este enfoque, el sistema garantiza que **solo un jugador puede actuar en cada momento**, y que los turnos avanzan de manera coherente sin intervención externa.  
 El `MatchController` queda simplificado, ya que delega toda la lógica de gestión de turnos al servicio, siguiendo los principios **SRP (Single Responsibility Principle)** y **SoC (Separation of Concerns)**.
@@ -859,49 +851,22 @@ El `MatchController` queda simplificado, ya que delega toda la lógica de gesti�
 Esta decisión mejora la estabilidad del flujo de partida, reduce la cantidad de errores lógicos y proporciona una experiencia de juego más fluida, coherente y automatizada para todos los participantes.
 
 
-### Decisión 10: Restricción a una única escalada por turno
+### Decisión 10: Hasta tres escaladas válidas por turno
 
-#### Descripción del problema:
+#### Descripción del problema
 
-En la versión inicial del sistema, los jugadores podían realizar **múltiples escaladas en un mismo turno** siempre que tuvieran cuerdas disponibles.  
-Aunque esta funcionalidad ofrecía más libertad de acción, generaba **desequilibrios en la jugabilidad** y **complicaciones en la gestión del turno automático**, ya que era necesario controlar múltiples actualizaciones de posición, consumo de cuerdas y validaciones consecutivas dentro del mismo turno.
+La regla anterior cerraba el turno tras el primer movimiento válido. Permitir varios movimientos en un mismo turno hace que preparar varias cuerdas tenga un efecto directo en el avance y da al jugador la opción de terminar antes de agotar su equipo.
 
-Además, esta mecánica no respetaba la dinámica progresiva prevista en el diseño original del juego, donde cada turno debía representar una decisión estratégica y una única acción principal.
+#### Alternativas de solución evaluadas
 
-#### Alternativas de solución evaluadas:
+- **Alternativa A.** Mantener una escalada válida por turno. Simplifica el relevo y reparte los avances entre más turnos.
+- **Alternativa B.** Permitir hasta tres movimientos válidos y un cierre voluntario. Las cuerdas disponibles limitan cuánto puede avanzar un jugador y el límite de tres mantiene una duración acotada para cada turno.
 
-*Alternativa A: Mantener la posibilidad de realizar múltiples escaladas por turno.*
+#### Justificación de la solución adoptada
 
-*Ventajas:*
-- Permite una progresión más rápida del jugador.
-- Ofrece más libertad y dinamismo en una misma ronda.
+Se adopta la **Alternativa B** para dar más ritmo a la partida. El backend lleva la cuenta de los movimientos válidos del turno. La salida libre cuenta como el primero y, en los movimientos posteriores, la cuerda utilizada vuelve a la reserva.
 
-*Inconvenientes:*
-- Dificulta la sincronización del cambio de turno automático.
-- Aumenta el riesgo de errores lógicos al gestionar varias actualizaciones consecutivas.
-- Rompe el equilibrio entre jugadores al permitir avances excesivos en un solo turno.
-
----
-
-*Alternativa B: Limitar la escalada a una única acción por turno.*
-
-*Ventajas:*
-- Simplifica la lógica de turnos y reduce el riesgo de inconsistencias.
-- Refuerza la estrategia del juego al obligar a planificar mejor cada movimiento.
-- Mantiene la coherencia con el flujo de turnos automático.
-- Facilita la detección de fin de ronda y la activación de condiciones de victoria.
-
-*Inconvenientes:*
-- Reduce ligeramente la libertad de acción del jugador en un mismo turno.
-
-#### Justificación de la solución adoptada:
-
-Se seleccionó la **Alternativa B**, implementando un control en la función responsable del movimiento del jugador (`movePlayerToHold`) para que **solo se permita una escalada por turno**.  
-Tras completar una escalada válida (ya sea exitosa o con caída), el sistema **cambia automáticamente el turno al siguiente jugador**, bloqueando cualquier intento adicional de escalar hasta que vuelva a ser su turno.
-
-Esta modificación mejora la consistencia del sistema, evita errores en el manejo de cuerdas y asegura un flujo de partida más equilibrado y fiel al diseño original.  
-Además, se alinea con el cambio previo del **cambio de turno automático**, reforzando la integridad de la mecánica de juego por turnos.
-
+El turno continúa mientras el jugador tenga al menos una cuerda y haya completado menos de tres movimientos válidos. Después de cada movimiento válido, el jugador puede cerrar el turno con **End turn** si el relevo aún no se ha producido. Al llegar a tres o quedarse sin cuerdas, el relevo es automático. Los intentos fallidos por falta de color y las caídas conservan su propio tratamiento.
 
 
 ## Refactorizaciones aplicadas
