@@ -4,7 +4,7 @@
 
 Rocódromo es la adaptación web del juego de mesa de escalada. De 2 a 4 jugadores compiten por llegar lo más alto posible en una pared modular de tres niveles. En cada turno pueden preparar su equipo o escalar, gestionando cuerdas y mosquetones para alcanzar nuevas presas.
 
-Proyecto académico del grupo 1 de Diseño y Pruebas I (DP1), Universidad de Sevilla, curso 2024–2025.
+Proyecto académico de Diseño y Pruebas I (DP1), Universidad de Sevilla, curso 2024–2025. Desarrollé íntegramente la adaptación web de Rocódromo a partir de la plantilla base de la asignatura.
 
 ## Cómo jugar
 

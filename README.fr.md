@@ -4,7 +4,7 @@
 
 Rocódromo est l’adaptation web du jeu de société d’escalade. De 2 à 4 joueurs s’affrontent pour grimper le plus haut possible sur un mur modulaire de trois niveaux. À chaque tour, ils peuvent préparer leur équipement ou escalader, en gérant les cordes et les mousquetons pour atteindre de nouvelles prises.
 
-Projet universitaire du groupe 1 de Diseño y Pruebas I (DP1), Université de Séville, année universitaire 2024–2025.
+Projet universitaire réalisé dans le cadre du cours Diseño y Pruebas I (DP1) à l’Université de Séville en 2024–2025. J’ai développé l’intégralité de l’adaptation web de Rocódromo à partir du projet de base fourni dans le cours.
 
 ## Comment jouer
 

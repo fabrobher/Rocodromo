@@ -4,7 +4,7 @@
 
 Rocódromo is the web adaptation of the climbing board game. From 2 to 4 players compete to climb as high as possible on a modular three-level wall. On each turn, they can prepare their equipment or climb, managing ropes and carabiners to reach new holds.
 
-Academic project by group 1 of Diseño y Pruebas I (DP1), University of Seville, academic year 2024–2025.
+Academic project for Diseño y Pruebas I (DP1) at the University of Seville, 2024–2025. I developed the entire Rocódromo web adaptation using the course starter template.
 
 ## How to play
 
