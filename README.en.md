@@ -23,7 +23,7 @@ Academic project by group 1 of Diseño y Pruebas I (DP1), University of Seville,
 1. Create an account from **Register** or log in from **Login**.
 2. Open **Matches** and select **Create match** to create a match or **Join** to join an existing one. If it is private, share or enter the access code requested by the application.
 3. In the waiting room, press **Ready** when you are prepared. The board opens once the countdown finishes.
-4. On your turn, choose between preparing your equipment and climbing. Your first move to a free hold on the first level does not require a rope. For subsequent moves, the application checks that you have a rope matching the hold's colour and with sufficient length.
+4. On your turn, choose between preparing your equipment and climbing. You can make up to three valid moves. The first move from the starting line to a free hold at a height of 15 metres or less does not require a rope. For subsequent moves, you need a rope that matches the hold's colour and is long enough. The rope returns to the supply after use. After a successful move, select **End turn** to stop early. Your turn ends automatically after your third successful move or when you run out of ropes.
 5. If you reach a hold on the third level, you can press **To stick** to start the final round.
 
 ## Local setup

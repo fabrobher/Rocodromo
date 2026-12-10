@@ -23,7 +23,7 @@ Projet universitaire du groupe 1 de Diseño y Pruebas I (DP1), Université de S�
 1. Créez un compte depuis **Register** ou connectez-vous depuis **Login**.
 2. Ouvrez **Matches** et sélectionnez **Create match** pour créer une partie ou **Join** pour rejoindre une partie existante. Si elle est privée, partagez ou saisissez le code d’accès demandé par l’application.
 3. Dans la salle d’attente, appuyez sur **Ready** lorsque vous êtes prêts. Le plateau s’ouvre à la fin du compte à rebours.
-4. À votre tour, choisissez entre préparer votre équipement et escalader. Votre premier déplacement vers une prise libre du premier niveau ne nécessite pas de corde. Pour les déplacements suivants, l’application vérifie que vous possédez une corde de la couleur de la prise et d’une longueur suffisante.
+4. À votre tour, choisissez entre préparer votre équipement et escalader. Vous pouvez effectuer jusqu’à trois déplacements valides. Le premier déplacement depuis la ligne de départ vers une prise libre située à une hauteur de 15 mètres ou moins ne nécessite pas de corde. Pour les déplacements suivants, vous devez utiliser une corde de la couleur de la prise et d’une longueur suffisante. La corde retourne à la réserve après utilisation. Après un déplacement valide, appuyez sur **End turn** pour terminer votre tour plus tôt. Le tour se termine automatiquement après le troisième déplacement valide ou quand vous n’avez plus de corde.
 5. Si vous atteignez une prise du troisième niveau, vous pouvez appuyer sur **To stick** pour commencer la manche finale.
 
 ## Installation locale
