@@ -1,5 +1,19 @@
 # Rocódromo
 
+<p align="center">
+  <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Joueurs-2--4-blue" alt="Joueurs 2-4"></a>
+  <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Parties-Publiques%20et%20priv%C3%A9es-0f766e" alt="Parties Publiques et privées"></a>
+  <a href="#fonctionnalités"><img src="https://img.shields.io/badge/Plateau%20interactif-6d28d9" alt="Plateau interactif"></a>
+  <a href="#comment-jouer"><img src="https://img.shields.io/badge/Manuel-3%20langues-475569" alt="Manuel 3 langues"></a>
+</p>
+
+<p align="center">
+  <a href="#technologies-et-documentation"><img src="https://img.shields.io/badge/Java-17-b45309" alt="Java 17"></a>
+  <a href="#technologies-et-documentation"><img src="https://img.shields.io/badge/Spring%20Boot-3.3-3f6212?logo=springboot&amp;logoColor=white" alt="Spring Boot 3.3"></a>
+  <a href="#technologies-et-documentation"><img src="https://img.shields.io/badge/React-18-087ea4?logo=react&amp;logoColor=white" alt="React 18"></a>
+  <a href="#technologies-et-documentation"><img src="https://img.shields.io/badge/Bootstrap-5-6610f2?logo=bootstrap&amp;logoColor=white" alt="Bootstrap 5"></a>
+</p>
+
 [Español](README.md) · [English](README.en.md)
 
 Rocódromo est l’adaptation web du jeu de société d’escalade. De 2 à 4 joueurs s’affrontent pour grimper le plus haut possible sur un mur modulaire de trois niveaux. À chaque tour, ils peuvent préparer leur équipement ou escalader, en gérant les cordes et les mousquetons pour atteindre de nouvelles prises.

@@ -1,17 +1,98 @@
-# Rocódromo
+<p align="center">
+  <img src="frontend/public/logo1-rocodromo.jpg" alt="Portada del juego de mesa Rocódromo" width="92">
+</p>
 
-[English](README.en.md) · [Français](README.fr.md)
+<h1 align="center">Rocódromo</h1>
 
-Rocódromo es la adaptación web del juego de mesa de escalada. De 2 a 4 jugadores compiten por llegar lo más alto posible en una pared modular de tres niveles. En cada turno pueden preparar su equipo o escalar, gestionando cuerdas y mosquetones para alcanzar nuevas presas.
+<p align="center"><strong>Juego de mesa de escalada para 2 a 4 jugadores, en el navegador.</strong></p>
 
-Proyecto académico de Diseño y Pruebas I (DP1), Universidad de Sevilla, curso 2024–2025. Desarrollé íntegramente la adaptación web de Rocódromo a partir de la plantilla base de la asignatura.
+<p align="center">
+  <a href="#funcionalidades"><img src="https://img.shields.io/badge/Jugadores-2--4-blue" alt="Jugadores 2-4"></a>
+  <a href="#funcionalidades"><img src="https://img.shields.io/badge/Partidas-P%C3%BAblicas%20y%20privadas-0f766e" alt="Partidas Públicas y privadas"></a>
+  <a href="#funcionalidades"><img src="https://img.shields.io/badge/Tablero%20interactivo-6d28d9" alt="Tablero interactivo"></a>
+  <a href="#cómo-jugar"><img src="https://img.shields.io/badge/Manual-3%20idiomas-475569" alt="Manual 3 idiomas"></a>
+</p>
+
+<p align="center">
+  <a href="#arquitectura"><img src="https://img.shields.io/badge/Java-17-b45309" alt="Java 17"></a>
+  <a href="#arquitectura"><img src="https://img.shields.io/badge/Spring%20Boot-3.3-3f6212?logo=springboot&amp;logoColor=white" alt="Spring Boot 3.3"></a>
+  <a href="#arquitectura"><img src="https://img.shields.io/badge/React-18-087ea4?logo=react&amp;logoColor=white" alt="React 18"></a>
+  <a href="#arquitectura"><img src="https://img.shields.io/badge/Bootstrap-5-6610f2?logo=bootstrap&amp;logoColor=white" alt="Bootstrap 5"></a>
+</p>
+
+<p align="center">
+  <a href="#funcionalidades">Funcionalidades</a> ·
+  <a href="#puesta-en-marcha-local">Puesta en marcha</a> ·
+  <a href="#cómo-jugar">Cómo jugar</a> ·
+  <a href="#arquitectura">Arquitectura</a> ·
+  <a href="README.en.md">English</a> ·
+  <a href="README.fr.md">Français</a>
+</p>
+
+Compite por llegar a la presa más alta de una pared modular de tres niveles. En cada turno eliges entre preparar tu equipo o escalar. Las cuerdas determinan qué presas puedes alcanzar y los mosquetones te permiten conseguir cuerdas más largas.
+
+## Funcionalidades
+
+| Funcionalidad | Qué ofrece |
+| --- | --- |
+| Partidas de 2 a 4 jugadores | Crea una partida pública o invita a otros jugadores a una privada mediante un código. La sala de espera muestra quién está listo y arranca con una cuenta atrás. |
+| Tablero interactivo | Consulta la distancia a cada presa, las posiciones, el turno y el equipo de cada jugador. La aplicación valida los movimientos. |
+| Gestión de equipo | Toma o devuelve cuerdas por color y usa mosquetones para acceder a las más largas de la reserva. |
+| Ronda final | Plántate en el tercer nivel para iniciar la última ronda. El tablero muestra quién ganó y admite victorias compartidas. |
+| Cuenta y administración | Regístrate y edita tu perfil. Los administradores pueden gestionar usuarios y partidas. |
+
+## Puesta en marcha local
+
+Necesitas **JDK 17** y **Node.js con npm**. El proyecto usa Node.js 18 como versión de referencia.
+
+```bash
+git clone https://github.com/fabrobher/Rocodromo.git
+cd Rocodromo
+```
+
+### 1. Arranca el backend
+
+Desde la raíz del repositorio, ejecuta el Maven Wrapper.
+
+```bash
+bash mvnw spring-boot:run
+```
+
+En PowerShell, usa `.\mvnw.cmd spring-boot:run`. Desde un IDE también puedes ejecutar el método `main` de [RocodromoAplication.java](src/main/java/es/us/dp1/lx_xy_24_25/Rocodromo/RocodromoAplication.java). El servidor escucha en el puerto `8080` y expone la documentación en [Swagger UI](http://localhost:8080/swagger-ui/index.html).
+
+### 2. Arranca el frontend
+
+Abre una segunda terminal en la raíz del repositorio.
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+En PowerShell, puedes usar `npm.cmd install` y `npm.cmd start`. Tras la primera instalación, basta con ejecutar el comando de inicio desde `frontend/`.
+
+Abre [Rocódromo en localhost:3000](http://localhost:3000) y deja ambos procesos en ejecución. El frontend reenvía las peticiones de la API al backend. La base local usa H2 en memoria, así que las cuentas y partidas creadas durante la sesión se pierden al reiniciar el backend.
+
+<details>
+<summary>Si React indica que el entorno jest/globals es desconocido</summary>
+
+Detén React con **Ctrl+C** y vuelve a instalar las dependencias desde `frontend/`. El proyecto fija una versión de TypeScript compatible con `react-scripts`.
+
+</details>
 
 ## Cómo jugar
 
-Para arrancar el juego en tu equipo, sigue la [puesta en marcha local](#puesta-en-marcha-local). También puedes consultar estas reglas en español, inglés o francés en la pestaña **Manual** de la aplicación.
+1. **Crea una partida o únete.** Regístrate, abre **View matches** y elige una partida. Marca **Ready** en la sala de espera.
+2. **Prepara tu equipo o escala.** En tu turno puedes buscar cuerdas más largas o usarlas para alcanzar hasta tres presas.
+3. **Plántate en el tercer nivel.** Esto inicia la ronda final. Gana quien termine en el nivel más alto y, dentro de ese nivel, en la presa de mayor altura.
+
+La pestaña **Manual** de la aplicación ofrece las reglas en español, inglés y francés.
+
+<details>
+<summary>Ver las reglas completas</summary>
 
 ### 1. Crear una partida o unirte
-
 1. Crea una cuenta desde **Register** o inicia sesión desde **Login**.
 2. Desde la portada, pulsa **View matches**. En **Matches**, usa **Create match** para crear una partida pública o privada, o **Join** para unirte a una existente. Para entrar en una privada, usa el código que se puede copiar desde su sala de espera.
 3. Pulsa **Ready**. Cuando haya entre 2 y 4 jugadores y todos estén listos, el tablero se abre tras una cuenta atrás de cinco segundos.
@@ -52,61 +133,25 @@ En tu turno, desde una presa del tercer nivel, puedes pulsar **To stick** para p
 
 Gana quien termine en el **nivel más alto** y, dentro de ese nivel, en la **presa de mayor altura**. Si varios jugadores igualan ambos valores, comparten la victoria.
 
-## Funcionalidades
+</details>
 
-| Área | Qué puedes hacer |
-| --- | --- |
-| Cuenta y perfil | Registrarte, iniciar o cerrar sesión y editar los datos de tu perfil. |
-| Manual del juego | Consultar las reglas de la versión web, con un índice para ir a la preparación, la escalada o la ronda final. |
-| Partidas multijugador | Consultar el listado de partidas, crear una pública o privada y unirte. Las partidas privadas piden un código de acceso. |
-| Sala de espera | Ver quién se ha unido, copiar el código de la partida y marcarte como listo. La partida arranca tras una cuenta atrás cuando todos están listos y hay al menos dos jugadores. |
-| Tablero interactivo | Seleccionar una presa para mover a tu escalador y consultar el turno actual, la posición de los participantes y su equipo. La aplicación valida los movimientos y gestiona el cambio de turno. |
-| Cuerdas y mosquetones | Consultar la reserva por colores, gestionar el inventario y usar mosquetones para conseguir cuerdas más largas. |
-| Final de partida | Plantarte en el tercer nivel para abrir la ronda final. Cuando todos han jugado el mismo número de turnos, la aplicación muestra quién quedó a mayor altura y admite empates. |
-| Administración | Crear, editar y eliminar usuarios desde **Users**, y editar o eliminar partidas desde **Matches**. |
+## Arquitectura
 
-## Decisiones de diseño de la partida
+| Componente | Tecnología | Código |
+| --- | --- | --- |
+| Frontend | React 18, React Router y Bootstrap | [frontend/src](frontend/src/) |
+| Backend | Java 17 y Spring Boot 3.3, API REST y autenticación JWT | [src/main/java](src/main/java/) |
+| Persistencia | Spring Data JPA y H2 en el entorno local | [src/main/resources](src/main/resources/) |
+| Pruebas | JUnit 5 en el backend y Jest con Testing Library en el frontend | [src/test](src/test/) · [frontend/src](frontend/src/) |
 
-- **Aviso de turno.** La barra superior identifica al jugador activo para todos y permanece visible al desplazarse. **Preparing** y **Climbing** aparecen en esa misma barra. El botón rojo **End turn** está encima del tablero y debajo de la lista de **Players** cuando se puede ceder el turno.
-- **Sala de espera.** El lobby reúne a los participantes, sus estados y la cuenta atrás. Las partidas privadas muestran el código y un botón para copiarlo.
-- **Reserva y estilo.** Los nombres de las cuerdas usan el color de su grupo. La reserva permanece centrada al abrir o cerrar **Players**. El lobby, la reserva y el manual comparten paleta, y la interfaz React utiliza American Typewriter.
-- **Estados de partida.** En **Matches**, el ámbar indica que la partida aún no ha empezado, el azul indica que está en curso y el violeta señala que ha terminado.
+Para ejecutar las pruebas del backend, usa `bash mvnw test` desde la raíz (`.\mvnw.cmd test` en PowerShell). Para las del frontend, usa `npm test -- --watchAll=false` desde `frontend/` (`npm.cmd test -- --watchAll=false` en PowerShell).
 
-## Puesta en marcha local
+## Documentación
 
-Necesitas un **JDK 17** y **Node.js con npm**. El proyecto se configuró con Node.js 18 como versión de referencia.
+- [Análisis de requisitos](docs/deliverables/An%C3%A1lisis%20de%20requisitos%20del%20sistema.md)
+- [Diseño del sistema](docs/deliverables/Dise%C3%B1o%20del%20Sistema.md)
+- [Plan de pruebas](docs/deliverables/Plan%20de%20Pruebas.md)
 
-### 1. Iniciar el backend desde el IDE
+## Sobre el proyecto
 
-Abre el proyecto en tu IDE y ejecuta el método `main` de [`RocodromoAplication.java`](src/main/java/es/us/dp1/lx_xy_24_25/Rocodromo/RocodromoAplication.java). En VS Code puedes pulsar **Run** encima de `main`. Deja el backend en ejecución en el puerto `8080`. Puedes comprobar que ha arrancado en [Swagger UI](http://localhost:8080/swagger-ui/index.html).
-
-### 2. Iniciar el frontend
-
-Abre una terminal en la raíz del repositorio. Si usas PowerShell en Windows, ejecuta estos comandos.
-
-```powershell
-cd frontend
-npm.cmd install
-npm.cmd start
-```
-
-En el Símbolo del sistema de Windows (`cmd`), Git Bash, macOS o Linux, puedes usar los comandos del README original.
-
-```bash
-cd frontend
-npm install
-npm start
-```
-
-La instalación de dependencias solo hace falta la primera vez o cuando cambien. En los arranques siguientes, ejecuta el comando de inicio desde `frontend/`.
-
-Si una instalación anterior muestra `Environment key "jest/globals" is unknown`, detén React con **Ctrl+C** y repite los comandos desde una terminal nueva. La instalación aplicará la versión de TypeScript compatible con `react-scripts`.
-
-Cuando React termine de compilar, abre la [aplicación web](http://localhost:3000). Mantén el backend y el frontend en ejecución mientras juegas. React reenvía las peticiones de la API al puerto `8080`. La configuración local usa H2 en memoria, por lo que las cuentas y partidas creadas durante la sesión se pierden al reiniciar el backend.
-
-## Tecnología y documentación
-
-- **Frontend.** React 18 con React Router y Bootstrap. [Código del frontend](frontend/src/)
-- **Backend.** Java 17 y Spring Boot 3.3 con una API REST, autenticación JWT y persistencia con Spring Data JPA. [Código del backend](src/main/java/)
-- **API.** Documentación interactiva en [Swagger UI](http://localhost:8080/swagger-ui/index.html) con el backend en ejecución.
-- **Documentación del proyecto.** [Análisis de requisitos](docs/deliverables/An%C3%A1lisis%20de%20requisitos%20del%20sistema.md) · [Diseño del sistema](docs/deliverables/Dise%C3%B1o%20del%20Sistema.md) · [Plan de pruebas](docs/deliverables/Plan%20de%20Pruebas.md)
+Desarrollé íntegramente esta adaptación web de Rocódromo a partir de la plantilla de Diseño y Pruebas I (DP1) de la Universidad de Sevilla, en el curso 2024–2025.

@@ -1,5 +1,19 @@
 # Rocódromo
 
+<p align="center">
+  <a href="#features"><img src="https://img.shields.io/badge/Players-2--4-blue" alt="Players 2-4"></a>
+  <a href="#features"><img src="https://img.shields.io/badge/Matches-Public%20and%20private-0f766e" alt="Matches Public and private"></a>
+  <a href="#features"><img src="https://img.shields.io/badge/Interactive%20board-6d28d9" alt="Interactive board"></a>
+  <a href="#how-to-play"><img src="https://img.shields.io/badge/Manual-3%20languages-475569" alt="Manual 3 languages"></a>
+</p>
+
+<p align="center">
+  <a href="#technology-and-documentation"><img src="https://img.shields.io/badge/Java-17-b45309" alt="Java 17"></a>
+  <a href="#technology-and-documentation"><img src="https://img.shields.io/badge/Spring%20Boot-3.3-3f6212?logo=springboot&amp;logoColor=white" alt="Spring Boot 3.3"></a>
+  <a href="#technology-and-documentation"><img src="https://img.shields.io/badge/React-18-087ea4?logo=react&amp;logoColor=white" alt="React 18"></a>
+  <a href="#technology-and-documentation"><img src="https://img.shields.io/badge/Bootstrap-5-6610f2?logo=bootstrap&amp;logoColor=white" alt="Bootstrap 5"></a>
+</p>
+
 [Español](README.md) · [Français](README.fr.md)
 
 Rocódromo is the web adaptation of the climbing board game. From 2 to 4 players compete to climb as high as possible on a modular three-level wall. On each turn, they can prepare their equipment or climb, managing ropes and carabiners to reach new holds.
